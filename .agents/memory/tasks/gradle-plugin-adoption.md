@@ -1,6 +1,6 @@
 ---
-name: gradle-plugin-adoption
-description: Task record for moving mceconomy's root build.gradle onto the shared io.github.mcengine.build-logic convention plugin, released as 1.7.0.
+name: Gradle Plugin Adoption Task
+description: Task record for moving the mceconomy root build.gradle onto the shared io.github.mcengine.build-logic convention plugin, released as 1.7.0
 ---
 
 # Gradle plugin adoption

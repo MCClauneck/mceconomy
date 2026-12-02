@@ -1,6 +1,6 @@
 ---
-name: profession-wearing
-description: Task record for keying every wallet by the player UUID now that MCIdentity 5.0.0 drops identities; released as 2.0.0.
+name: Profession Wearing Task
+description: Task record for keying every wallet by the player UUID now that MCIdentity 5.0.0 drops identities, released as 2.0.0
 ---
 
 # Profession wearing

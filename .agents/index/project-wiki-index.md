@@ -1,6 +1,6 @@
 ---
-name: project-wiki-index
-description: Index of wiki — the human documentation pages for MCEconomy, and the branch to its release logs.
+name: Project Wiki Index
+description: Index of the human documentation pages for MCEconomy under wiki, with the branch to its release logs
 ---
 
 # Project Wiki Index

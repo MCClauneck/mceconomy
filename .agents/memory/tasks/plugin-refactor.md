@@ -1,6 +1,6 @@
 ---
-name: plugin-refactor
-description: Task record for the MCEconomy part of the organisation-wide plugin refactor — command permissions, single-responsibility split, and the 1.6.0 release.
+name: Plugin Refactor Task
+description: Task record for the MCEconomy part of the plugin refactor, covering command permissions, the single-responsibility split, and the 1.6.0 release
 ---
 
 # Task record — plugin refactor and command permissions

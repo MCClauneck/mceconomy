@@ -1,6 +1,6 @@
 ---
-name: tool-permissions
-description: Task record for giving every MCEconomy AI tool a permission node that MCAgents 6.9.0 filters a player's tool list by, released as 1.8.0.
+name: Tool Permissions Task
+description: Task record for giving every MCEconomy AI tool a permission node that MCAgents 6.9.0 filters a player's tool list by, released as 1.8.0
 ---
 
 # Tool permissions
