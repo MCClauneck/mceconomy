@@ -1,17 +1,15 @@
 ---
-name: root-index
-description: Index of every index in this repository — the router an agent reads first to pick the one branch that matches the task.
+name: Root Index
+description: Router for the mceconomy agent set, listing every index and the scope each one owns
 ---
 
 # Root Index
 
-**Scope:** `.agents/` and `wiki/`
-**Parent:** none — this is the root.
-
-## Child Indexes
+This file lists indexes only. Read one branch per task, plus `memory-index.md`.
 
 | Index | Scope | Load when |
 |---|---|---|
-| [`memory-index.md`](memory-index.md) | `.agents/memory/` | Every session, to continue earlier work instead of restarting it. |
+| [`agents-index.md`](agents-index.md) | `.agents/rules/` | You need a rule specific to this repository. |
+| [`agent-wiki-index.md`](agent-wiki-index.md) | `.agents/wiki/` | You need orientation written for agents. |
 | [`project-wiki-index.md`](project-wiki-index.md) | `wiki/` | You need the human documentation: requirements, API, system, currencies, AI tools, environment. |
-| [`project-wiki-logs-index.md`](project-wiki-logs-index.md) | `wiki/logs/` | You need a past release's changelog, or are recording a new release. |
+| [`memory-index.md`](memory-index.md) | `.agents/memory/` | Every session, to continue earlier work instead of restarting it. |
