@@ -1,6 +1,6 @@
 ---
-name: shared-accounts
-description: Task record for replacing economy_account with the shared accounts table and soft depending on MCMultiverse and MCRealm; closes with release 2.1.0.
+name: Shared Accounts Task
+description: Task record for replacing economy_account with the shared accounts table and soft depending on MCMultiverse and MCRealm, closing with release 2.1.0
 ---
 
 # Shared accounts

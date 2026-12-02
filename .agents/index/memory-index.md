@@ -1,6 +1,6 @@
 ---
-name: memory-index
-description: Index of agent memory — the task records a session loads to continue earlier work instead of restarting it.
+name: Memory Index
+description: Index of the mceconomy task records a session loads to continue earlier work instead of restarting it
 ---
 
 # Memory Index
