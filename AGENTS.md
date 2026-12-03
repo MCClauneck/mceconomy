@@ -36,6 +36,7 @@ player, stored in SQLite, MySQL, PostgreSQL, MongoDB or a central server.
 | Module boundaries and what must not be introduced | [`.agents/rules/repository.md`](.agents/rules/repository.md) |
 | Gradle build, publishing, shading | [`.agents/rules/gradle-build.md`](.agents/rules/gradle-build.md) |
 | Tables, backends, the shared `accounts` table | [`.agents/rules/storage-schema.md`](.agents/rules/storage-schema.md) |
+| Step-by-step skills for repeatable tasks | [`.agents/index/skills-index.md`](.agents/index/skills-index.md) |
 | Prior work | [`.agents/index/memory-index.md`](.agents/index/memory-index.md) |
 | Every index | [`.agents/index/root-index.md`](.agents/index/root-index.md) |
 
