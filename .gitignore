@@ -37,3 +37,6 @@ out/
 # --- [ OS / Miscellaneous ] ---
 .DS_Store
 Thumbs.db
+
+# --- [ Agent working plans ] ---
+.agents/plans/
