@@ -47,7 +47,7 @@ The chain above is declared through `project(':...')` references in each module'
 
 ## What Must Not Be Introduced
 
-- A compile-time dependency on MCAgents, MCMultiverse or MCRealm. See [[0005-bind-mcagents-by-reflection]].
+- A compile-time dependency on MCAgents, MCMultiverse or MCRealm. See [[0001-bind-mcagents-by-reflection]].
 - A second definition of the shared `accounts` table. See [[storage-schema]].
 - An `INDEX.md`, anywhere.
 

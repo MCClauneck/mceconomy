@@ -7,7 +7,7 @@ tags:
 related:
   - "[[module-boundaries]]"
   - "[[build-and-test]]"
-  - "[[0001-adopt-mcengine-convention-plugin]]"
+  - "[[0002-adopt-mcengine-convention-plugin]]"
 source-paths:
   - build.gradle
   - settings.gradle

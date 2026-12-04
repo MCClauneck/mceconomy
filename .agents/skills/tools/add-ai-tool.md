@@ -34,4 +34,4 @@ Outcome: a new read-only tool registered with MCAgents and filtered by its own p
 
 ## Related
 
-- [[0004-name-a-permission-node-per-tool|0004 Name a Permission Node per Tool]]
+- [[0003-name-a-permission-node-per-tool|0003 Name a Permission Node per Tool]]

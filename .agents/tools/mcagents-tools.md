@@ -7,7 +7,7 @@ tags:
 related:
   - "[[add-ai-tool]]"
   - "[[runtime-integrations]]"
-  - "[[0004-name-a-permission-node-per-tool]]"
+  - "[[0003-name-a-permission-node-per-tool]]"
 source-paths:
   - tools/
   - bukkit/src/main/java/io/github/mcclauneck/mceconomy/bukkit/bridge/mcagents/

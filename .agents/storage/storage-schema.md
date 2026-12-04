@@ -6,8 +6,8 @@ tags:
   - area/storage
 related:
   - "[[add-storage-backend]]"
-  - "[[0003-share-canonical-accounts-table]]"
-  - "[[0002-key-wallets-by-player]]"
+  - "[[0005-share-canonical-accounts-table]]"
+  - "[[0004-key-wallets-by-player]]"
 source-paths:
   - common/src/main/java/io/github/mcclauneck/mceconomy/common/database/
   - common/src/main/resources/schema/accounts/

@@ -13,9 +13,9 @@ updated: 2026-12-04
 
 ## Implemented Capabilities
 
-- Multi-currency wallets keyed by player UUID: complete, see [[storage-schema]] and [[0002-key-wallets-by-player]].
+- Multi-currency wallets keyed by player UUID: complete, see [[storage-schema]] and [[0004-key-wallets-by-player]].
 - Storage backends `sqlite`, `mysql`, `postgresql`, `mongodb`, `central`: complete, see [[storage-schema]].
-- Shared `accounts` table with SHA-256-pinned canonical DDL: complete, see [[0003-share-canonical-accounts-table]].
+- Shared `accounts` table with SHA-256-pinned canonical DDL: complete, see [[0005-share-canonical-accounts-table]].
 - Commands `/balance` (GUI) and `/pay` with permission nodes: complete, see [[add-command]].
 - MCAgents tools `economy_get_my_balances` and `economy_list_currencies` with permission nodes: complete, see [[mcagents-tools]].
 - Universal engine jar detecting Spigot, Paper or Folia at enable: complete, see [[gradle-build]].
