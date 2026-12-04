@@ -39,7 +39,7 @@ Outcome: `AGENTS.md` and `.agents/**` stay accurate after every change to this r
 
 - File names are lowercase kebab-case `.md` and unique across all of `.agents/`.
 - History entries: `.agents/history/{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md`. Decisions: `.agents/decisions/{NNNN}-{slug}.md`, numbered sequentially, never reused.
-- Inside `.agents/`, link with wikilinks by file name only: `[[gradle-build]]`, `[[storage-schema#^shared-accounts-rules]]`. In tables escape the pipe: `[[file\|Text]]`.
+- Inside `.agents/`, link with wikilinks by file name only: `[[gradle-build]]`, `[[storage-schema#^shared-accounts-rules]]`. In tables escape the pipe: `[[gradle-build\|Text]]`.
 - `AGENTS.md` uses relative Markdown links only, such as `[Gradle Build](.agents/gradle/gradle-build.md)`.
 
 ## Frontmatter
