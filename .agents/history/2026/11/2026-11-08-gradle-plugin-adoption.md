@@ -1,9 +1,19 @@
 ---
-name: Gradle Plugin Adoption Task
-description: Task record for moving the mceconomy root build.gradle onto the shared io.github.mcengine.build-logic convention plugin, released as 1.7.0
+name: 2026-11-08 Gradle Plugin Adoption
+description: Moved the root build onto the shared io.github.mcengine.build-logic convention plugin and released 1.7.0.
+tags:
+  - agents/history
+  - area/build
+date: 2026-11-08
+related:
+  - "[[gradle-build]]"
+  - "[[0002-adopt-mcengine-convention-plugin]]"
 ---
 
-# Gradle plugin adoption
+# 2026-11-08 Gradle Plugin Adoption
+
+> [!note] Migrated record
+> Migrated unchanged from `.agents/memory/tasks/` on 2026-12-04. Branch and pull request numbers refer to this repository.
 
 **Status:** done
 

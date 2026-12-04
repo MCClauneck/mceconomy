@@ -1,0 +1,17 @@
+---
+name: History Index
+description: Reverse-chronological index of all change records for the mceconomy repository.
+tags:
+  - agents/history
+updated: 2026-12-04
+---
+
+# History Index
+
+## Year 2026
+
+- 2026-11-14: [[2026-11-14-shared-accounts|Shared Accounts]]
+- 2026-11-14: [[2026-11-14-profession-wearing|Profession Wearing]]
+- 2026-11-12: [[2026-11-12-tool-permissions|Tool Permissions]]
+- 2026-11-08: [[2026-11-08-gradle-plugin-adoption|Gradle Plugin Adoption]]
+- 2026-10-28: [[2026-10-28-plugin-refactor|Plugin Refactor and Command Permissions]]

@@ -1,9 +1,20 @@
 ---
-name: Plugin Refactor Task
-description: Task record for the MCEconomy part of the plugin refactor, covering command permissions, the single-responsibility split, and the 1.6.0 release
+name: 2026-10-28 Plugin Refactor and Command Permissions
+description: Required permission nodes for /balance and /pay, split oversized classes into single-responsibility files, and released 1.6.0.
+tags:
+  - agents/history
+  - area/commands
+  - area/storage
+date: 2026-10-28
+related:
+  - "[[add-command]]"
+  - "[[storage-schema]]"
 ---
 
-# Task record — plugin refactor and command permissions
+# 2026-10-28 Plugin Refactor and Command Permissions
+
+> [!note] Migrated record
+> Migrated unchanged from `.agents/memory/tasks/` on 2026-12-04. Branch and pull request numbers refer to this repository.
 
 **Status:** done
 **Requested by:** the owner, 2026-10-28, approved in advance (plan, pull requests, merge order, version 1.6.0).
