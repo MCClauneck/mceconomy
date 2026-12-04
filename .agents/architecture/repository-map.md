@@ -1,20 +1,33 @@
 ---
 name: Repository Map
-description: Orientation for agents in mceconomy, covering identity, layout, build commands, entry points, and environment variables
+description: Detailed layout of the mceconomy repository, covering identity, module contents, entry points, and where the human documentation lives.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[module-boundaries]]"
+  - "[[gradle-build]]"
+source-paths:
+  - api/
+  - common/
+  - tools/
+  - bukkit/
+  - platforms/
+  - wiki/
+updated: 2026-12-04
 ---
 
 # Repository Map
 
-Facts a human contributor also needs live in `wiki/` and are linked, not
-restated.
+Where each part of the code lives. Facts a human contributor also needs live in `wiki/` and are referenced by path, not restated.
 
 ## Identity
 
-| | |
-|---|---|
+| Key | Value |
+|-----|-------|
 | Repository | `MCClauneck/mceconomy` |
 | Plugin | MCEconomy |
-| Group | `io.github.mcclauneck` (published coordinates `io.github.mcclauneck:{api,common,bukkit}`) |
+| Group | `io.github.mcclauneck` (published artifactIds in [[gradle-build]]) |
 | Version carrier | `project-version` in `gradle.properties`. It decides the `wiki/logs/{Major}/{Minor}/{Patch}/` directory a release is logged under. |
 | Default branch | `master` |
 
@@ -29,36 +42,30 @@ restated.
 | `platforms/spigotmc/`, `platforms/papermc/`, `platforms/foliamc/` | Thin `MCEconomyPlugin` entry points plus `plugin.yml` and `config.yml`. `foliamc` adds `FoliaPlatformScheduler`. |
 | `platforms/engine/` | The universal shaded jar, entry point `MCEconomyEnginePlugin`. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
-| `wiki/` | Human documentation, routed from [`../../index/project-wiki-index.md`](../../index/project-wiki-index.md). |
+| `wiki/` | Human documentation; see [[#Human Documentation]]. |
 
-## Build and test
-
-```bash
-./gradlew build                          # build every module and run the tests
-./gradlew :platforms:engine:shadowJar    # produce only the shaded universal jar
-./gradlew :platforms:engine:exportJar    # copy the jar to the root build/ dir
-./gradlew :api:publish :common:publish :bukkit:publish   # publish the libraries
-```
-
-JUnit suites live in `common`, `tools` and `bukkit`.
-
-## Environment variables
-
-| Variable | Used for |
-|---|---|
-| `GITHUB_ACTOR`, `GITHUB_TOKEN` | Resolving the MCEngine convention plugin and publishing to GitHub Packages. |
-| `ENGINE_PLUGIN_JAR_PATH` | Optional. `exportJar` also copies the jar into that directory. |
-
-Details: [`../../../wiki/environment.md`](../../../wiki/environment.md).
-
-## Entry points
+## Entry Points
 
 Each platform entry point extends `AbstractMCEconomyPlugin` and supplies its
 `PlatformScheduler` through `createScheduler()`. The engine detects the server
 with `Class.forName` and installs the matching scheduler.
 
-## Runtime hosts
+## Tests
 
-`plugin.yml` has no `depend`. It lists `softdepend: [MCAgents, MCMultiverse,
-MCRealm]`. MCAgents is bound by reflection in `bukkit/bridge/mcagents/`; without
-it one info line is logged and the plugin carries on.
+JUnit Jupiter suites live in `common/src/test/java`, `tools/src/test/java` and `bukkit/src/test/java`. How to run them: [[build-and-test]].
+
+## Human Documentation
+
+| Path | Content |
+|------|---------|
+| `README.md` | Modules, building, publishing, commands, permissions, configuration. |
+| `api/README.md`, `common/README.md`, `bukkit/README.md`, `platforms/*/README.md` | Per-module notes. |
+| `wiki/api.md` | Developer API guide for plugins integrating with MCEconomy. |
+| `wiki/system.md` | System architecture, platform abstraction, player accounts, storage, GUI. |
+| `wiki/currencies.md` | Default currencies, base coins and credit, reserved codes. |
+| `wiki/requirements.md` | Functional and non-functional requirements. |
+| `wiki/agent-tools.md` | The MCAgents AI tools, results and permission nodes. |
+| `wiki/environment.md` | Build and publish environment variables, infrastructure examples. |
+| `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` | Release changelogs, 1.2.0 through 2.1.0. |
+
+Runtime hosts and soft dependencies: [[runtime-integrations]].
