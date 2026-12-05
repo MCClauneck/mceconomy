@@ -1,9 +1,19 @@
 ---
-name: Shared Accounts Task
-description: Task record for replacing economy_account with the shared accounts table and soft depending on MCMultiverse and MCRealm, closing with release 2.1.0
+name: 2026-11-14 Shared Accounts
+description: Replaced economy_account with the shared accounts table, soft depended on MCMultiverse and MCRealm, and released 2.1.0.
+tags:
+  - agents/history
+  - area/storage
+date: 2026-11-14
+related:
+  - "[[storage-schema]]"
+  - "[[0005-share-canonical-accounts-table]]"
 ---
 
-# Shared accounts
+# 2026-11-14 Shared Accounts
+
+> [!note] Migrated record
+> Migrated unchanged from `.agents/memory/tasks/` on 2026-12-04. Branch and pull request numbers refer to this repository.
 
 **Status:** done
 

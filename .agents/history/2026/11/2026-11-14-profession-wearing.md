@@ -1,9 +1,19 @@
 ---
-name: Profession Wearing Task
-description: Task record for keying every wallet by the player UUID now that MCIdentity 5.0.0 drops identities, released as 2.0.0
+name: 2026-11-14 Profession Wearing
+description: Keyed every wallet by the player UUID after MCIdentity 5.0.0 dropped identities, removed the MCIdentity integration, and released 2.0.0.
+tags:
+  - agents/history
+  - area/storage
+date: 2026-11-14
+related:
+  - "[[storage-schema]]"
+  - "[[0004-key-wallets-by-player]]"
 ---
 
-# Profession wearing
+# 2026-11-14 Profession Wearing
+
+> [!note] Migrated record
+> Migrated unchanged from `.agents/memory/tasks/` on 2026-12-04. Branch and pull request numbers refer to this repository.
 
 **Status:** done
 

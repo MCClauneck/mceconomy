@@ -1,9 +1,19 @@
 ---
-name: Tool Permissions Task
-description: Task record for giving every MCEconomy AI tool a permission node that MCAgents 6.9.0 filters a player's tool list by, released as 1.8.0
+name: 2026-11-12 Tool Permissions
+description: Gave every AI tool a permission node that MCAgents 6.9.0 filters a player's tool list by, and released 1.8.0.
+tags:
+  - agents/history
+  - area/tools
+date: 2026-11-12
+related:
+  - "[[mcagents-tools]]"
+  - "[[0003-name-a-permission-node-per-tool]]"
 ---
 
-# Tool permissions
+# 2026-11-12 Tool Permissions
+
+> [!note] Migrated record
+> Migrated unchanged from `.agents/memory/tasks/` on 2026-12-04. Branch and pull request numbers refer to this repository.
 
 **Status:** done
 
