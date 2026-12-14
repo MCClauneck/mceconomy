@@ -1,12 +1,10 @@
 ---
-name: Build and Test
+name: build-and-test
 description: Builds every mceconomy module, runs the JUnit suites, and produces or exports the universal plugin jar. Use after any code or resource change and before opening a pull request.
-tags:
-  - agents/skill
-  - area/build
-related:
-  - "[[gradle-build]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/build
+  related: "gradle-build"
+  updated: "2026-12-14"
 ---
 
 # Build and Test

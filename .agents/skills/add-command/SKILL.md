@@ -1,13 +1,10 @@
 ---
-name: Add a Command
+name: add-command
 description: Adds a player command declared in every plugin.yml and wired by CommandRegistrar, guarded by its own permission node. Use when a new slash command is needed.
-tags:
-  - agents/skill
-  - area/commands
-related:
-  - "[[repository-map]]"
-  - "[[build-and-test]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/commands
+  related: "repository-map build-and-test"
+  updated: "2026-12-14"
 ---
 
 # Add a Command
@@ -32,7 +29,7 @@ Outcome: a new command registered on every platform, guarded by a namespaced per
 
 ## Verification
 
-- Run the build from [[build-and-test]]; it must pass.
+- Run the build from [Build and Test](../build-and-test/SKILL.md); it must pass.
 - Grep the four `plugin.yml` files for the new node; it must appear in each.
 
 ## Related

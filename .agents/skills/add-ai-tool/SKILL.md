@@ -1,13 +1,10 @@
 ---
-name: Add an AI Tool
+name: add-ai-tool
 description: Adds a read-only MCAgents tool to the tools module and the EconomyTools list, with its permission node. Use when players need a new AI-readable economy fact.
-tags:
-  - agents/skill
-  - area/tools
-related:
-  - "[[mcagents-tools]]"
-  - "[[build-and-test]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/tools
+  related: "mcagents-tools build-and-test"
+  updated: "2026-12-14"
 ---
 
 # Add an AI Tool
@@ -30,7 +27,7 @@ Outcome: a new read-only tool registered with MCAgents and filtered by its own p
 
 ## Verification
 
-- Run the build from [[build-and-test]]; `schemasAreValidJson` checks the name and schema of every tool in `EconomyTools.create`.
+- Run the build from [Build and Test](../build-and-test/SKILL.md); `schemasAreValidJson` checks the name and schema of every tool in `EconomyTools.create`.
 
 ## Related
 

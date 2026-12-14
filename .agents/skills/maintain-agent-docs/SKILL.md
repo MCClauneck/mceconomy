@@ -1,14 +1,10 @@
 ---
-name: Maintain Agent Docs
+name: maintain-agent-docs
 description: How the mceconomy agent docs (AGENTS.md and .agents/) are organized and kept current. Use at the start and end of every task that changes the repository.
-tags:
-  - agents/skill
-  - area/agent-docs
-related:
-  - "[[project-status]]"
-  - "[[history-index]]"
-  - "[[decisions-index]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/agent-docs
+  related: "project-status history-index decisions-index"
+  updated: "2026-12-14"
 ---
 
 # Maintain Agent Docs

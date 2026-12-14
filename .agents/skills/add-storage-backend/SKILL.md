@@ -1,13 +1,10 @@
 ---
-name: Add a Storage Backend
+name: add-storage-backend
 description: Adds an economy storage backend behind IEconomyDatabase and makes it selectable through database.type. Use when supporting a new database.
-tags:
-  - agents/skill
-  - area/storage
-related:
-  - "[[storage-schema]]"
-  - "[[build-and-test]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/storage
+  related: "storage-schema build-and-test"
+  updated: "2026-12-14"
 ---
 
 # Add a Storage Backend
@@ -30,7 +27,7 @@ Outcome: a new `database.type` value that stores wallets, transactions and logs 
 
 ## Verification
 
-- Run the build from [[build-and-test]]; the new test and `SharedAccountsTest` must pass.
+- Run the build from [Build and Test](../build-and-test/SKILL.md); the new test and `SharedAccountsTest` must pass.
 
 ## Related
 
