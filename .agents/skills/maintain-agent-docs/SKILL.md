@@ -26,7 +26,7 @@ Outcome: `AGENTS.md` and `.agents/**` stay accurate after every change to this r
 | `.agents/storage/` | Tables, backends, the shared `accounts` table. |
 | `.agents/tools/` | The `tools` module and the MCAgents bridge. |
 | `.agents/ci/` | GitHub Actions workflows. |
-| `.agents/skills/{agent-docs,commands,gradle,release,storage,tools}/` | Procedures. |
+| `.agents/skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
 | `.agents/history/{YYYY}/{MM}/` | Append-only change records, plus `history-index.md`. |
 | `.agents/decisions/` | `{NNNN}-{slug}.md` records, plus `decisions-index.md`. |
