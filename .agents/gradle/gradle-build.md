@@ -6,7 +6,7 @@ tags:
   - area/build
 related:
   - "[[module-boundaries]]"
-  - "[[build-and-test]]"
+  - "[Build and Test](../skills/build-and-test/SKILL.md)"
   - "[[0002-adopt-mcengine-convention-plugin]]"
 source-paths:
   - build.gradle
@@ -22,7 +22,7 @@ updated: 2026-12-04
 
 # Gradle Build
 
-The root build applies the shared MCEngine convention plugin; each module adds only what differs. Commands to run the build live in [[build-and-test]].
+The root build applies the shared MCEngine convention plugin; each module adds only what differs. Commands to run the build live in [Build and Test](../skills/build-and-test/SKILL.md).
 
 ## The Convention Plugin
 

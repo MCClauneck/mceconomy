@@ -1,14 +1,10 @@
 ---
-name: Maintain Agent Docs
+name: maintain-agent-docs
 description: How the mceconomy agent docs (AGENTS.md and .agents/) are organized and kept current. Use at the start and end of every task that changes the repository.
-tags:
-  - agents/skill
-  - area/agent-docs
-related:
-  - "[[project-status]]"
-  - "[[history-index]]"
-  - "[[decisions-index]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/agent-docs
+  related: "project-status history-index decisions-index"
+  updated: "2026-12-14"
 ---
 
 # Maintain Agent Docs
@@ -30,7 +26,7 @@ Outcome: `AGENTS.md` and `.agents/**` stay accurate after every change to this r
 | `.agents/storage/` | Tables, backends, the shared `accounts` table. |
 | `.agents/tools/` | The `tools` module and the MCAgents bridge. |
 | `.agents/ci/` | GitHub Actions workflows. |
-| `.agents/skills/{agent-docs,commands,gradle,release,storage,tools}/` | Procedures. |
+| `.agents/skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
 | `.agents/history/{YYYY}/{MM}/` | Append-only change records, plus `history-index.md`. |
 | `.agents/decisions/` | `{NNNN}-{slug}.md` records, plus `decisions-index.md`. |

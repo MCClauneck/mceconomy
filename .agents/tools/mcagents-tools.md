@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/tools
 related:
-  - "[[add-ai-tool]]"
+  - "[Add an AI Tool](../skills/add-ai-tool/SKILL.md)"
   - "[[runtime-integrations]]"
   - "[[0003-name-a-permission-node-per-tool]]"
 source-paths:
@@ -47,5 +47,5 @@ The `tools` module holds read-only AI tools for MCAgents. It is pure Java, depen
 
 ## Related
 
-- [[add-ai-tool|Add an AI Tool]]: procedure for a new tool.
+- [Add an AI Tool](../skills/add-ai-tool/SKILL.md): procedure for a new tool.
 - Human doc: `wiki/agent-tools.md`.

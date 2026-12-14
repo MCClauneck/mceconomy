@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/storage
 related:
-  - "[[add-storage-backend]]"
+  - "[Add a Storage Backend](../skills/add-storage-backend/SKILL.md)"
   - "[[0005-share-canonical-accounts-table]]"
   - "[[0004-key-wallets-by-player]]"
 source-paths:
@@ -52,5 +52,5 @@ MCMultiverse, MCRealm and every account-keyed plugin on the same database create
 
 ## Related
 
-- [[add-storage-backend|Add a Storage Backend]]: procedure for a new `database.type`.
+- [Add a Storage Backend](../skills/add-storage-backend/SKILL.md): procedure for a new `database.type`.
 - [[runtime-integrations|Runtime Integrations]]: the other plugins that share `accounts`.
