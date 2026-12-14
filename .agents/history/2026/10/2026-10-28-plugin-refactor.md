@@ -7,7 +7,7 @@ tags:
   - area/storage
 date: 2026-10-28
 related:
-  - "[[add-command]]"
+  - "[Add a Command](../../../skills/add-command/SKILL.md)"
   - "[[storage-schema]]"
 ---
 

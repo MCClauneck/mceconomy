@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/ci
 related:
-  - "[[release-a-version]]"
+  - "[Release a Version](../skills/release-a-version/SKILL.md)"
   - "[[gradle-build]]"
 source-paths:
   - .github/workflows/publish.yml
@@ -37,4 +37,4 @@ Both workflows call shared reusable workflows in `MCEngine/actions` (`@master`);
 
 ## Related
 
-- [[release-a-version|Release a Version]]: the procedure that feeds these workflows.
+- [Release a Version](../skills/release-a-version/SKILL.md): the procedure that feeds these workflows.

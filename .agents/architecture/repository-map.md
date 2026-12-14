@@ -52,7 +52,7 @@ with `Class.forName` and installs the matching scheduler.
 
 ## Tests
 
-JUnit Jupiter suites live in `common/src/test/java`, `tools/src/test/java` and `bukkit/src/test/java`. How to run them: [[build-and-test]].
+JUnit Jupiter suites live in `common/src/test/java`, `tools/src/test/java` and `bukkit/src/test/java`. How to run them: [Build and Test](../skills/build-and-test/SKILL.md).
 
 ## Human Documentation
 

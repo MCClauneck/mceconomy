@@ -22,7 +22,7 @@ MCAgents 6.9.0 offers a player only the tools they are OP for or hold the node o
 
 ## Consequences
 
-- A new tool needs a matching node in every `plugin.yml` ([[add-ai-tool]]).
+- A new tool needs a matching node in every `plugin.yml` ([Add an AI Tool](../skills/add-ai-tool/SKILL.md)).
 - Older MCAgents versions never ask for the node and keep working.
 
 ## Evidence

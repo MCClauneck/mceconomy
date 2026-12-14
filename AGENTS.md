@@ -62,12 +62,12 @@ updated: 2026-12-04
 
 ## Skills
 
-- [Build and Test](.agents/skills/gradle/build-and-test.md): after any change, before a pull request.
-- [Release a Version](.agents/skills/release/release-a-version.md): cutting a `release/{version}` branch.
-- [Add a Command](.agents/skills/commands/add-command.md): a new player command with its permission node.
-- [Add a Storage Backend](.agents/skills/storage/add-storage-backend.md): a new `database.type`.
-- [Add an AI Tool](.agents/skills/tools/add-ai-tool.md): a new read-only MCAgents tool.
-- [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md): keeping `AGENTS.md` and `.agents/` current.
+- [Build and Test](.agents/skills/build-and-test/SKILL.md): after any change, before a pull request.
+- [Release a Version](.agents/skills/release-a-version/SKILL.md): cutting a `release/{version}` branch.
+- [Add a Command](.agents/skills/add-command/SKILL.md): a new player command with its permission node.
+- [Add a Storage Backend](.agents/skills/add-storage-backend/SKILL.md): a new `database.type`.
+- [Add an AI Tool](.agents/skills/add-ai-tool/SKILL.md): a new read-only MCAgents tool.
+- [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keeping `AGENTS.md` and `.agents/` current.
 
 ## State and History
 
@@ -80,4 +80,4 @@ updated: 2026-12-04
 ## Working Rules
 
 - Before starting a task, read Project Status and Open Work.
-- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md).
+- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md).
