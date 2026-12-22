@@ -11,29 +11,21 @@ build and shipped as one universal jar.
 | `common` | `io.github.mcclauneck:mceconomy-common` | The central `MCEconomyProvider` and the SQLite, MySQL, PostgreSQL, MongoDB, and central server backends. |
 | `bukkit` | `io.github.mcclauneck:mceconomy-bukkit` | The plugin bootstrap, the `/balance` and `/pay` commands and GUI, the events, and the player account listener. |
 | `tools` | No | Pure Java, read-only MCAgents AI tools; see [MCAgents AI Tools](agent-tools.md). |
-| `platforms/engine` | No | `plugin.yml`, `config.yml`, the entry point, and the one jar that bundles every module. |
+| `platforms/engine` | No | `plugin.yml`, `config.yml`, and the one jar that bundles every module. |
 
 Dependency direction: `api` ← `common` ← `bukkit` ← `engine`, and `api` ← `tools` ← `bukkit`.
 
-## Platform abstraction
+## Servers
 
-The `bukkit` module compiles against the plain Spigot API, the common denominator across all
-three platforms, and hides scheduling differences behind a scheduler abstraction. Spigot and
-Paper use the classic Bukkit scheduler; Folia uses a region aware scheduler. Inventory and
-player operations are always dispatched to the thread that owns the player, so the same GUI and
-listener code is safe on every platform.
-
-The universal `engine` jar chooses the scheduler at runtime. At enable time it probes for classes
-unique to each server — Folia's `RegionizedServer`, then Paper's `PaperConfig` — and falls back to
-Spigot, installing the region aware Folia scheduler on Folia and the classic Bukkit scheduler on
-Spigot and Paper. Detection is purely reflective, so the engine compiles against the Folia API
-alone, the superset of the Bukkit, Paper, and Folia types the schedulers use.
+One class, `MCEconomyPlugin`, is the entry point on SpigotMC, PaperMC and Folia. Work on a player
+goes through the scheduler of the MCLibs plugin, which reaches the main thread on Spigot and Paper
+and the player's region thread on Folia. MCLibs also supplies the tool contract MCAgents calls
+and the head textures of the GUI.
 
 ## Accounts
 
 Every wallet belongs to the player: account type `player` (`AccountTypes.PLAYER`) keyed by the
-player UUID. `AccountBinding` binds `AccountSource.players()` at enable time and registers
-`PlayerAccountListener`, which creates the account on join. Since MCIdentity 5.0.0 a player has
+player UUID. `PlayerAccountListener` creates the account on join. Since MCIdentity 5.0.0 a player has
 one character whatever profession they wear, so MCEconomy reads nothing from MCIdentity and
 compiles against no MCIdentity artifact.
 
@@ -42,9 +34,8 @@ compiles against no MCIdentity artifact.
 Every SQL backend stores account rows in the shared `accounts` table, which MCMultiverse,
 MCRealm and the other account-keyed plugins create with the same statement. Whichever plugin
 starts first creates it with `CREATE TABLE IF NOT EXISTS`, and the others find it there.
-MCEconomy reads the statement byte for byte from `common/src/main/resources/schema/accounts/`,
-and `SharedAccountsTest` pins the SHA-256 of each dialect's file. MCEconomy never creates
-`account_property`, which belongs to MCMultiverse and MCRealm.
+The statement comes from the MCLibs plugin. MCEconomy never creates `account_property`, which
+belongs to MCMultiverse and MCRealm.
 
 | Table | Key | Account foreign key |
 | --- | --- | --- |
@@ -53,8 +44,6 @@ and `SharedAccountsTest` pins the SHA-256 of each dialect's file. MCEconomy neve
 | `economy_wallet` | `(account_type, account_uuid, currency_id)` | `ON DELETE CASCADE` |
 | `economy_transactions` | `transaction_uuid` | `ON DELETE CASCADE` |
 | `economy_logs` | `id` | `ON DELETE RESTRICT` |
-| `archive_economy_wallet`, `archive_economy_logs`, `archive_economy_transactions` | As the live table (PostgreSQL only) | `ON DELETE RESTRICT` |
-| `archive_economy_currency` | `id` (PostgreSQL only) | None. |
 
 The account columns have the shared table's types in every account-keyed table: `TEXT` on
 SQLite, `VARCHAR(50)` and `VARCHAR(36)` on MySQL, and `VARCHAR(50)` and `UUID` on PostgreSQL.

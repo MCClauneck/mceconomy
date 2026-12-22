@@ -1,7 +1,7 @@
 package io.github.mcclauneck.mceconomy.bukkit.gui;
 
-import io.github.mcclauneck.mceconomy.bukkit.scheduler.Schedulers;
-import io.github.mcclauneck.mceconomy.bukkit.util.SkullTextures;
+import io.github.mcengine.mclibs.bukkit.item.SkullTextures;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -38,7 +38,13 @@ public final class BalanceGui {
      */
     public static final int PAGE_SIZE = (MAX_ROWS - 1) * COLUMNS;
 
-    private BalanceGui() {
+    private final PlatformScheduler scheduler;
+
+    /**
+     * @param scheduler reaches the thread that owns the viewing player
+     */
+    public BalanceGui(PlatformScheduler scheduler) {
+        this.scheduler = scheduler;
     }
 
     /**
@@ -53,12 +59,12 @@ public final class BalanceGui {
      * @param entries every currency row, across all pages
      * @param page    the zero-based page to show, clamped into range
      */
-    public static void open(Player player, List<CurrencyBalanceEntry> entries, int page) {
+    public void open(Player player, List<CurrencyBalanceEntry> entries, int page) {
         int pageCount = pageCount(entries.size());
         int clamped = Math.min(Math.max(page, 0), pageCount - 1);
         boolean paginated = pageCount > 1;
 
-        Schedulers.runForEntity(player, () -> {
+        this.scheduler.runForEntity(player, () -> {
             int start = clamped * PAGE_SIZE;
             int end = Math.min(start + PAGE_SIZE, entries.size());
             int shown = end - start;

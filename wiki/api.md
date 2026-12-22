@@ -58,28 +58,30 @@ repositories {
 }
 ```
 
-### 1.2 Declare the three dependencies (`compileOnly`, version `1.7.0`)
+### 1.2 Declare the dependencies (`compileOnly`)
 
 MCEconomy is present on the server at runtime, so you compile against it but do
-**not** bundle/shade it — use the `compileOnly` configuration for all three
-artifacts. The published coordinates are group `io.github.mcclauneck`, version
-`1.7.0`:
+**not** bundle/shade it — use the `compileOnly` configuration for every
+artifact:
 
 ```groovy
 // build.gradle
 dependencies {
     // MCEconomy — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcclauneck:mceconomy-api:1.7.0'      // interfaces & models
-    compileOnly 'io.github.mcclauneck:mceconomy-common:1.7.0'   // MCEconomyProvider + data layer
-    compileOnly 'io.github.mcclauneck:mceconomy-bukkit:1.7.0'   // Bukkit events & helpers
+    compileOnly 'io.github.mcclauneck:mceconomy-api:3.0.0'      // interfaces & models
+    compileOnly 'io.github.mcclauneck:mceconomy-common:3.0.0'   // MCEconomyProvider + data layer
+    compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.0.0'   // Bukkit events
+
+    // MCLibs — required by MCEconomy, holds AccountTypes (repository MCEngine/plugin-libs).
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.1.0'
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
 }
 ```
 
-> The jar file names are `MCEconomyApi-1.7.0.jar`, `MCEconomyCommon-1.7.0.jar`,
-> and `MCEconomyBukkit-1.7.0.jar` (set via `archivesName`), but the resolvable
+> The jar file names are `MCEconomyApi-3.0.0.jar`, `MCEconomyCommon-3.0.0.jar`,
+> and `MCEconomyBukkit-3.0.0.jar` (set via `archivesName`), but the resolvable
 > **Maven artifactIds** are `mceconomy-api`, `mceconomy-common`, and
 > `mceconomy-bukkit` as shown above. Releases before 1.7.0 published them under
 > the bare `api`, `common`, and `bukkit`.
@@ -115,29 +117,21 @@ or the remote central API).
 
 ### 2.1 Obtain the provider
 
-MCEconomy holds one `MCEconomyProvider` per server, exposed by the plugin's main
-class through `getProvider()`. Every platform entry point (SpigotMC, PaperMC,
-and Folia) extends the shared
-`io.github.mcclauneck.mceconomy.bukkit.AbstractMCEconomyPlugin` base from the published
-`bukkit` module, so the portable way to reach the provider is a simple cast:
+MCEconomy registers its one `MCEconomyProvider` with Bukkit's services manager when it
+enables, on SpigotMC, PaperMC and Folia alike:
 
 ```java
-import io.github.mcclauneck.mceconomy.bukkit.AbstractMCEconomyPlugin;
 import io.github.mcclauneck.mceconomy.common.MCEconomyProvider;
 import org.bukkit.Bukkit;
-import org.bukkit.plugin.Plugin;
 
 MCEconomyProvider economy() {
-    Plugin plugin = Bukkit.getPluginManager().getPlugin("MCEconomy");
-    if (!(plugin instanceof AbstractMCEconomyPlugin economyPlugin) || !plugin.isEnabled()) {
-        return null;                       // MCEconomy is not ready yet
-    }
-    return economyPlugin.getProvider();
+    return Bukkit.getServicesManager().load(MCEconomyProvider.class);   // null when MCEconomy is not running
 }
 ```
 
-Resolve it once your plugin has enabled (after MCEconomy, thanks to the
-`depend`) and reuse the instance.
+Resolve it in your `onEnable`, which runs after MCEconomy's thanks to the `depend`, and reuse
+the instance. The plugin class `io.github.mcclauneck.mceconomy.bukkit.MCEconomyPlugin` returns
+the same instance from `getProvider()`, which a plugin that binds MCEconomy by reflection can call.
 
 ### 2.2 Currencies
 
@@ -152,9 +146,7 @@ Currency coin = economy().getCurrency("coin");   // null if no such currency
 boolean canBePaid = coin.transferable();         // mirrors the is_transferable column
 ```
 
-`getCurrencies()` returns every cached currency, and `getManagedCurrencies()`
-returns the configured system-code → `CurrencyDefinition` map (display name plus
-transferability). A currency with `transferable() == false` (for example a
+`getCurrencies()` returns every cached currency. A currency with `transferable() == false` (for example a
 premium or reward currency) can never move between accounts —
 `transferBalance` rejects it.
 
@@ -162,21 +154,17 @@ premium or reward currency) can never move between accounts —
 
 An account is identified by an **account type** plus a **UUID**. For a player's
 money the type is `AccountTypes.PLAYER` and the UUID is the **player UUID** (see
-[§4](#4-architecture--bind-money-to-the-player)). `AbstractMCEconomyPlugin#getAccounts()` returns the
-`AccountSource` MCEconomy itself uses, so a consumer can follow the same rule
-instead of hardcoding a type.
+[§4](#4-architecture--bind-money-to-the-player)).
 Wallets are created lazily, so you rarely need `createAccount` — but it is
 idempotent and safe to call to guarantee the account row exists:
 
 ```java
-import io.github.mcclauneck.mceconomy.api.models.AccountTypes;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import java.util.UUID;
 
 UUID playerUuid = player.getUniqueId();
 
 economy().createAccount(AccountTypes.PLAYER, playerUuid);      // idempotent
-economy().hasAccount(AccountTypes.PLAYER, playerUuid)
-         .thenAccept(exists -> { /* ... */ });
 ```
 
 ### 2.4 Read a balance
@@ -184,16 +172,13 @@ economy().hasAccount(AccountTypes.PLAYER, playerUuid)
 ```java
 economy().getBalance(AccountTypes.PLAYER, playerUuid, coin)
          .thenAccept(balance -> { /* current balance for this player */ });
-
-// Convenience check:
-economy().hasBalance(AccountTypes.PLAYER, playerUuid, coin, 500)
-         .thenAccept(enough -> { /* true if balance >= 500 */ });
 ```
 
 ### 2.5 Give, take, and transfer money
 
 All mutating calls take a `LogScope` (audit category: `SEND`, `RECEIVE`,
-`SPEND`, `DONATE`), a **transaction UUID** for idempotency, and a
+`SPEND`, `DONATE`), a **transaction UUID** that groups the log
+rows of one operation (it does not deduplicate a repeated call), and a
 `referenceType`/`referenceId` pair describing what caused the change. Amounts are
 non-negative; the method name decides the direction.
 
@@ -252,13 +237,6 @@ economy().transferBalance(
 </details>
 
 <details>
-<summary><code>getManagedCurrencies()</code></summary>
-
-- **Description**: Returns the configured currencies as an unmodifiable, ordered system-code → `CurrencyDefinition` map (display name plus transferability).
-- **Return Type**: `Map<String, CurrencyDefinition>`
-</details>
-
-<details>
 <summary><code>createAccount(String accountType, UUID accountUuid)</code></summary>
 
 - **Description**: Creates an economy account if it does not already exist (idempotent).
@@ -266,24 +244,10 @@ economy().transferBalance(
 </details>
 
 <details>
-<summary><code>hasAccount(String accountType, UUID accountUuid)</code></summary>
-
-- **Description**: Checks whether an account exists.
-- **Return Type**: `CompletableFuture<Boolean>`
-</details>
-
-<details>
 <summary><code>getBalance(String accountType, UUID accountUuid, Currency currency)</code></summary>
 
 - **Description**: Reads the current balance of one wallet. Completes with `0` when the currency is `null`.
 - **Return Type**: `CompletableFuture<Long>`
-</details>
-
-<details>
-<summary><code>hasBalance(String accountType, UUID accountUuid, Currency currency, long amount)</code></summary>
-
-- **Description**: Returns whether the wallet holds at least `amount`.
-- **Return Type**: `CompletableFuture<Boolean>`
 </details>
 
 <details>
@@ -354,10 +318,10 @@ the whole ecosystem one agreed veto point.
 Fire the event before crediting, and skip the credit if a listener cancelled it:
 
 ```java
-import io.github.mcclauneck.mceconomy.api.models.AccountTypes;
 import io.github.mcclauneck.mceconomy.api.models.Currency;
 import io.github.mcclauneck.mceconomy.api.models.LogScope;
 import io.github.mcclauneck.mceconomy.bukkit.event.EconomyTransactionEvent;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import org.bukkit.Bukkit;
 
 import java.util.UUID;
@@ -473,7 +437,7 @@ public class BalanceBoardListener implements Listener {
 Since MCIdentity 5.0.0 a player has one character, keyed by their own UUID, and
 wears one profession at a time. Money does not change with the worn profession,
 so MCEconomy keys every account by the **player UUID** under the `player` account
-type (`io.github.mcclauneck.mceconomy.api.models.AccountTypes.PLAYER`). The
+type (`io.github.mcengine.mclibs.api.account.AccountTypes.PLAYER`). The
 `PlayerAccountListener` creates the account when the player joins, and the
 `(account_type, account_uuid)` pair stays the key, so other plugins can still add
 their own account types (see [§5](#5-custom-account-types--clan-guild-and-beyond)).
@@ -491,7 +455,7 @@ MCEconomy does not read MCIdentity and does not need it installed.
 ## 5. Custom account types — clan, guild, and beyond
 
 An economy account is keyed by an *account type* + *account UUID* pair, and the
-account type is **free-form**. MCEconomy itself only uses
+account type is **open**: any lower-case snake_case name of at most 50 characters. MCEconomy itself only uses
 `AccountTypes.PLAYER` (`"player"`), so any other plugin can pick its own
 type string and instantly get a fully separate money space for its own entities
 — no schema change and no extra plugin required.
@@ -517,8 +481,8 @@ wallet with a single `transferBalance` call, which debits and credits atomically
 and writes both log rows:
 
 ```java
-import io.github.mcclauneck.mceconomy.api.models.AccountTypes;
 import io.github.mcclauneck.mceconomy.api.models.Currency;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import java.util.UUID;
 
 public class ClanTreasuryService {

@@ -9,12 +9,9 @@ import io.github.mcclauneck.mceconomy.api.models.Account;
 import io.github.mcclauneck.mceconomy.api.models.Currency;
 import io.github.mcclauneck.mceconomy.api.models.LogScope;
 import io.github.mcclauneck.mceconomy.api.models.Wallet;
-import io.github.mcclauneck.mceconomy.common.http.MCEconomyHttpClient;
+import io.github.mcengine.mclibs.common.central.CentralHttpClient;
+import io.github.mcengine.mclibs.common.central.CentralServerException;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -34,10 +31,10 @@ import java.util.concurrent.CompletableFuture;
  */
 public class MCEconomyAPI implements IEconomyDatabase {
 
-    private final HttpClient httpClient;
-    private final URI endpoint;
-    private final String apiToken;
-    private final Duration requestTimeout;
+    /** The one endpoint; the {@code action} field of the body selects the operation. */
+    private static final String PATH = "/api/economy";
+
+    private final CentralHttpClient client;
 
     /**
      * Constructs the central server backend.
@@ -47,39 +44,23 @@ public class MCEconomyAPI implements IEconomyDatabase {
      * @param timeoutSeconds The per-request HTTP timeout, in seconds.
      */
     public MCEconomyAPI(String baseUrl, String apiToken, int timeoutSeconds) {
-        String normalized = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
-        this.endpoint = URI.create(normalized + "/api/economy");
-        this.apiToken = apiToken;
-        this.requestTimeout = Duration.ofSeconds(timeoutSeconds);
-        // Reuse the plugin-wide shared client so the core backend and every
-        // extension share a single connection pool.
-        this.httpClient = MCEconomyHttpClient.shared();
+        this.client = new CentralHttpClient(baseUrl, apiToken, Duration.ofSeconds(timeoutSeconds));
     }
 
     /**
      * Sends a JSON payload to the economy endpoint and returns the parsed response body.
      *
      * @param body The request payload describing the action and its arguments.
-     * @return A CompletableFuture containing the parsed JSON response object.
+     * @return A CompletableFuture containing the parsed JSON response object, failed
+     *         with {@link CentralServerException} when the server refuses the request.
      */
     private CompletableFuture<JsonObject> post(JsonObject body) {
-        HttpRequest request = HttpRequest.newBuilder(endpoint)
-                .timeout(requestTimeout)
-                .header("Content-Type", "application/json")
-                .header("Authorization", "Bearer " + apiToken)
-                .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
-                .build();
-
-        return httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString())
-                .thenApply(response -> {
-                    JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
-                    if (response.statusCode() >= 400) {
-                        String error = json.has("error") ? json.get("error").getAsString()
-                                : "HTTP " + response.statusCode();
-                        throw new RuntimeException("Economy API request failed: " + error);
-                    }
-                    return json;
-                });
+        return this.client.send("POST", PATH, body).thenApply(response -> {
+            if (response.statusCode() / 100 != 2) {
+                throw new CentralServerException("POST", PATH, response.statusCode());
+            }
+            return JsonParser.parseString(response.body()).getAsJsonObject();
+        });
     }
 
     /**
@@ -132,8 +113,7 @@ public class MCEconomyAPI implements IEconomyDatabase {
 
     @Override
     public CompletableFuture<Void> close() {
-        // Nothing to release for a stateless HTTP client.
-        return CompletableFuture.completedFuture(null);
+        return CompletableFuture.runAsync(this.client::close);
     }
 
     @Override

@@ -1,7 +1,6 @@
 package io.github.mcclauneck.mceconomy.bukkit.config;
 
 import io.github.mcclauneck.mceconomy.api.models.CurrencyDefinition;
-import io.github.mcclauneck.mceconomy.common.MCEconomyProvider;
 
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -13,7 +12,7 @@ import java.util.Map;
 /**
  * Parses the {@code currencies} section of {@code config.yml}.
  * <p>
- * The preferred format is a section keyed by system code:
+ * It is a section keyed by system code:
  * <pre>{@code
  * currencies:
  *   coin:
@@ -21,8 +20,6 @@ import java.util.Map;
  *     transferable: true
  *     texture: <base64>
  * }</pre>
- * The legacy list format ({@code "code,Display Name,transferable"}) is still
- * accepted so existing configurations keep working; it carries no textures.
  */
 public final class CurrencyConfig {
 
@@ -36,13 +33,11 @@ public final class CurrencyConfig {
      * @return the configured currencies keyed by system code, in configuration order
      */
     public static Map<String, CurrencyDefinition> parseDefinitions(ConfigurationSection config) {
+        Map<String, CurrencyDefinition> currencies = new LinkedHashMap<>();
         ConfigurationSection section = config.getConfigurationSection("currencies");
         if (section == null) {
-            // Legacy list format.
-            return MCEconomyProvider.parseCurrencyList(config.getStringList("currencies"));
+            return currencies;
         }
-
-        Map<String, CurrencyDefinition> currencies = new LinkedHashMap<>();
         for (String key : section.getKeys(false)) {
             String code = key.trim().toLowerCase(Locale.ROOT);
             if (code.isEmpty()) {

@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests for parsing the structured and legacy {@code currencies} configuration.
+ * Tests for parsing the {@code currencies} configuration.
  */
 class CurrencyConfigTest {
 
@@ -57,23 +57,6 @@ class CurrencyConfigTest {
         assertEquals("texture-coin", textures.get("coin"));
         assertEquals("texture-gold", textures.get("gold"));
         assertFalse(textures.containsKey("bare"), "currencies without a texture are absent");
-    }
-
-    @Test
-    @DisplayName("legacy list format still parses and carries no textures")
-    void testLegacyList() {
-        YamlConfiguration config = load("""
-                currencies:
-                  - coin,Coin,true
-                  - gold,Gold,false
-                """);
-
-        Map<String, CurrencyDefinition> definitions = CurrencyConfig.parseDefinitions(config);
-        assertEquals(2, definitions.size());
-        assertTrue(definitions.get("coin").transferable());
-        assertFalse(definitions.get("gold").transferable());
-
-        assertTrue(CurrencyConfig.parseTextures(config).isEmpty());
     }
 
     @Test

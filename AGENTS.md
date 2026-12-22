@@ -27,9 +27,9 @@ updated: 2026-12-04
 |------|---------|
 | `api/` | Pure-Java contracts and models. Published. |
 | `common/` | `MCEconomyProvider`, currencies, ledger, storage backends, shared `accounts` DDL. Published. |
-| `bukkit/` | Commands, balance GUI, events, config, MCAgents bridge. Published. |
+| `bukkit/` | The plugin on every server: entry point, commands, balance GUI, events, config. Published. |
 | `tools/` | Pure-Java MCAgents AI tools. Not published. |
-| `platforms/engine/` | Entry point, `plugin.yml`, `config.yml`, and the universal jar `MCEconomy-{version}.jar`. |
+| `platforms/engine/` | `plugin.yml`, `config.yml`, and the universal jar `MCEconomy-{version}.jar`. |
 | `.github/workflows/` | `publish.yml`, `release.yml`. |
 | `wiki/` | Human documentation and release changelogs. |
 
@@ -38,11 +38,11 @@ updated: 2026-12-04
 - Dependencies point one way, from `api` up to `platforms/engine`: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - `api`, `common` and `bukkit` are a published contract for other plugins: [Gradle Build](.agents/gradle/gradle-build.md).
 - The shared `accounts` table comes only from the canonical schema files: [Storage Schema](.agents/storage/storage-schema.md).
-- MCAgents is bound only by reflection: [MCAgents Tools](.agents/tools/mcagents-tools.md).
+- Shared code comes from MCLibs and is never copied or shaded; MCAgents is never compiled against: [Module Boundaries](.agents/architecture/module-boundaries.md).
 
 ## External Integrations
 
-- MCAgents, MCMultiverse, MCRealm (soft dependencies) and plugins consuming the libraries: [Runtime Integrations](.agents/architecture/runtime-integrations.md).
+- MCLibs (`MCEngine/plugin-libs`, required), MCAgents, MCMultiverse, MCRealm (soft dependencies) and plugins consuming the libraries: [Runtime Integrations](.agents/architecture/runtime-integrations.md).
 
 ## Documentation
 
@@ -56,7 +56,7 @@ updated: 2026-12-04
 
 - [Gradle Build](.agents/gradle/gradle-build.md): convention plugin, published libraries, shading, env vars.
 - [Storage Schema](.agents/storage/storage-schema.md): backends, tables, the shared `accounts` table.
-- [MCAgents Tools](.agents/tools/mcagents-tools.md): the `tools` module and its bridge.
+- [MCAgents Tools](.agents/tools/mcagents-tools.md): the `tools` module and its registration.
 - [Release Workflows](.agents/ci/release-workflows.md): Publish and Release.
 
 ## Skills

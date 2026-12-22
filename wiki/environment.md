@@ -7,8 +7,9 @@ build and the optional external databases.
 
 ## Build and publish variables
 
-Building needs no credentials. Publishing the `api`, `common`, and `bukkit` libraries to GitHub
-Packages needs a token with the `write:packages` scope:
+Building needs a GitHub token with the `read:packages` scope: the MCLibs libraries come from
+GitHub Packages, which asks for a login even for public packages. Publishing the `api`, `common`,
+and `bukkit` libraries needs `write:packages`:
 
 ```bash
 export GITHUB_ACTOR=your_github_username

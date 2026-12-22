@@ -6,4 +6,5 @@ plugins {
 
 mcengineBuild {
     pluginName = 'MCEconomy'
+    packageRepositories = ['MCEngine/plugin-libs']
 }

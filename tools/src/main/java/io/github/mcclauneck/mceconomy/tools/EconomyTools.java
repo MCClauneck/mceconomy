@@ -1,5 +1,7 @@
 package io.github.mcclauneck.mceconomy.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+
 import java.util.List;
 
 /**
@@ -18,6 +20,11 @@ public final class EconomyTools {
     public static final String CATEGORY_DESCRIPTION =
             "The calling player's own MCEconomy money: their balances and the server's currencies.";
 
+    /**
+     * Every tool's permission node is this followed by the tool's name.
+     */
+    static final String PERMISSION_PREFIX = "mcclauneck.mceconomy.tool.";
+
     private EconomyTools() {
     }
 
@@ -27,7 +34,7 @@ public final class EconomyTools {
      * @param port The economy view the tools read through.
      * @return The tools, in a stable order.
      */
-    public static List<PluginTool> create(EconomyToolPort port) {
+    public static List<AgentTool> create(EconomyToolPort port) {
         return List.of(new GetMyBalancesTool(port), new ListCurrenciesTool(port));
     }
 }

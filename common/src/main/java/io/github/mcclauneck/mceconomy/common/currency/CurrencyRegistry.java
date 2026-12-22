@@ -75,13 +75,6 @@ public class CurrencyRegistry {
     }
 
     /**
-     * @return The unmodifiable, ordered map of managed system codes to definitions.
-     */
-    public Map<String, CurrencyDefinition> managed() {
-        return this.managedCurrencies;
-    }
-
-    /**
      * Returns the cached currencies in a stable display order: the managed
      * currencies first, in configuration order, then any remaining database
      * currencies sorted by system code.

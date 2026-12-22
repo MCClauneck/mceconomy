@@ -54,8 +54,7 @@ Only the three reusable libraries publish to GitHub Packages
 Every wallet belongs to the player: account type `player` (`AccountTypes.PLAYER`) and the
 player's UUID, created by `PlayerAccountListener` when the player joins. Since MCIdentity 5.0.0
 a player has one character whatever profession they wear, so MCEconomy does not depend on
-MCIdentity at all. The commands and AI tools resolve the account through `AccountSource`
-(`api/host/AccountSource`), and the `(account_type, account_uuid)` pair stays the key, so other
+MCIdentity at all. The `(account_type, account_uuid)` pair stays the key, so other
 plugins can add their own account types.
 
 Account rows live in the shared `accounts` table (the `accounts` collection on MongoDB), the
@@ -103,10 +102,9 @@ currencies:
     texture: <base64>        # head texture shown in the /balance GUI (optional)
 ```
 
-The legacy list format (`- coin,Coin,true`) is still accepted. The default config ships the four
-base coins (`coin`, `copper`, `silver`, `gold`), the top-up currency `credit`, and two example
-custom currencies (`point`, `token`). What each is for, why 100 coin is not 1 copper, and what
-to think about before adding a currency of your own are in [`wiki/currencies.md`](wiki/currencies.md).
+The default config ships the four base coins (`coin`, `copper`, `silver`, `gold`), the top-up
+currency `credit`, and two example custom currencies (`point`, `token`). What each is for, why
+100 coin is not 1 copper, and what to think about before adding a currency of your own are in [`wiki/currencies.md`](wiki/currencies.md).
 
 ### AI agent model and key
 
@@ -124,26 +122,11 @@ agents:
   audio: global
 ```
 
-The nine modality keys (`text`, `image`, `video`, `speech`, `decisions`, `embeddings`,
-`rerank`, `transcription`, `audio`) ship as `global`. Each is read on its own:
-`global` resolves the same key from MCAgents (6.3.0 or later; an older MCAgents
-resolves only the text model), and any other value is an OpenRouter model id. An
-`agents.model` left over from an older `config.yml` is read as the text model.
-
-The `agents` block picks the OpenRouter model and API key MCEconomy's agent work runs on.
-`global` means "whatever MCAgents is configured with": MCEconomy reads `agents.model` and
-`agents.token` from `plugins/MCAgents/config.yml` at runtime, through MCAgents'
-`getAgentsModel()` and `getAgentsToken()` (MCAgents 6.2.0; an older MCAgents answers with its
-provider's default model and server key). Any other value is used as written — an OpenRouter
-model id such as `openrouter/free`, or an OpenRouter API key — so MCEconomy can run on its own
-model or key while the rest of the server shares MCAgents'. Model ids are lower-cased, and a
-blank or missing value counts as `global`. When a value is `global` and MCAgents is absent, it
-resolves blank.
-
-The resolved pair is exposed as `getAgentsModel()` and `getAgentsToken()` on
-`AbstractMCEconomyPlugin`; the enable log names the model (or `global (MCAgents)`) and never
-the key. MCEconomy's read-only AI tools are called by MCAgents on the player's behalf, so they
-are not affected by this block.
+`token` is an OpenRouter API key and the other nine keys each name an OpenRouter model. `global`,
+the value of every key by default, means "whatever MCAgents is configured with" and needs MCAgents
+7.0.0 or newer. Any other value is used as written. The resolved pair is exposed as
+`getAgentsModel()` and `getAgentsToken()` on `MCEconomyPlugin`; the key is never logged. The AI
+tools run inside MCAgents, so this block does not affect them.
 
 ## Versioning
 
@@ -158,16 +141,16 @@ source of truth for every module.
   not already installed; otherwise install a JDK 25 locally.
 - **Minecraft server:** a SpigotMC, PaperMC, or Folia server on `api-version` `1.20` or newer.
   The single universal jar detects the server automatically, so the same jar runs on all three.
-- **MCAgents (optional):** MCEconomy soft-depends on MCAgents to offer its read-only AI tools.
+- **[MCLibs](https://github.com/MCEngine/plugin-libs):** 0.1.0 or newer, required.
+- **MCAgents (optional):** 7.0.0 or newer, for the read-only AI tools and `global` agent settings.
 - **MCMultiverse and MCRealm (optional):** MCEconomy also soft-depends on both
   (`softdepend: [MCAgents, MCMultiverse, MCRealm]`), so it loads after them when they are
   installed and finds the shared `accounts` table they created. It calls no API of either and
-  creates the table itself when neither is installed. It needs no other plugin.
+  creates the table itself when neither is installed.
 - **Runtime libraries:** `plugin.yml` declares the database drivers the server
   downloads at runtime (`com.zaxxer:HikariCP`, `org.mongodb:mongodb-driver-sync`).
-- **Credentials (GitHub Packages):** only **publishing** needs them — a token with the
-  `write:packages` scope, resolved from `GITHUB_ACTOR`/`GITHUB_TOKEN`. Building, including
-  the `bukkit` module, needs no credentials at all.
+- **Credentials (GitHub Packages):** `GITHUB_ACTOR` and `GITHUB_TOKEN`, with the `read:packages`
+  scope to build and `write:packages` to publish.
 
 ## Documentation
 

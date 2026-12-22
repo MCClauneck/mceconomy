@@ -1,6 +1,8 @@
 package io.github.mcclauneck.mceconomy.tools;
 
 import io.github.mcclauneck.mceconomy.api.models.Currency;
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -8,36 +10,21 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests for the MCAgents proxy adapter and the read-only economy tools, using a
- * stand-in for MCAgents' {@code AITool} interface and {@code AIAccount} record.
+ * Tests for the read-only economy tools.
  */
 class MCEconomyToolsTest {
 
-    /** Same shape as {@code io.github.mcpaimon.mcagents.tools.AITool}. */
-    public interface FakeAITool {
-        String getName();
-        String getDescription();
-        String getParametersJsonSchema();
-        List<String> getCategories();
-        CompletableFuture<String> execute(Map<String, Object> arguments, FakeAccount account);
-    }
-
-    /** Same accessors as {@code io.github.mcpaimon.mcagents.api.model.AIAccount}. */
-    public record FakeAccount(String accountType, String accountUuid, int platformId, String token) {
-    }
-
     private static final UUID ONLINE = UUID.randomUUID();
+    private static final ToolCaller ME = ToolCaller.player(ONLINE);
     private static final Currency COIN = new Currency(1, "coin", "Coin", true, Instant.EPOCH, Instant.EPOCH);
     private static final Currency GEM = new Currency(2, "gem", "Gem", false, Instant.EPOCH, Instant.EPOCH);
 
@@ -47,44 +34,23 @@ class MCEconomyToolsTest {
         final Set<UUID> balanceReads = new java.util.HashSet<>();
 
         @Override public boolean isEconomyReady() { return true; }
-        @Override public boolean isAccountReady() { return true; }
         @Override public boolean isOnlinePlayer(UUID playerUuid) { return ONLINE.equals(playerUuid); }
-
-        @Override
-        public CompletableFuture<Optional<UUID>> accountUuid(UUID playerUuid) {
-            return CompletableFuture.completedFuture(ONLINE.equals(playerUuid) ? Optional.of(playerUuid) : Optional.empty());
-        }
 
         @Override public List<Currency> currencies() { return List.of(COIN, GEM); }
 
         @Override
-        public CompletableFuture<Long> balance(UUID accountUuid, Currency currency) {
-            this.balanceReads.add(accountUuid);
+        public CompletableFuture<Long> balance(UUID playerUuid, Currency currency) {
+            this.balanceReads.add(playerUuid);
             return CompletableFuture.completedFuture(this.balances.get(currency.systemCode()));
         }
     }
 
-    private static FakeAITool proxy(PluginTool tool) {
-        return (FakeAITool) MCAgentsToolAdapter.createProxy(FakeAITool.class, tool);
-    }
-
     @Test
-    @DisplayName("the proxy maps every AITool method onto the wrapped tool")
-    void proxyMapsCalls() {
+    @DisplayName("the balance tool answers from the caller's own wallet")
+    void readsOwnWallet() {
         StubPort port = new StubPort();
-        PluginTool tool = new GetMyBalancesTool(port);
-        FakeAITool ai = proxy(tool);
 
-        assertEquals("economy_get_my_balances", ai.getName());
-        assertEquals(tool.getDescription(), ai.getDescription());
-        assertEquals(tool.getParametersJsonSchema(), ai.getParametersJsonSchema());
-        assertEquals(List.of(EconomyTools.CATEGORY), ai.getCategories());
-        assertEquals(ai, ai);
-        assertNotEquals(ai, proxy(tool));
-        assertEquals(System.identityHashCode(ai), ai.hashCode());
-        assertTrue(ai.toString().contains("economy_get_my_balances"));
-
-        String result = ai.execute(Map.of(), new FakeAccount("player", ONLINE.toString(), 1, "secret")).join();
+        String result = new GetMyBalancesTool(port).execute(Map.of(), ME).join();
         assertTrue(result.contains("Coin (coin): 1,234"), result);
         assertTrue(result.contains("Gem (gem): 5"), result);
         assertEquals(Set.of(ONLINE), port.balanceReads, "balances are read from the player's own wallet only");
@@ -93,14 +59,13 @@ class MCEconomyToolsTest {
     @Test
     @DisplayName("the balance tool narrows to one currency and rejects unknown codes")
     void balanceFilter() {
-        FakeAITool ai = proxy(new GetMyBalancesTool(new StubPort()));
-        FakeAccount me = new FakeAccount("player", ONLINE.toString(), 1, "t");
+        AgentTool tool = new GetMyBalancesTool(new StubPort());
 
-        String one = ai.execute(Map.of("currency", "GEM"), me).join();
+        String one = tool.execute(Map.of("currency", "GEM"), ME).join();
         assertTrue(one.contains("Gem (gem): 5"), one);
         assertFalse(one.contains("Coin"), one);
 
-        String unknown = ai.execute(Map.of("currency", "dollar"), me).join();
+        String unknown = tool.execute(Map.of("currency", "dollar"), ME).join();
         assertTrue(unknown.startsWith("Error: Unknown currency 'dollar'"), unknown);
     }
 
@@ -108,17 +73,16 @@ class MCEconomyToolsTest {
     @DisplayName("every tool fails closed for a caller that is not an online player")
     void rejectsNonPlayers() {
         StubPort port = new StubPort();
-        for (PluginTool tool : EconomyTools.create(port)) {
-            FakeAITool ai = proxy(tool);
-            for (FakeAccount caller : List.of(
-                    new FakeAccount("server", ONLINE.toString(), 1, "t"),
-                    new FakeAccount("player", UUID.randomUUID().toString(), 1, "t"),
-                    new FakeAccount("player", "not-a-uuid", 1, "t"))) {
-                String result = ai.execute(Map.of(), caller).join();
+        for (AgentTool tool : EconomyTools.create(port)) {
+            for (ToolCaller caller : List.of(
+                    new ToolCaller("server", ONLINE.toString()),
+                    ToolCaller.player(UUID.randomUUID()),
+                    new ToolCaller("player", "not-a-uuid"),
+                    new ToolCaller(null, null))) {
+                String result = tool.execute(Map.of(), caller).join();
                 assertTrue(result.startsWith("Error:") && result.endsWith("only available to an in-game player."),
                         tool.getName() + " -> " + result);
             }
-            assertTrue(ai.execute(null, null).join().startsWith("Error:"));
         }
         assertTrue(port.balanceReads.isEmpty(), "no wallet is read for a refused caller");
     }
@@ -126,8 +90,7 @@ class MCEconomyToolsTest {
     @Test
     @DisplayName("the currency tool lists codes, names, and transferability")
     void listsCurrencies() {
-        String result = proxy(new ListCurrenciesTool(new StubPort()))
-                .execute(Map.of(), new FakeAccount("player", ONLINE.toString(), 1, "t")).join();
+        String result = new ListCurrenciesTool(new StubPort()).execute(Map.of(), ME).join();
         assertTrue(result.contains("coin: Coin (transferable with /pay)"), result);
         assertTrue(result.contains("gem: Gem (not transferable)"), result);
     }
@@ -135,8 +98,9 @@ class MCEconomyToolsTest {
     @Test
     @DisplayName("every tool has a snake_case name and a schema that is a valid JSON object")
     void schemasAreValidJson() {
-        for (PluginTool tool : EconomyTools.create(new StubPort())) {
+        for (AgentTool tool : EconomyTools.create(new StubPort())) {
             assertTrue(tool.getName().matches("[a-z]+(_[a-z]+)*"), tool.getName());
+            assertEquals("mcclauneck.mceconomy.tool." + tool.getName(), tool.getPermission());
             String schema = tool.getParametersJsonSchema();
             assertTrue(schema.trim().startsWith("{"), schema);
             assertTrue(new JsonChecker(schema).valid(), schema);

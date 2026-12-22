@@ -1,5 +1,7 @@
 package io.github.mcclauneck.mceconomy.tools;
 
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+
 import java.util.Optional;
 import java.util.UUID;
 
@@ -27,7 +29,7 @@ final class PlayerGuard {
         if (!port.isEconomyReady()) {
             return Result.denied("Error: MCEconomy is not running right now, so " + what + " cannot be read.");
         }
-        Optional<UUID> player = caller == null ? Optional.empty() : caller.playerUuid();
+        Optional<UUID> player = caller.playerUuid();
         if (player.isEmpty() || !port.isOnlinePlayer(player.get())) {
             return Result.denied("Error: " + capitalise(what) + " is only available to an in-game player.");
         }

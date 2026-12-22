@@ -26,27 +26,15 @@ Wallets belong to the player (account type `player`, the player UUID), exactly a
 
 ## MCAgents is optional
 
-MCEconomy runs the same with or without MCAgents. `plugin.yml` lists MCAgents under
-`softdepend`, so when it is installed it enables first and MCEconomy registers the tools during
-its own enable; when it is absent MCEconomy logs one info line and carries on. If the MCAgents
-version installed is incompatible, MCEconomy logs one warning and carries on without the tools.
-
-## How it is built
-
-The tools live in the pure Java `tools` module (no Bukkit types), which the engine jar shades.
-They are not compiled against MCAgents: `MCAgentsToolAdapter` exposes each tool as a
-`java.lang.reflect.Proxy` of MCAgents' `AITool` interface, loaded from the MCAgents plugin's
-classloader, and `bukkit/bridge/mcagents/MCAgentsToolRegistrar` registers those proxies through
-the MCAgents provider. The tools read through `EconomyToolPort`, implemented in `bukkit` over the
-provider's asynchronous wallet reads and the account binding, so no tool touches a player
-entity and every database call stays asynchronous.
+MCEconomy runs the same with or without MCAgents. When MCAgents 7.0.0 or newer is installed it
+starts first and MCEconomy hands it the tools; otherwise MCEconomy logs one line and carries on.
 
 ## Permissions
 
-Every tool has a permission node. MCAgents 6.9.0 and later only offer a player the
+Every tool has a permission node. MCAgents only offers a player the
 tools they are OP for or hold the node of, so nobody spends tokens on a tool they cannot
-use, and they check the node again when the tool runs. The server caller is never
-restricted. Older MCAgents versions ignore the nodes.
+use, and it checks the node again when the tool runs. The server caller is never
+restricted.
 
 | Tool | Node | Default |
 |---|---|---|

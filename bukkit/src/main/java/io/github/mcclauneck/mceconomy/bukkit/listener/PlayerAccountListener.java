@@ -1,6 +1,6 @@
 package io.github.mcclauneck.mceconomy.bukkit.listener;
 
-import io.github.mcclauneck.mceconomy.api.models.AccountTypes;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import io.github.mcclauneck.mceconomy.common.MCEconomyProvider;
 
 import org.bukkit.entity.Player;

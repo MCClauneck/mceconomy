@@ -9,7 +9,7 @@ metadata:
 
 # Build and Test
 
-Outcome: all modules compile, the tests in `common`, `tools` and `bukkit` pass, and `MCEconomy-{version}.jar` is produced.
+Outcome: all modules compile, the tests in every module pass, and `MCEconomy-{version}.jar` is produced.
 
 ## When to Use
 
@@ -18,7 +18,7 @@ Outcome: all modules compile, the tests in `common`, `tools` and `bukkit` pass, 
 ## Prerequisites
 
 - A JDK the Gradle wrapper can run; the convention plugin requests the Java 25 toolchain, which the foojay resolver downloads when missing.
-- No credentials: the convention plugin comes from the Gradle Plugin Portal ([[gradle-build]]).
+- `GITHUB_ACTOR` and `GITHUB_TOKEN`, a token with `read:packages`: the MCLibs libraries come from GitHub Packages ([[gradle-build]]).
 
 ## Steps
 

@@ -1,6 +1,8 @@
 package io.github.mcclauneck.mceconomy.tools;
 
 import io.github.mcclauneck.mceconomy.api.models.Currency;
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 
 import java.util.List;
 import java.util.Map;
@@ -11,7 +13,7 @@ import java.util.concurrent.CompletableFuture;
  * knows, with whether each can be sent with {@code /pay}. Read-only, and
  * answered only for an in-game player.
  */
-public final class ListCurrenciesTool implements PluginTool {
+public final class ListCurrenciesTool implements AgentTool {
 
     private final EconomyToolPort port;
 
@@ -42,6 +44,11 @@ public final class ListCurrenciesTool implements PluginTool {
     @Override
     public List<String> getCategories() {
         return List.of(EconomyTools.CATEGORY);
+    }
+
+    @Override
+    public String getPermission() {
+        return EconomyTools.PERMISSION_PREFIX + getName();
     }
 
     @Override

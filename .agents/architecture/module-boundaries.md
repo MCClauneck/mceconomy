@@ -36,8 +36,9 @@ The chain above is declared by the convention plugin and in `common/build.gradle
 - `api` is pure Java: contracts and immutable models, no platform or database type.
 - `common` holds the provider, currencies, ledger and storage backends. It depends on `api` only.
 - `tools` holds the MCAgents AI tools in pure Java. It depends on `api` only. See [[mcagents-tools]].
-- `bukkit` holds commands, GUI, events, config and bridges. It compiles against `spigot-api`.
-- `platforms/engine` is the entry point and the scheduler binding. Put logic in `bukkit` or `common`.
+- `bukkit` holds commands, GUI, events, config and the entry point. It compiles against `spigot-api`.
+- `platforms/engine` holds only `plugin.yml`, `config.yml` and a test of `plugin.yml`. Put code in `bukkit` or `common`.
+- Shared code comes from MCLibs, `compileOnly`, never copied or shaded: [[0006-shared-code-from-mclibs]].
 
 ^module-rules
 
@@ -47,7 +48,7 @@ The chain above is declared by the convention plugin and in `common/build.gradle
 
 ## What Must Not Be Introduced
 
-- A compile-time dependency on MCAgents, MCMultiverse or MCRealm. See [[0001-bind-mcagents-by-reflection]].
+- A compile-time dependency on MCAgents, MCMultiverse or MCRealm. See [[0006-shared-code-from-mclibs]].
 - A second definition of the shared `accounts` table. See [[storage-schema]].
 - An `INDEX.md`, anywhere.
 
