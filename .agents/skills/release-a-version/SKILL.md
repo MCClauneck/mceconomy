@@ -4,7 +4,7 @@ description: Prepares a release/{version} branch that bumps project-version and 
 metadata:
   tags: agents/skill area/release
   related: "release-workflows build-and-test"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Release a Version
@@ -19,7 +19,7 @@ Outcome: a merged `release/{version}` pull request that publishes the libraries,
 
 1. Branch `release/{version}` from `master`, with `{version}` the full `Major.Minor.Patch` without `v`.
 2. Set `project-version={version}` in `gradle.properties`.
-3. Write `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`, shaped like `wiki/logs/2/1/0/CHANGELOG.md`.
+3. Write `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`, shaped like `wiki/logs/3/0/0/CHANGELOG.md`.
 4. Run the build from [Build and Test](../build-and-test/SKILL.md).
 5. Commit as `chore(release): release {version}`, push, and open the pull request into `master`.
 6. After merge, Publish and Release run on their own ([[release-workflows]]).
