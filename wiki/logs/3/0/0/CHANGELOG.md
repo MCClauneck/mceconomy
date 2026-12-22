@@ -63,11 +63,6 @@ MongoDB needs a replica set, and the published libraries lose classes.
   can still lose one of the changes, because the central server has no conditional update. Use
   MySQL, PostgreSQL or MongoDB when players move money on several servers.
 
-## Security
-
-- The central server token is only ever sent to the configured server, never to the target of a
-  redirect.
-
 ## Upgrading
 
 1. Install MCLibs 0.1.0 or newer. If you use the AI tools, install MCAgents 7.0.0 or newer.
