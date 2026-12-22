@@ -2,9 +2,11 @@ package io.github.mcclauneck.mceconomy.common;
 
 import io.github.mcclauneck.mceconomy.api.database.IEconomyDatabase;
 import io.github.mcclauneck.mceconomy.api.models.Account;
+import io.github.mcclauneck.mceconomy.api.models.BalanceChange;
 import io.github.mcclauneck.mceconomy.api.models.Currency;
 import io.github.mcclauneck.mceconomy.api.models.CurrencyDefinition;
 import io.github.mcclauneck.mceconomy.api.models.LogScope;
+import io.github.mcclauneck.mceconomy.api.models.TransactionReference;
 import io.github.mcclauneck.mceconomy.api.models.Wallet;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -88,9 +90,9 @@ class MCEconomyProviderCurrencyTest {
         }
 
         @Override
-        public CompletableFuture<Wallet> setWalletBalance(String accountType, UUID accountUuid, int currencyId, long newAmount) {
-            balances.put(accountType + accountUuid + currencyId, newAmount);
-            return getWallet(accountType, accountUuid, currencyId);
+        public CompletableFuture<List<Long>> changeBalances(int currencyId, List<BalanceChange> changes, TransactionReference reference) {
+            return CompletableFuture.completedFuture(changes.stream().map(change -> balances.merge(
+                    change.accountType() + change.accountUuid() + currencyId, change.amount(), Long::sum)).toList());
         }
 
         @Override
@@ -177,7 +179,7 @@ class MCEconomyProviderCurrencyTest {
 
         UUID sender = UUID.randomUUID();
         UUID receiver = UUID.randomUUID();
-        database.setWalletBalance("player", sender, gold.id(), 500L).join();
+        database.balances.put("player" + sender + gold.id(), 500L);
 
         CompletionException thrown = assertThrows(CompletionException.class, () ->
                 provider.transferBalance("player", sender, "player", receiver,
@@ -197,7 +199,7 @@ class MCEconomyProviderCurrencyTest {
 
         UUID sender = UUID.randomUUID();
         UUID receiver = UUID.randomUUID();
-        database.setWalletBalance("player", sender, coin.id(), 500L).join();
+        database.balances.put("player" + sender + coin.id(), 500L);
 
         assertTrue(provider.transferBalance("player", sender, "player", receiver,
                 coin, 100, UUID.randomUUID(), "test", "transfer").join());

@@ -1,7 +1,9 @@
 package io.github.mcclauneck.mceconomy.common.database.sqlite;
 
+import io.github.mcclauneck.mceconomy.api.models.BalanceChange;
 import io.github.mcclauneck.mceconomy.api.models.Currency;
 import io.github.mcclauneck.mceconomy.api.models.LogScope;
+import io.github.mcclauneck.mceconomy.api.models.TransactionReference;
 import io.github.mcclauneck.mceconomy.api.models.Wallet;
 
 import org.junit.jupiter.api.AfterEach;
@@ -16,12 +18,18 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.TimeZone;
 import java.util.UUID;
+import java.util.concurrent.CompletionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -71,8 +79,29 @@ class MCEconomySQLiteTest {
         assertEquals(account, wallet.accountUuid());
         assertTrue(this.database.getAccount("player", account).join().isPresent());
 
-        Wallet set = this.database.setWalletBalance("player", account, coin.id(), 250L).join();
-        assertEquals(250L, set.amount());
+        List<Long> balances = this.database.changeBalances(coin.id(),
+                List.of(new BalanceChange("player", account, LogScope.RECEIVE, 250L)),
+                new TransactionReference(null, "test", "a")).join();
+        assertEquals(List.of(250L), balances);
+        assertEquals(250L, this.database.getWallet("player", account, coin.id()).join().amount());
+    }
+
+    @Test
+    void readsTimestampsAsUtc() {
+        TimeZone original = TimeZone.getDefault();
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Bangkok"));
+        try {
+            Instant created = this.database.createAccount("player", UUID.randomUUID()).join().createdAt();
+            assertTrue(Duration.between(created, Instant.now()).abs().toMinutes() < 5, created.toString());
+        } finally {
+            TimeZone.setDefault(original);
+        }
+    }
+
+    @Test
+    void enforcesForeignKeys() {
+        assertThrows(CompletionException.class, () -> this.database.insertLog(
+                "player", UUID.randomUUID(), LogScope.RECEIVE, 404, 1L, null, "test", "unknown currency").join());
     }
 
     @Test

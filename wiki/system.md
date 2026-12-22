@@ -65,6 +65,18 @@ rejected when the currency is not transferable. Currencies are configured in
 `config.yml`, keyed by system code, each with a display name, a transferable flag, and an
 optional head texture.
 
+## Concurrent balance changes
+
+Balances are safe when several threads or servers change them at once. A change is one call to the
+backend, which applies it together with its log rows or not at all. A debit is one update that
+holds only while the stored balance covers it, and a transfer is one transaction.
+
+| Backend | How a change is applied |
+| --- | --- |
+| SQLite, MySQL, PostgreSQL | One SQL transaction with conditional updates, wallets always in the same order. |
+| MongoDB | One multi-document transaction with conditional updates. Needs a replica set. |
+| Central server | One change at a time per game server, and the old balances are written back after a failure. The central server has no conditional update, so when two game servers change one wallet at the same moment, one change can be lost. |
+
 ## Balance GUI
 
 The `/balance` command builds a paged inventory, one custom head per currency. The inventory

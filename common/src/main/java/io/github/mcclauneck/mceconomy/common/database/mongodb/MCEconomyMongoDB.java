@@ -1,14 +1,21 @@
 package io.github.mcclauneck.mceconomy.common.database.mongodb;
 
-import com.mongodb.client.*;
+import com.mongodb.client.ClientSession;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.FindOneAndUpdateOptions;
 import com.mongodb.client.model.ReturnDocument;
+import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.Updates;
 import io.github.mcclauneck.mceconomy.api.database.IEconomyDatabase;
 import io.github.mcclauneck.mceconomy.api.models.Account;
+import io.github.mcclauneck.mceconomy.api.models.BalanceChange;
 import io.github.mcclauneck.mceconomy.api.models.Currency;
 import io.github.mcclauneck.mceconomy.api.models.LogScope;
+import io.github.mcclauneck.mceconomy.api.models.TransactionReference;
 import io.github.mcclauneck.mceconomy.api.models.Wallet;
 import org.bson.Document;
 
@@ -27,6 +34,9 @@ import java.util.concurrent.CompletableFuture;
  * per account, keyed {@code {type}_{uuid}}, with {@code account_type},
  * {@code account_uuid}, {@code created_at} and {@code updated_at}. MongoDB has
  * no foreign keys, so every account-keyed write upserts the account first.
+ * <p>
+ * Balance changes run in transactions, which MongoDB offers only on a replica
+ * set or a sharded cluster.
  */
 public class MCEconomyMongoDB implements IEconomyDatabase {
 
@@ -49,8 +59,15 @@ public class MCEconomyMongoDB implements IEconomyDatabase {
 
     @Override
     public CompletableFuture<Void> initialize() {
-        // MongoDB creates collections lazily, so no rigid setup is necessary.
-        return CompletableFuture.completedFuture(null);
+        // MongoDB creates collections lazily, so only the deployment is checked.
+        return CompletableFuture.runAsync(() -> {
+            Document hello = mongoClient.getDatabase("admin").runCommand(new Document("hello", 1));
+            if (!hello.containsKey("setName") && !"isdbgrid".equals(hello.getString("msg"))) {
+                throw new IllegalStateException("MCEconomy needs MongoDB to run as a replica set, because balance "
+                        + "changes use transactions. One member is enough: start mongod with --replSet and run "
+                        + "rs.initiate() once.");
+            }
+        });
     }
 
     @Override
@@ -173,84 +190,131 @@ public class MCEconomyMongoDB implements IEconomyDatabase {
 
     @Override
     public CompletableFuture<Wallet> getWallet(String accountType, UUID accountUuid, int currencyId) {
-        return CompletableFuture.supplyAsync(() -> {
-            ensureAccount(accountType, accountUuid);
+        return CompletableFuture.supplyAsync(() -> readWallet(ensureWallet(accountType, accountUuid, currencyId)));
+    }
 
-            MongoCollection<Document> wallets = database.getCollection("economy_wallet");
-            String id = accountType + "_" + accountUuid.toString() + "_" + currencyId;
-            
-            Document doc = wallets.findOneAndUpdate(
-                Filters.eq("_id", id),
-                Updates.combine(
-                    Updates.setOnInsert("account_type", accountType),
-                    Updates.setOnInsert("account_uuid", accountUuid.toString()),
-                    Updates.setOnInsert("currency_id", currencyId),
-                    Updates.setOnInsert("amount", 0L),
-                    Updates.setOnInsert("created_at", Instant.now().toString()),
-                    Updates.set("updated_at", Instant.now().toString())
-                ),
-                new FindOneAndUpdateOptions().upsert(true).returnDocument(ReturnDocument.AFTER)
-            );
-            
-            return new Wallet(
-                doc.getString("account_type"), 
-                UUID.fromString(doc.getString("account_uuid")), 
-                doc.getInteger("currency_id"), 
-                doc.getLong("amount"), 
-                Instant.parse(doc.getString("created_at")), 
-                Instant.parse(doc.getString("updated_at"))
-            );
+    private static String walletId(String accountType, UUID accountUuid, int currencyId) {
+        return accountType + "_" + accountUuid + "_" + currencyId;
+    }
+
+    /** Creates the account and its wallet at 0 unless they exist, and returns the wallet document. */
+    private Document ensureWallet(String accountType, UUID accountUuid, int currencyId) {
+        ensureAccount(accountType, accountUuid);
+        return database.getCollection("economy_wallet").findOneAndUpdate(
+            Filters.eq("_id", walletId(accountType, accountUuid, currencyId)),
+            Updates.combine(
+                Updates.setOnInsert("account_type", accountType),
+                Updates.setOnInsert("account_uuid", accountUuid.toString()),
+                Updates.setOnInsert("currency_id", currencyId),
+                Updates.setOnInsert("amount", 0L),
+                Updates.setOnInsert("created_at", Instant.now().toString()),
+                Updates.setOnInsert("updated_at", Instant.now().toString())
+            ),
+            new FindOneAndUpdateOptions().upsert(true).returnDocument(ReturnDocument.AFTER)
+        );
+    }
+
+    /** Maps an {@code economy_wallet} document to a {@link Wallet}. */
+    private static Wallet readWallet(Document doc) {
+        return new Wallet(
+            doc.getString("account_type"),
+            UUID.fromString(doc.getString("account_uuid")),
+            doc.getInteger("currency_id"),
+            doc.getLong("amount"),
+            Instant.parse(doc.getString("created_at")),
+            Instant.parse(doc.getString("updated_at"))
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The balances change in one transaction, which the driver retries when it
+     * collides with another one. Each update holds its condition itself.
+     */
+    @Override
+    public CompletableFuture<List<Long>> changeBalances(int currencyId, List<BalanceChange> changes, TransactionReference reference) {
+        return CompletableFuture.supplyAsync(() -> {
+            // Outside the transaction: documents created here are harmless when the change is refused.
+            for (BalanceChange change : changes) {
+                ensureWallet(change.accountType(), change.accountUuid(), currencyId);
+            }
+            try (ClientSession session = mongoClient.startSession()) {
+                return session.withTransaction(() -> applyChanges(session, currencyId, changes, reference));
+            }
         });
     }
 
-    @Override
-    public CompletableFuture<Wallet> setWalletBalance(String accountType, UUID accountUuid, int currencyId, long newAmount) {
-        return CompletableFuture.supplyAsync(() -> {
-            MongoCollection<Document> wallets = database.getCollection("economy_wallet");
-            String id = accountType + "_" + accountUuid.toString() + "_" + currencyId;
-            
-            wallets.updateOne(
-                Filters.eq("_id", id),
+    /** Updates the wallets, then writes the receipt and the log documents. */
+    private List<Long> applyChanges(ClientSession session, int currencyId, List<BalanceChange> changes, TransactionReference reference) {
+        MongoCollection<Document> wallets = database.getCollection("economy_wallet");
+        for (BalanceChange change : changes) {
+            long matched = wallets.updateOne(session,
+                Filters.and(
+                    Filters.eq("_id", walletId(change.accountType(), change.accountUuid(), currencyId)),
+                    Filters.gte("amount", change.minimumBalance()),
+                    Filters.lte("amount", change.maximumBalance())
+                ),
                 Updates.combine(
-                    Updates.set("amount", newAmount),
+                    Updates.inc("amount", change.amount()),
                     Updates.set("updated_at", Instant.now().toString())
                 )
-            );
-            
-            return getWallet(accountType, accountUuid, currencyId).join();
-        });
+            ).getMatchedCount();
+            if (matched == 0) {
+                throw change.refusal();
+            }
+        }
+
+        BalanceChange first = changes.getFirst();
+        insertTransaction(session, first.accountType(), first.accountUuid(), reference.transactionUuid());
+        List<Long> balances = new ArrayList<>();
+        for (BalanceChange change : changes) {
+            insertLog(session, change, currencyId, reference);
+            String id = walletId(change.accountType(), change.accountUuid(), currencyId);
+            balances.add(wallets.find(session, Filters.eq("_id", id)).first().getLong("amount"));
+        }
+        return balances;
     }
 
     @Override
     public CompletableFuture<Void> insertLog(String accountType, UUID accountUuid, LogScope scope, int currencyId, long amount, UUID transactionUuid, String referenceType, String referenceId) {
         return CompletableFuture.runAsync(() -> {
             ensureAccount(accountType, accountUuid);
-            if (transactionUuid != null) {
-                MongoCollection<Document> txs = database.getCollection("economy_transactions");
-                txs.updateOne(
-                    Filters.eq("_id", transactionUuid.toString()),
-                    Updates.combine(
-                        Updates.setOnInsert("account_type", accountType),
-                        Updates.setOnInsert("account_uuid", accountUuid.toString()),
-                        Updates.setOnInsert("status", "completed"),
-                        Updates.setOnInsert("created_at", Instant.now().toString())
-                    ),
-                    new com.mongodb.client.model.UpdateOptions().upsert(true)
-                );
+            try (ClientSession session = mongoClient.startSession()) {
+                insertTransaction(session, accountType, accountUuid, transactionUuid);
+                insertLog(session, new BalanceChange(accountType, accountUuid, scope, amount), currencyId,
+                    new TransactionReference(transactionUuid, referenceType, referenceId));
             }
-
-            MongoCollection<Document> logs = database.getCollection("economy_logs");
-            Document doc = new Document("account_type", accountType)
-                .append("account_uuid", accountUuid.toString())
-                .append("scope", scope.toString())
-                .append("currency_id", currencyId)
-                .append("amount", amount)
-                .append("transaction_uuid", transactionUuid != null ? transactionUuid.toString() : null)
-                .append("reference_type", referenceType)
-                .append("reference_id", referenceId)
-                .append("created_at", Instant.now().toString());
-            
-            logs.insertOne(doc);
         });
+    }
+
+    /** Creates the receipt log documents refer to unless it exists; does nothing without a transaction. */
+    private void insertTransaction(ClientSession session, String accountType, UUID accountUuid, UUID transactionUuid) {
+        if (transactionUuid == null) {
+            return;
+        }
+        database.getCollection("economy_transactions").updateOne(session,
+            Filters.eq("_id", transactionUuid.toString()),
+            Updates.combine(
+                Updates.setOnInsert("account_type", accountType),
+                Updates.setOnInsert("account_uuid", accountUuid.toString()),
+                Updates.setOnInsert("status", "completed"),
+                Updates.setOnInsert("created_at", Instant.now().toString())
+            ),
+            new UpdateOptions().upsert(true)
+        );
+    }
+
+    private void insertLog(ClientSession session, BalanceChange change, int currencyId, TransactionReference reference) {
+        UUID transactionUuid = reference.transactionUuid();
+        database.getCollection("economy_logs").insertOne(session, new Document("account_type", change.accountType())
+            .append("account_uuid", change.accountUuid().toString())
+            .append("scope", change.scope().toString())
+            .append("currency_id", currencyId)
+            .append("amount", change.amount())
+            .append("transaction_uuid", transactionUuid != null ? transactionUuid.toString() : null)
+            .append("reference_type", reference.type())
+            .append("reference_id", reference.id())
+            .append("created_at", Instant.now().toString()));
     }
 }

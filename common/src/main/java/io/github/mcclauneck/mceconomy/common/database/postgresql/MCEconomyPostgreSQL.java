@@ -37,6 +37,7 @@ public class MCEconomyPostgreSQL extends AbstractSqlEconomyDatabase {
     private static HikariDataSource createDataSource(String host, int port, String database, String username, String password) {
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl("jdbc:postgresql://" + host + ":" + port + "/" + database);
+        config.setDriverClassName("org.postgresql.Driver");
         config.setUsername(username);
         config.setPassword(password);
         config.addDataSourceProperty("cachePrepStmts", "true");
@@ -65,11 +66,6 @@ public class MCEconomyPostgreSQL extends AbstractSqlEconomyDatabase {
     @Override
     protected String insertTransactionIfAbsentSql() {
         return "INSERT INTO economy_transactions (transaction_uuid, account_type, account_uuid, status) VALUES (?, ?, ?, 'completed') ON CONFLICT (transaction_uuid) DO NOTHING";
-    }
-
-    @Override
-    protected String updateWalletSql() {
-        return "UPDATE economy_wallet SET amount = ?, updated_at = CURRENT_TIMESTAMP WHERE account_type = ? AND account_uuid = ? AND currency_id = ?";
     }
 
     @Override

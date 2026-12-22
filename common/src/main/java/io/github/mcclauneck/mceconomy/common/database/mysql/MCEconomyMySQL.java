@@ -31,6 +31,7 @@ public class MCEconomyMySQL extends AbstractSqlEconomyDatabase {
     private static HikariDataSource createDataSource(String host, int port, String database, String username, String password) {
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl("jdbc:mysql://" + host + ":" + port + "/" + database + "?useSSL=false&serverTimezone=UTC");
+        config.setDriverClassName("com.mysql.cj.jdbc.Driver");
         config.setUsername(username);
         config.setPassword(password);
         config.addDataSourceProperty("cachePrepStmts", "true");
@@ -55,11 +56,6 @@ public class MCEconomyMySQL extends AbstractSqlEconomyDatabase {
     @Override
     protected String insertTransactionIfAbsentSql() {
         return "INSERT IGNORE INTO economy_transactions (transaction_uuid, account_type, account_uuid, status) VALUES (?, ?, ?, 'completed')";
-    }
-
-    @Override
-    protected String updateWalletSql() {
-        return "UPDATE economy_wallet SET amount = ? WHERE account_type = ? AND account_uuid = ? AND currency_id = ?";
     }
 
     @Override

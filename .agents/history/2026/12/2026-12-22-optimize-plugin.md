@@ -41,3 +41,13 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `MCEconomyProvider` is registered with Bukkit's services manager. `getProvider()` stays.
 - Tests of removed copies went with them. `PluginDescriptorTest` checks the engine's `plugin.yml`.
 - `./gradlew build` passes.
+
+### Task 3: fix/ledger-safety
+
+- `IEconomyDatabase.changeBalances` replaces `setWalletBalance`: conditional updates, log rows and receipt in one transaction on SQLite, MySQL, PostgreSQL and MongoDB ([[storage-schema#^balance-changes]], [[0007-conditional-balance-changes]]). Before, a balance was read, computed and written back in separate steps, so concurrent changes lost money, and a transfer that failed half way kept the debit.
+- `central` runs changes one at a time per game server and restores balances after a failure. The remaining gap is in [[known-issues]].
+- SQLite timestamps are read as UTC and foreign keys are on for every connection of the pool.
+- `plugin.yml` lists the MySQL and PostgreSQL drivers; the servers do not bundle the PostgreSQL one.
+- A storage failure at startup is logged, closes the connection and disables the plugin.
+- `BalanceLedgerTest` covers concurrent debits, credits and opposite transfers from two pools, insufficient funds and the rollback of a failed credit on SQLite. `MCEconomyAPITest` covers the central backend against a local HTTP server. The same scenario passed by hand on PostgreSQL 16. MySQL and MongoDB were not run.
+- `./gradlew build` passes.

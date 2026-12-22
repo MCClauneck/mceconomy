@@ -35,7 +35,7 @@ Where each part of the code lives. Facts a human contributor also needs live in 
 
 | Path | What it is |
 |---|---|
-| `api/` | Pure-Java contracts: `database/IEconomyDatabase` and `models/` (`Account`, `Currency`, `CurrencyDefinition`, `LogScope`, `Wallet`). |
+| `api/` | Pure-Java contracts: `database/IEconomyDatabase` and `models/` (`Account`, `BalanceChange`, `Currency`, `CurrencyDefinition`, `LogScope`, `TransactionReference`, `Wallet`). |
 | `common/` | `MCEconomyProvider` (the central facade), `balance/BalanceLedger`, `currency/` (`CurrencyRegistry`, `DefaultCurrencies`), `database/` (SQLite, MySQL, PostgreSQL, MongoDB, and `sql/` with `AbstractSqlEconomyDatabase`), `central/MCEconomyAPI`. |
 | `tools/` | Pure-Java MCAgents AI tools: `EconomyToolPort`, `EconomyTools`, `PlayerGuard`, `ListCurrenciesTool`, `GetMyBalancesTool`. |
 | `bukkit/` | `MCEconomyPlugin`, the entry point on every server. Subpackages: `commands/` (`BalanceCommand`, `PayCommand`, `PayTabCompleter`, `CommandPermissions`, `CommandRegistrar`), `gui/` (`BalanceGui` and its holder, listener, entry), `event/` (`EconomyTransactionEvent`, `EconomyWalletUpdateEvent`), `config/CurrencyConfig`, `database/EconomyDatabaseFactory`, `listener/PlayerAccountListener`, `agents/BukkitEconomyToolPort`. |

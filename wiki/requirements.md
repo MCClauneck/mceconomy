@@ -11,9 +11,10 @@ plugin extension for the Bukkit family of Minecraft servers, not a standalone ap
 - The **MCLibs** plugin, 0.1.0 or newer.
 - **MCAgents** 7.0.0 or newer, only for the AI tools and `global` agent settings.
 - Runtime database drivers, declared in `plugin.yml` and downloaded by the server
-  (`com.zaxxer:HikariCP`, `org.mongodb:mongodb-driver-sync`).
+  (HikariCP and the SQLite, MySQL, PostgreSQL and MongoDB drivers).
 - A database backend. **SQLite** is the default and needs no external service. **MySQL**,
   **PostgreSQL**, **MongoDB**, and the **central** backend are used only when selected.
+  MongoDB must run as a replica set; one member is enough.
 
 ## Build requirements
 
@@ -34,13 +35,14 @@ plugin extension for the Bukkit family of Minecraft servers, not a standalone ap
   the navigation row when a second page exists, with a black glass pane.
 - **Transfers.** The `/pay <player> <currency> <amount>` command pays another player's account,
   behind `mcclauneck.mceconomy.command.pay` (default `true`). The transfer is atomic
-  and fully logged (`send` and `receive` rows plus a transaction receipt). Non transferable
+  on every backend except `central` and fully logged (`send` and `receive` rows plus a transaction receipt). Non transferable
   currencies are rejected.
 - **Currency model.** Currencies are configured in `config.yml`, keyed by system code,
-  each with a display name, a transferable flag, and an optional head texture. Gold, point, and
-  token default to non transferable.
+  each with a display name, a transferable flag, and an optional head texture. In the shipped
+  configuration point, credit, and token are non transferable.
 - **Balance operations.** The provider adds, removes, and sets balances, rejecting negative
-  amounts and insufficient funds, and logs every change.
+  amounts and insufficient funds, and logs every change. A balance change and its log rows are
+  written together or not at all, also when several servers share one database.
 
 ## Non functional requirements
 
