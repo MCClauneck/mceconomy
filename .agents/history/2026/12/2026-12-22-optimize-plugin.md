@@ -9,7 +9,7 @@ date: 2026-12-22
 
 # Optimize Plugin
 
-**Status:** in progress
+**Status:** done, merged through release 3.0.0
 
 ## Goal
 
@@ -51,3 +51,8 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - A storage failure at startup is logged, closes the connection and disables the plugin.
 - `BalanceLedgerTest` covers concurrent debits, credits and opposite transfers from two pools, insufficient funds and the rollback of a failed credit on SQLite. `MCEconomyAPITest` covers the central backend against a local HTTP server. The same scenario passed by hand on PostgreSQL 16. MySQL and MongoDB were not run.
 - `./gradlew build` passes.
+
+### Task 4: release/3.0.0
+
+- `project-version=3.0.0` and `wiki/logs/3/0/0/CHANGELOG.md`.
+- Nothing was run on a live server.

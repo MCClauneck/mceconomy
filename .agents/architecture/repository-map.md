@@ -63,6 +63,6 @@ JUnit Jupiter suites live in `src/test/java` of `common`, `tools`, `bukkit` and 
 | `wiki/requirements.md` | Functional and non-functional requirements. |
 | `wiki/agent-tools.md` | The MCAgents AI tools, results and permission nodes. |
 | `wiki/environment.md` | Build and publish environment variables, infrastructure examples. |
-| `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` | Release changelogs, 1.2.0 through 2.1.0. |
+| `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` | Release changelogs, 1.2.0 through 3.0.0. |
 
 Runtime hosts and soft dependencies: [[runtime-integrations]].

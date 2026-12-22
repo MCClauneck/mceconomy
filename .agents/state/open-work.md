@@ -10,7 +10,7 @@ updated: 2026-12-22
 
 ## In Progress
 
-- Optimize the plugin, in four stacked branches: [[2026-12-22-optimize-plugin]].
+- None evidenced in the repository.
 
 ## Planned
 
