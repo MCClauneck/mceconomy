@@ -16,6 +16,7 @@ import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.logging.Logger;
@@ -75,6 +76,9 @@ public final class MCEconomyPlugin extends JavaPlugin {
         CommandRegistrar.register(this, this.provider, CurrencyConfig.parseTextures(getConfig()), gui, logger);
 
         registerAgentTools();
+
+        // Bukkit unregisters a plugin's services when it is disabled
+        getServer().getServicesManager().register(MCEconomyProvider.class, this.provider, this, ServicePriority.Normal);
 
         logger.info("MCEconomy Plugin has been successfully enabled!");
     }
