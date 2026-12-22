@@ -8,6 +8,8 @@ plugin extension for the Bukkit family of Minecraft servers, not a standalone ap
 - A **Java 25** runtime on the server that runs the plugin.
 - A **SpigotMC**, **PaperMC**, or **Folia** server on `api-version` `1.20` or newer. The
   same jar runs on all three.
+- The **MCLibs** plugin, 0.1.0 or newer.
+- **MCAgents** 7.0.0 or newer, only for the AI tools and `global` agent settings.
 - Runtime database drivers, declared in `plugin.yml` and downloaded by the server
   (`com.zaxxer:HikariCP`, `org.mongodb:mongodb-driver-sync`).
 - A database backend. **SQLite** is the default and needs no external service. **MySQL**,
@@ -18,8 +20,8 @@ plugin extension for the Bukkit family of Minecraft servers, not a standalone ap
 - The bundled **Gradle wrapper** (Gradle 9.5.0). No system Gradle is required.
 - A **Java 25** toolchain. Gradle auto provisions it through the foojay resolver when it is not
   already installed.
-- **GitHub Packages credentials** to publish the `api`, `common`, and `bukkit` libraries. See [`environment.md`](environment.md)
-  for the variables and the resolution order.
+- **GitHub Packages credentials**, to resolve the MCLibs libraries and to publish. See
+  [`environment.md`](environment.md).
 
 ## Functional requirements
 
@@ -47,7 +49,7 @@ plugin extension for the Bukkit family of Minecraft servers, not a standalone ap
 - **Single source of truth for versions.** `project-version` in
   [`gradle.properties`](../gradle.properties) defines one Semantic Version for every module.
 - **Thread safety.** Inventory and player operations run on the thread that owns the player (the
-  main thread on Spigot and Paper, the region thread on Folia) through the scheduler abstraction.
+  main thread on Spigot and Paper, the region thread on Folia) through the MCLibs scheduler.
 - **Auditability.** Every balance change writes log rows so transactions can be reconstructed.
 - **Extensibility.** The published libraries and the `MCEconomyProvider`, plus Bukkit events,
   let third party plugins integrate. See [`api.md`](api.md).

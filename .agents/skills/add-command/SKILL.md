@@ -22,7 +22,7 @@ Outcome: a new command registered on every platform, guarded by a namespaced per
 ## Steps
 
 1. Add the permission node as a constant in `bukkit/.../bukkit/commands/CommandPermissions.java`.
-2. Create `bukkit/.../bukkit/commands/{Name}Command.java` implementing `CommandExecutor`, like `BalanceCommand` and `PayCommand`: check the node with `sender.hasPermission(...)` first, act on the sender's own player account through `AccountSource`, and keep database work asynchronous through `MCEconomyProvider`. Add a `TabCompleter` alongside it when the command takes arguments, like `PayTabCompleter`.
+2. Create `bukkit/.../bukkit/commands/{Name}Command.java` implementing `CommandExecutor`, like `BalanceCommand` and `PayCommand`: check the node with `sender.hasPermission(...)` first, act on the sender's own account (`AccountTypes.PLAYER` and the player UUID), and keep database work asynchronous through `MCEconomyProvider`. Add a `TabCompleter` alongside it when the command takes arguments, like `PayTabCompleter`.
 3. In `CommandRegistrar.register`, look the command up with `plugin.getCommand("{name}")` and set its executor and tab completer.
 4. Declare it in `platforms/engine/src/main/resources/plugin.yml`: a `commands:` entry with description, usage and permission; a `permissions:` entry with description and default; and a child line under `mcclauneck.mceconomy.*`.
 5. Add rows to the command table and the permission table in `README.md`.
@@ -30,7 +30,7 @@ Outcome: a new command registered on every platform, guarded by a namespaced per
 ## Verification
 
 - Run the build from [Build and Test](../build-and-test/SKILL.md); it must pass.
-- Grep `plugin.yml` for the new node: the command, its own entry and the wildcard child.
+- Add the node to `PluginDescriptorTest` in `platforms/engine`.
 
 ## Related
 

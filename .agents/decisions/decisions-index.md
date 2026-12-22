@@ -3,13 +3,16 @@ name: Decisions Index
 description: Index of the significant technical decisions recorded for the mceconomy repository, in numeric order with their status.
 tags:
   - agents/decision
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Decisions Index
 
-- [[0001-bind-mcagents-by-reflection|0001 Bind MCAgents by Reflection]]: accepted
+- [[0001-bind-mcagents-by-reflection|0001 Bind MCAgents by Reflection]]: superseded
 - [[0002-adopt-mcengine-convention-plugin|0002 Adopt the MCEngine Convention Plugin]]: accepted
 - [[0003-name-a-permission-node-per-tool|0003 Name a Permission Node per Tool]]: accepted
 - [[0004-key-wallets-by-player|0004 Key Every Wallet by the Player]]: accepted
 - [[0005-share-canonical-accounts-table|0005 Share the Canonical Accounts Table]]: accepted
+- [[0006-shared-code-from-mclibs|0006 Shared Code from MCLibs]]: accepted
+
+- [[0006-shared-code-from-mclibs|0006 Shared Code from MCLibs]]: accepted

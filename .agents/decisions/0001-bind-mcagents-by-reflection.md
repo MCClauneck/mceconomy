@@ -4,13 +4,16 @@ description: MCEconomy integrates with MCAgents only through reflection and a so
 tags:
   - agents/decision
 date: 2026-10-25
-status: accepted
+status: superseded
 related:
   - "[[mcagents-tools]]"
   - "[[runtime-integrations]]"
 ---
 
 # 0001 Bind MCAgents by Reflection
+
+> [!warning] Superseded
+> By [[0006-shared-code-from-mclibs]].
 
 ## Context
 

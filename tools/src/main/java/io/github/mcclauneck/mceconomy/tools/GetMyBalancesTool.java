@@ -1,6 +1,9 @@
 package io.github.mcclauneck.mceconomy.tools;
 
 import io.github.mcclauneck.mceconomy.api.models.Currency;
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +19,7 @@ import java.util.stream.Collectors;
  * <p>Wallets belong to the player, keyed by account type {@code player} and
  * the player UUID, as they do for {@code /balance}.</p>
  */
-public final class GetMyBalancesTool implements PluginTool {
+public final class GetMyBalancesTool implements AgentTool {
 
     /**
      * The optional argument narrowing the answer to one currency.
@@ -58,20 +61,20 @@ public final class GetMyBalancesTool implements PluginTool {
     }
 
     @Override
+    public String getPermission() {
+        return EconomyTools.PERMISSION_PREFIX + getName();
+    }
+
+    @Override
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
         PlayerGuard.Result guard = PlayerGuard.require(caller, this.port, "your balance");
         if (!guard.allowed()) {
             return CompletableFuture.completedFuture(guard.error());
         }
-        if (!this.port.isAccountReady()) {
-            return CompletableFuture.completedFuture(
-                    "Error: The economy is not ready yet, so balances cannot be read. Try again in a moment.");
-        }
 
         List<Currency> all = this.port.currencies();
         List<Currency> wanted;
-        Object requested = arguments == null ? null : arguments.get(CURRENCY_ARGUMENT);
-        String code = requested == null ? "" : String.valueOf(requested).trim();
+        String code = ToolArguments.text(arguments, CURRENCY_ARGUMENT);
         if (code.isEmpty()) {
             wanted = all;
         } else {
@@ -87,21 +90,17 @@ public final class GetMyBalancesTool implements PluginTool {
         }
 
         try {
-            return this.port.accountUuid(guard.playerUuid())
-                    .thenCompose(account -> account
-                            .map(accountUuid -> readBalances(accountUuid, wanted))
-                            .orElseGet(() -> CompletableFuture.completedFuture(
-                                    "You have no economy account yet. Try again in a moment.")))
+            return readBalances(guard.playerUuid(), wanted)
                     .exceptionally(failure -> "Error: Could not read your balance right now. Try again later.");
         } catch (RuntimeException failure) {
             return CompletableFuture.completedFuture("Error: Could not read your balance right now. Try again later.");
         }
     }
 
-    private CompletableFuture<String> readBalances(UUID accountUuid, List<Currency> currencies) {
+    private CompletableFuture<String> readBalances(UUID playerUuid, List<Currency> currencies) {
         List<CompletableFuture<Long>> reads = new ArrayList<>(currencies.size());
         for (Currency currency : currencies) {
-            reads.add(this.port.balance(accountUuid, currency));
+            reads.add(this.port.balance(playerUuid, currency));
         }
         return CompletableFuture.allOf(reads.toArray(new CompletableFuture[0])).thenApply(ignored -> {
             StringBuilder out = new StringBuilder("Your balances:");

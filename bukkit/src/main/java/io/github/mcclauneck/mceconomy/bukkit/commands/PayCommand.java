@@ -5,7 +5,7 @@ import io.github.mcclauneck.mceconomy.api.models.LogScope;
 import io.github.mcclauneck.mceconomy.bukkit.event.EconomyTransactionEvent;
 import io.github.mcclauneck.mceconomy.bukkit.event.EconomyWalletUpdateEvent;
 import io.github.mcclauneck.mceconomy.common.MCEconomyProvider;
-import io.github.mcclauneck.mceconomy.api.host.AccountSource;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -14,7 +14,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletionException;
 import java.util.logging.Level;
@@ -43,11 +42,6 @@ public class PayCommand implements CommandExecutor {
     private final MCEconomyProvider provider;
 
     /**
-     * The account binding used to resolve both sides' accounts.
-     */
-    private final AccountSource accounts;
-
-    /**
      * Logger used to report unexpected transfer failures.
      */
     private final Logger logger;
@@ -55,12 +49,10 @@ public class PayCommand implements CommandExecutor {
     /**
      * Constructs the command.
      * @param provider The central economy provider.
-     * @param accounts The account binding, or {@code null} when unavailable.
      * @param logger The plugin logger for error reporting.
      */
-    public PayCommand(MCEconomyProvider provider, AccountSource accounts, Logger logger) {
+    public PayCommand(MCEconomyProvider provider, Logger logger) {
         this.provider = provider;
-        this.accounts = accounts;
         this.logger = logger;
     }
 
@@ -110,53 +102,23 @@ public class PayCommand implements CommandExecutor {
             return true;
         }
 
-        if (this.accounts == null || !this.accounts.isReady()) {
-            player.sendMessage(ChatColor.RED + "The economy is not ready yet. Try again in a moment.");
-            return true;
-        }
-
-        // Payments move between the two players' own accounts.
-        long finalAmount = amount;
-        AccountSource source = this.accounts;
-        source.accountUuid(player.getUniqueId())
-                .thenCombine(source.accountUuid(target.getUniqueId()),
-                        (senderAccount, targetAccount) -> {
-                            pay(player, target, currency, finalAmount, source.accountType(),
-                                    senderAccount, targetAccount);
-                            return null;
-                        })
-                .exceptionally(throwable -> {
-                    this.logger.log(Level.SEVERE, "Failed to resolve accounts for /pay", throwable);
-                    player.sendMessage(ChatColor.RED + "The payment failed. Try again later.");
-                    return null;
-                });
+        pay(player, target, currency, amount);
         return true;
     }
 
     /**
-     * Validates both accounts, honors the transaction veto events, and runs
-     * the logged transfer. An empty side means that player has no account
-     * resolved yet.
+     * Honors the transaction veto events, then runs the logged transfer.
      */
-    private void pay(Player player, Player target, Currency currency, long amount, String accountType,
-                     Optional<UUID> senderAccount, Optional<UUID> targetAccount) {
-        if (senderAccount.isEmpty()) {
-            player.sendMessage(ChatColor.RED + "You have no economy account yet. Try again in a moment.");
-            return;
-        }
-        if (targetAccount.isEmpty()) {
-            player.sendMessage(ChatColor.RED + target.getName() + " has no economy account to receive the payment.");
-            return;
-        }
-        UUID from = senderAccount.get();
-        UUID to = targetAccount.get();
+    private void pay(Player player, Player target, Currency currency, long amount) {
+        UUID from = player.getUniqueId();
+        UUID to = target.getUniqueId();
 
         // Honor the shared veto convention for both the debit and the credit.
         EconomyTransactionEvent debit = new EconomyTransactionEvent(
-                accountType, from, currency.systemCode(), amount, LogScope.SEND);
+                AccountTypes.PLAYER, from, currency.systemCode(), amount, LogScope.SEND);
         Bukkit.getPluginManager().callEvent(debit);
         EconomyTransactionEvent credit = new EconomyTransactionEvent(
-                accountType, to, currency.systemCode(), amount, LogScope.RECEIVE);
+                AccountTypes.PLAYER, to, currency.systemCode(), amount, LogScope.RECEIVE);
         Bukkit.getPluginManager().callEvent(credit);
         if (debit.isCancelled() || credit.isCancelled()) {
             player.sendMessage(ChatColor.RED + "The payment was blocked by another plugin.");
@@ -165,12 +127,12 @@ public class PayCommand implements CommandExecutor {
 
         UUID transactionUuid = UUID.randomUUID();
         provider.transferBalance(
-                        accountType, from,
-                        accountType, to,
+                        AccountTypes.PLAYER, from,
+                        AccountTypes.PLAYER, to,
                         currency, amount, transactionUuid, REFERENCE_TYPE, REFERENCE_ID)
                 .thenAccept(success -> {
-                    announceNewBalance(accountType, from, currency);
-                    announceNewBalance(accountType, to, currency);
+                    announceNewBalance(from, currency);
+                    announceNewBalance(to, currency);
                     String formatted = String.format("%,d", amount) + " " + currency.displayName();
                     player.sendMessage(ChatColor.GREEN + "You paid " + formatted + " to " + target.getName() + ".");
                     target.sendMessage(ChatColor.GREEN + "You received " + formatted + " from " + player.getName() + ".");
@@ -181,7 +143,7 @@ public class PayCommand implements CommandExecutor {
                         player.sendMessage(ChatColor.RED + "You do not have enough " + currency.displayName() + ".");
                     } else {
                         this.logger.log(Level.SEVERE, "Failed to transfer " + amount + " " + currency.systemCode()
-                                + " from " + accountType + " " + from + " to " + accountType + " " + to, throwable);
+                                + " from player " + from + " to player " + to, throwable);
                         player.sendMessage(ChatColor.RED + "The payment failed. Try again later.");
                     }
                     return null;
@@ -190,11 +152,11 @@ public class PayCommand implements CommandExecutor {
 
     /**
      * Fires the {@link EconomyWalletUpdateEvent} notification with the
-     * account's fresh balance, so other plugins can react to the payment.
+     * player's fresh balance, so other plugins can react to the payment.
      */
-    private void announceNewBalance(String accountType, UUID accountUuid, Currency currency) {
-        provider.getBalance(accountType, accountUuid, currency).thenAccept(balance ->
+    private void announceNewBalance(UUID playerUuid, Currency currency) {
+        provider.getBalance(AccountTypes.PLAYER, playerUuid, currency).thenAccept(balance ->
                 Bukkit.getPluginManager().callEvent(new EconomyWalletUpdateEvent(
-                        accountType, accountUuid, currency.systemCode(), balance)));
+                        AccountTypes.PLAYER, playerUuid, currency.systemCode(), balance)));
     }
 }

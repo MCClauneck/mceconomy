@@ -12,6 +12,15 @@ import org.bukkit.event.inventory.InventoryDragEvent;
  */
 public class BalanceGuiListener implements Listener {
 
+    private final BalanceGui gui;
+
+    /**
+     * @param gui opens the adjacent page
+     */
+    public BalanceGuiListener(BalanceGui gui) {
+        this.gui = gui;
+    }
+
     /**
      * Cancels interactions with the balance GUI and paginates on arrow clicks.
      * @param event the click event
@@ -30,10 +39,10 @@ public class BalanceGuiListener implements Listener {
             return;
         }
         if (event.getSlot() == holder.getPreviousSlot() && holder.getPage() > 0) {
-            BalanceGui.open(player, holder.getEntries(), holder.getPage() - 1);
+            this.gui.open(player, holder.getEntries(), holder.getPage() - 1);
         } else if (event.getSlot() == holder.getNextSlot()
                 && holder.getPage() < BalanceGui.pageCount(holder.getEntries().size()) - 1) {
-            BalanceGui.open(player, holder.getEntries(), holder.getPage() + 1);
+            this.gui.open(player, holder.getEntries(), holder.getPage() + 1);
         }
     }
 
