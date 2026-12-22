@@ -3,7 +3,6 @@ package io.github.mcclauneck.mceconomy.engine;
 import io.github.mcclauneck.mceconomy.bukkit.AbstractMCEconomyPlugin;
 import io.github.mcclauneck.mceconomy.bukkit.scheduler.BukkitPlatformScheduler;
 import io.github.mcclauneck.mceconomy.bukkit.scheduler.PlatformScheduler;
-import io.github.mcclauneck.mceconomy.foliamc.scheduler.FoliaPlatformScheduler;
 
 /**
  * Universal entry point — the "central loader".

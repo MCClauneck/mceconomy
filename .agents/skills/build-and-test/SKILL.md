@@ -1,10 +1,10 @@
 ---
 name: build-and-test
-description: Builds every mceconomy module, runs the JUnit suites, and produces or exports the universal plugin jar. Use after any code or resource change and before opening a pull request.
+description: Builds every mceconomy module, runs the JUnit suites, and produces the universal plugin jar. Use after any code or resource change and before opening a pull request.
 metadata:
   tags: agents/skill area/build
   related: "gradle-build"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Build and Test
@@ -18,11 +18,11 @@ Outcome: all modules compile, the tests in `common`, `tools` and `bukkit` pass, 
 ## Prerequisites
 
 - A JDK the Gradle wrapper can run; the convention plugin requests the Java 25 toolchain, which the foojay resolver downloads when missing.
-- `GITHUB_ACTOR` and `GITHUB_TOKEN` set, so `settings.gradle` can resolve `io.github.mcengine.build-logic` from GitHub Packages ([[gradle-build]]).
+- No credentials: the convention plugin comes from the Gradle Plugin Portal ([[gradle-build]]).
 
 ## Steps
 
-1. Build every module and run the tests (also runs `exportJar`):
+1. Build every module and run the tests:
    ```bash
    ./gradlew build
    ```
@@ -30,20 +30,11 @@ Outcome: all modules compile, the tests in `common`, `tools` and `bukkit` pass, 
    ```bash
    ./gradlew :platforms:engine:shadowJar
    ```
-3. Copy the jar to the root `build/` directory, and to `ENGINE_PLUGIN_JAR_PATH` when set:
-   ```bash
-   ./gradlew :platforms:engine:exportJar
-   ```
 
 ## Verification
 
 - `./gradlew build` ends with `BUILD SUCCESSFUL`.
-- `build/MCEconomy-{version}.jar` exists, with `{version}` equal to `project-version` in `gradle.properties`.
-
-## Troubleshooting
-
-> [!failure] Plugin `io.github.mcengine.build-logic` not found
-> `settings.gradle` reads the plugin from `https://maven.pkg.github.com/MCEngine/gradle-plugin` with `GITHUB_ACTOR` and `GITHUB_TOKEN`. Set both.
+- `platforms/engine/build/libs/MCEconomy-{version}.jar` exists, with `{version}` equal to `project-version` in `gradle.properties`.
 
 ## Related
 

@@ -6,9 +6,9 @@ plugin extension for the Bukkit family of Minecraft servers, not a standalone ap
 ## Runtime requirements
 
 - A **Java 25** runtime on the server that runs the plugin.
-- A **SpigotMC**, **PaperMC**, or **Folia** server on `api-version` `1.20` or newer. Deploy the
-  platform jar that matches the server.
-- Runtime database drivers, declared in each platform `plugin.yml` and downloaded by the server
+- A **SpigotMC**, **PaperMC**, or **Folia** server on `api-version` `1.20` or newer. The
+  same jar runs on all three.
+- Runtime database drivers, declared in `plugin.yml` and downloaded by the server
   (`com.zaxxer:HikariCP`, `org.mongodb:mongodb-driver-sync`).
 - A database backend. **SQLite** is the default and needs no external service. **MySQL**,
   **PostgreSQL**, **MongoDB**, and the **central** backend are used only when selected.
@@ -34,7 +34,7 @@ plugin extension for the Bukkit family of Minecraft servers, not a standalone ap
   behind `mcclauneck.mceconomy.command.pay` (default `true`). The transfer is atomic
   and fully logged (`send` and `receive` rows plus a transaction receipt). Non transferable
   currencies are rejected.
-- **Currency model.** Currencies are configured per platform `config.yml`, keyed by system code,
+- **Currency model.** Currencies are configured in `config.yml`, keyed by system code,
   each with a display name, a transferable flag, and an optional head texture. Gold, point, and
   token default to non transferable.
 - **Balance operations.** The provider adds, removes, and sets balances, rejecting negative
@@ -42,9 +42,8 @@ plugin extension for the Bukkit family of Minecraft servers, not a standalone ap
 
 ## Non functional requirements
 
-- **Multi platform.** One shared implementation targets SpigotMC, PaperMC, and Folia. Each
-  platform produces its own shaded plugin jar; only `api`, `common`, and `bukkit` publish as
-  libraries.
+- **Multi platform.** One shared implementation targets SpigotMC, PaperMC, and Folia. The
+  build produces one universal jar; only `api`, `common`, and `bukkit` publish as libraries.
 - **Single source of truth for versions.** `project-version` in
   [`gradle.properties`](../gradle.properties) defines one Semantic Version for every module.
 - **Thread safety.** Inventory and player operations run on the thread that owns the player (the

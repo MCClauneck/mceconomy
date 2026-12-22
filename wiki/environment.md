@@ -1,34 +1,18 @@
 # Environment
 
 This document describes the environment variables and infrastructure configuration used when
-building, publishing, and running MCEconomy. Runtime plugin behavior is configured through each
-platform's `config.yml` (see the [`README.md`](../README.md)); the variables below cover the
+building, publishing, and running MCEconomy. Runtime plugin behavior is configured through
+`config.yml` (see the [`README.md`](../README.md)); the variables below cover the
 build and the optional external databases.
 
 ## Build and publish variables
 
-GitHub Packages authentication is required to publish the `api`, `common`, and `bukkit`
-libraries. The token needs the `write:packages` scope.
-
-The `bukkit` module, the [`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin)
-convention plugin the root build applies, and publishing all resolve the credentials from
-`GITHUB_ACTOR` and `GITHUB_TOKEN`:
+Building needs no credentials. Publishing the `api`, `common`, and `bukkit` libraries to GitHub
+Packages needs a token with the `write:packages` scope:
 
 ```bash
 export GITHUB_ACTOR=your_github_username
 export GITHUB_TOKEN=your_github_token
-```
-
-## Optional jar export path
-
-The `engine` module exposes an `exportJar` task that copies the freshly built universal plugin
-jar to the repository root `build/` directory, and additionally to a local path — for example a
-test server `plugins/` folder — when one is set. The local path is optional; when unset, only
-the root `build/` copy is made.
-
-```bash
-# Copy the built universal jar to this path after a build.
-export ENGINE_PLUGIN_JAR_PATH=your_server_plugins_path
 ```
 
 ## External database examples
@@ -67,5 +51,5 @@ services:
       - "27017:27017"
 ```
 
-The matching connection details are set in the `database` section of each platform's
+The matching connection details are set in the `database` section of
 `config.yml`, not through environment variables.

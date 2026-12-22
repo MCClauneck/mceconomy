@@ -4,7 +4,7 @@ description: Adds a read-only MCAgents tool to the tools module and the EconomyT
 metadata:
   tags: agents/skill area/tools
   related: "mcagents-tools build-and-test"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add an AI Tool
@@ -21,7 +21,7 @@ Outcome: a new read-only tool registered with MCAgents and filtered by its own p
 2. Create `tools/.../tools/{Name}Tool.java` implementing `PluginTool`, shaped like `GetMyBalancesTool` and `ListCurrenciesTool`: a snake_case name starting with `economy_`, a description, a JSON schema string, `getCategories()` returning `List.of(EconomyTools.CATEGORY)`, and an `execute` that starts with `PlayerGuard.require(...)` and returns its error when `allowed()` is false.
 3. Leave the permission node to the default: `PluginTool.getPermission()` already returns `mcclauneck.mceconomy.tool.{name}`.
 4. Add the tool to `EconomyTools.create`; `MCAgentsToolRegistrar` registers whatever that list returns.
-5. Declare the node in all four `plugin.yml` files under `platforms/{spigotmc,papermc,foliamc,engine}/src/main/resources/`: a `mcclauneck.mceconomy.tool.{name}` entry with a description and `default: true`, and a child line under `mcclauneck.mceconomy.tool.*`.
+5. Declare the node in `platforms/engine/src/main/resources/plugin.yml`: a `mcclauneck.mceconomy.tool.{name}` entry with a description and `default: true`, and a child line under `mcclauneck.mceconomy.tool.*`.
 6. Add a case to `tools/src/test/.../tools/MCEconomyToolsTest.java` with its `StubPort`.
 7. Update the tool count, the tools table and the permissions table in `wiki/agent-tools.md`.
 

@@ -4,7 +4,7 @@ description: How the mceconomy agent docs (AGENTS.md and .agents/) are organized
 metadata:
   tags: agents/skill area/agent-docs
   related: "project-status history-index decisions-index"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Maintain Agent Docs
@@ -13,7 +13,7 @@ Outcome: `AGENTS.md` and `.agents/**` stay accurate after every change to this r
 
 ## Audience and Scope
 
-- `AGENTS.md` and everything under `.agents/` are written for AI agents. Human documentation lives in `README.md`, the module `README.md` files, and `wiki/`; reference it by path, never copy it.
+- `AGENTS.md` and everything under `.agents/` are written for AI agents. Human documentation lives in `README.md` and `wiki/`; reference it by path, never copy it.
 - These docs describe only this repository. Other plugins (MCAgents, MCMultiverse, MCRealm, library consumers) are documented only at the contract level, without links into their repositories.
 - `.agents/plans/` holds untracked working plans and is ignored by `.gitignore`.
 

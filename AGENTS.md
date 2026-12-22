@@ -9,15 +9,15 @@ updated: 2026-12-04
 # Agent Entry File
 
 > [!info] Audience
-> This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md`, the module `README.md` files, and `wiki/`.
+> This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
 `mceconomy` builds MCEconomy, a multi-currency economy Minecraft plugin. One universal jar runs on SpigotMC, PaperMC and Folia. The repository also publishes the `api`, `common` and `bukkit` libraries that other plugins build against. Wallets belong to the player and are stored in SQLite, MySQL, PostgreSQL, MongoDB or a central server.
 
 ## Tech Stack
 
-- Java 25 toolchain, set by the `io.github.mcengine.build-logic` `0.1.0` convention plugin (`build.gradle`).
+- Java 25 toolchain, set by the `io.github.mcengine.build-logic` `0.3.0` convention plugin (`build.gradle`).
 - Gradle multi-module build through the wrapper (`settings.gradle`, `gradle.properties`).
-- Server APIs 26.3: `spigot-api`, `paper-api`, `folia-api`; Shadow for the universal jar.
+- Server APIs 26.3: `spigot-api` and `folia-api`; Shadow for the universal jar.
 - HikariCP, SQLite JDBC and the MongoDB sync driver as runtime libraries; JUnit Jupiter for tests.
 - GitHub Actions calling the shared `MCEngine/actions` workflows.
 
@@ -29,8 +29,7 @@ updated: 2026-12-04
 | `common/` | `MCEconomyProvider`, currencies, ledger, storage backends, shared `accounts` DDL. Published. |
 | `bukkit/` | Commands, balance GUI, events, config, MCAgents bridge. Published. |
 | `tools/` | Pure-Java MCAgents AI tools. Not published. |
-| `platforms/{spigotmc,papermc,foliamc}/` | Thin entry points, `plugin.yml`, `config.yml`. |
-| `platforms/engine/` | The universal shaded jar `MCEconomy-{version}.jar`. |
+| `platforms/engine/` | Entry point, `plugin.yml`, `config.yml`, and the universal jar `MCEconomy-{version}.jar`. |
 | `.github/workflows/` | `publish.yml`, `release.yml`. |
 | `wiki/` | Human documentation and release changelogs. |
 

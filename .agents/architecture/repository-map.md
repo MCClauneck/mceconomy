@@ -14,7 +14,7 @@ source-paths:
   - bukkit/
   - platforms/
   - wiki/
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Repository Map
@@ -39,16 +39,14 @@ Where each part of the code lives. Facts a human contributor also needs live in 
 | `common/` | `MCEconomyProvider` (the central facade), `balance/BalanceLedger`, `currency/` (`CurrencyRegistry`, `CurrencyListParser`, `DefaultCurrencies`), `database/` (SQLite, MySQL, PostgreSQL, MongoDB, and `sql/` with `AbstractSqlEconomyDatabase` and `SharedAccounts`), `central/MCEconomyAPI`, `http/MCEconomyHttpClient`. Schema files in `src/main/resources/schema/accounts/`. |
 | `tools/` | Pure-Java MCAgents AI tools: `PluginTool`, `ToolCaller`, `MCAgentsToolAdapter`, `EconomyToolPort`, `EconomyTools`, `PlayerGuard`, `ListCurrenciesTool`, `GetMyBalancesTool`. |
 | `bukkit/` | `AbstractMCEconomyPlugin`. Subpackages: `commands/` (`BalanceCommand`, `PayCommand`, `PayTabCompleter`, `CommandPermissions`, `CommandRegistrar`), `gui/` (`BalanceGui` and its holder, listener, entry), `event/` (`EconomyTransactionEvent`, `EconomyWalletUpdateEvent`), `config/` (`CurrencyConfig`, `AgentsSettings`, `MCAgentsGlobal`), `database/EconomyDatabaseFactory`, `host/AccountBinding`, `listener/PlayerAccountListener`, `scheduler/`, `bridge/mcagents/` (`MCAgentsToolRegistrar`, `BukkitEconomyToolPort`), `util/SkullTextures`. |
-| `platforms/spigotmc/`, `platforms/papermc/`, `platforms/foliamc/` | Thin `MCEconomyPlugin` entry points plus `plugin.yml` and `config.yml`. `foliamc` adds `FoliaPlatformScheduler`. |
-| `platforms/engine/` | The universal shaded jar, entry point `MCEconomyEnginePlugin`. |
+| `platforms/engine/` | The universal jar: entry point `MCEconomyEnginePlugin`, `FoliaPlatformScheduler`, `plugin.yml` and `config.yml`. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/` | Human documentation; see [[#Human Documentation]]. |
 
 ## Entry Points
 
-Each platform entry point extends `AbstractMCEconomyPlugin` and supplies its
-`PlatformScheduler` through `createScheduler()`. The engine detects the server
-with `Class.forName` and installs the matching scheduler.
+`MCEconomyEnginePlugin` extends `AbstractMCEconomyPlugin`, detects the server
+with `Class.forName`, and installs the matching `PlatformScheduler`.
 
 ## Tests
 
@@ -59,7 +57,6 @@ JUnit Jupiter suites live in `common/src/test/java`, `tools/src/test/java` and `
 | Path | Content |
 |------|---------|
 | `README.md` | Modules, building, publishing, commands, permissions, configuration. |
-| `api/README.md`, `common/README.md`, `bukkit/README.md`, `platforms/*/README.md` | Per-module notes. |
 | `wiki/api.md` | Developer API guide for plugins integrating with MCEconomy. |
 | `wiki/system.md` | System architecture, platform abstraction, player accounts, storage, GUI. |
 | `wiki/currencies.md` | Default currencies, base coins and credit, reserved codes. |

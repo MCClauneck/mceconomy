@@ -1,28 +1,3 @@
-/*
- * Consolidated multi-module build for the MCEconomy project.
- *
- * Every platform and shared library that previously lived in its own
- * repository (plugin-api, plugin-common, plugin-bukkit, plugin-spigotmc,
- * plugin-papermc, plugin-foliamc) is now a Gradle subproject here. The
- * subproject names are kept as the Maven artifactIds ("api", "common", ...)
- * so published coordinates stay io.github.mcclauneck:<module>.
- */
-
-pluginManagement {
-    repositories {
-        gradlePluginPortal()
-        // The MCEngine convention plugin applied by the root build.gradle.
-        maven {
-            name = 'MCEngineGradlePlugin'
-            url = 'https://maven.pkg.github.com/MCEngine/gradle-plugin'
-            credentials {
-                username = System.getenv('GITHUB_ACTOR')
-                password = System.getenv('GITHUB_TOKEN')
-            }
-        }
-    }
-}
-
 plugins {
     // Apply the foojay-resolver plugin to allow automatic download of JDKs
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
@@ -30,11 +5,8 @@ plugins {
 
 rootProject.name = 'mceconomy'
 
-include 'api'
-include 'common'
-include 'bukkit'
-include 'tools'
-include 'platforms:spigotmc'
-include 'platforms:papermc'
-include 'platforms:foliamc'
-include 'platforms:engine'
+include ':api'
+include ':common'
+include ':tools'
+include ':bukkit'
+include ':platforms:engine'

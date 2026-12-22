@@ -1,4 +1,4 @@
-package io.github.mcclauneck.mceconomy.foliamc.scheduler;
+package io.github.mcclauneck.mceconomy.engine;
 
 import io.github.mcclauneck.mceconomy.bukkit.scheduler.PlatformScheduler;
 import org.bukkit.entity.Entity;

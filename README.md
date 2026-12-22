@@ -1,9 +1,7 @@
 # MCEconomy
 
-**MCEconomy** is a multi-platform Minecraft economy plugin. This repository is the consolidated
-**monorepo** that merges the six formerly separate repositories — `plugin-api`, `plugin-common`,
-`plugin-bukkit`, `plugin-spigotmc`, `plugin-papermc`, and `plugin-foliamc` — into a single
-Gradle multi-module build.
+**MCEconomy** is a multi-currency economy plugin for SpigotMC, PaperMC and Folia, shipped as one
+universal jar. Other plugins build on its published libraries.
 
 All modules share the group `io.github.mcclauneck` and one Semantic Version
 (`Major.Minor.Patch`), defined once in [`gradle.properties`](gradle.properties).
@@ -16,37 +14,27 @@ All modules share the group `io.github.mcclauneck` and one Semantic Version
 
 ## Modules
 
-| Module | Gradle path | Published | Description |
-| --- | --- | --- | --- |
-| [`api`](api) | `:api` | **`io.github.mcclauneck:api`** | Pure-Java data contracts and immutable models. No platform or database dependencies. |
-| [`common`](common) | `:common` | **`io.github.mcclauneck:common`** | The central `MCEconomyProvider` and the SQLite/MySQL/PostgreSQL/MongoDB/central database backends. |
-| [`bukkit`](bukkit) | `:bukkit` | **`io.github.mcclauneck:bukkit`** | Shared Bukkit events and listeners, reused by every platform. |
-| [`tools`](tools) | `:tools` | — | Read-only MCAgents AI tools for players' own balances; see [`wiki/agent-tools.md`](wiki/agent-tools.md). |
-| [`spigotmc`](platforms/spigotmc) | `:platforms:spigotmc` | — | SpigotMC plugin entry point; bundled into the engine jar. |
-| [`papermc`](platforms/papermc) | `:platforms:papermc` | — | PaperMC plugin entry point; bundled into the engine jar. |
-| [`foliamc`](platforms/foliamc) | `:platforms:foliamc` | — | FoliaMC plugin entry point and Folia scheduler; bundled into the engine jar. |
-| [`engine`](platforms/engine) | `:platforms:engine` | — | Universal **central loader** — the single distributed jar that runs on SpigotMC, PaperMC, and Folia, detecting the server at enable time. |
+| Module | Published as | Description |
+| --- | --- | --- |
+| [`api`](api) | `io.github.mcclauneck:mceconomy-api` | Contracts and immutable models. No server or database dependency. |
+| [`common`](common) | `io.github.mcclauneck:mceconomy-common` | The central `MCEconomyProvider` and the SQLite, MySQL, PostgreSQL, MongoDB and central server backends. |
+| [`tools`](tools) | — | Read-only MCAgents AI tools for players' own balances; see [`wiki/agent-tools.md`](wiki/agent-tools.md). |
+| [`bukkit`](bukkit) | `io.github.mcclauneck:mceconomy-bukkit` | The plugin itself: commands, GUI, events, listeners and configuration. |
+| [`platforms/engine`](platforms/engine) | — | Bundles every module into the one jar servers install. |
 
-Dependency direction: `api` ← `common` ← `bukkit` ← { `spigotmc`, `papermc`, `foliamc` } ← `engine`.
-Modules depend on each other through Gradle `project(':...')` references, so a single build
-compiles the whole project — no intermediate publishing step is required.
+Dependency direction: `api` ← `common` ← `bukkit` ← `engine`, and `api` ← `tools` ← `bukkit`.
 
 ## Building
 
 The project uses the Gradle wrapper.
 
 ```bash
-./gradlew build                          # build every module
-./gradlew :platforms:engine:build        # build the universal jar
-./gradlew :platforms:engine:shadowJar    # produce just the shaded universal jar
-./gradlew :platforms:engine:exportJar    # copy the jar to the root build/ dir (and $ENGINE_PLUGIN_JAR_PATH if set)
+./gradlew build                          # build and test every module
+./gradlew :platforms:engine:shadowJar    # only the universal jar
 ```
 
-The `engine` module produces the single distributable, shaded plugin jar
-(`MCEconomy-<version>.jar`) that runs on SpigotMC, PaperMC, and Folia — the server is detected
-at enable time. Its `exportJar` task copies the built jar to the repository root `build/` directory, and
-also to `ENGINE_PLUGIN_JAR_PATH` when that points at a local test server. The `spigotmc`, `papermc`, and `foliamc` modules still build thin per-platform jars,
-which the engine bundles.
+The jar is `platforms/engine/build/libs/MCEconomy-<version>.jar`. The same jar runs on SpigotMC,
+PaperMC and Folia.
 
 ## Publishing
 
@@ -59,10 +47,7 @@ Only the three reusable libraries publish to GitHub Packages
 ./gradlew :bukkit:publish
 ```
 
-The `spigotmc`, `papermc`, `foliamc`, and `engine` platform modules do **not** publish — they
-are terminal shaded jars. The `engine` module is the single place that shades `api`, `common`,
-and `bukkit` into the one universal distributable jar; the per-platform modules ship only their
-own entry point classes, which the engine bundles.
+`tools` and `platforms/engine` are not published.
 
 ## Accounts
 
@@ -96,7 +81,7 @@ account:
 
 ### Permissions
 
-Every node is declared in each platform's `plugin.yml`. MCEconomy has no administrative
+Every node is declared in `plugin.yml`. MCEconomy has no administrative
 command: neither command can touch another player's balance beyond the sender's own payment.
 
 | Node | Default | Grants |
@@ -107,7 +92,7 @@ command: neither command can touch another player's balance beyond the sender's 
 
 ## Configuration
 
-Each platform module ships a `src/main/resources/config.yml`. Set `enable: true` to activate
+The first start writes `plugins/MCEconomy/config.yml`. Set `enable: true` to activate
 and choose a `database.type`. Currencies are configured as a section keyed by system code:
 
 ```yaml
@@ -178,7 +163,7 @@ source of truth for every module.
   (`softdepend: [MCAgents, MCMultiverse, MCRealm]`), so it loads after them when they are
   installed and finds the shared `accounts` table they created. It calls no API of either and
   creates the table itself when neither is installed. It needs no other plugin.
-- **Runtime libraries:** the platform `plugin.yml` declares the database drivers the server
+- **Runtime libraries:** `plugin.yml` declares the database drivers the server
   downloads at runtime (`com.zaxxer:HikariCP`, `org.mongodb:mongodb-driver-sync`).
 - **Credentials (GitHub Packages):** only **publishing** needs them — a token with the
   `write:packages` scope, resolved from `GITHUB_ACTOR`/`GITHUB_TOKEN`. Building, including

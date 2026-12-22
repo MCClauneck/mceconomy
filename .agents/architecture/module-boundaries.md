@@ -15,7 +15,7 @@ source-paths:
   - tools/
   - bukkit/
   - platforms/
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Module Boundaries
@@ -25,11 +25,11 @@ The Gradle modules form a one-way dependency chain from `api` up to `platforms/e
 ## Dependency Direction
 
 ```text
-api  <-  common  <-  bukkit  <-  platforms/{spigotmc,papermc,foliamc}  <-  platforms/engine
+api  <-  common  <-  bukkit  <-  platforms/engine
 api  <-  tools   <-  bukkit
 ```
 
-The chain above is declared through `project(':...')` references in each module's `build.gradle`.
+The chain above is declared by the convention plugin and in `common/build.gradle` and `tools/build.gradle`.
 
 ## Rules and Invariants
 
@@ -37,7 +37,7 @@ The chain above is declared through `project(':...')` references in each module'
 - `common` holds the provider, currencies, ledger and storage backends. It depends on `api` only.
 - `tools` holds the MCAgents AI tools in pure Java. It depends on `api` only. See [[mcagents-tools]].
 - `bukkit` holds commands, GUI, events, config and bridges. It compiles against `spigot-api`.
-- `platforms/*` are thin entry points and the scheduler binding. Put logic in `bukkit` or `common`.
+- `platforms/engine` is the entry point and the scheduler binding. Put logic in `bukkit` or `common`.
 
 ^module-rules
 

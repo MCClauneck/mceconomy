@@ -1,47 +1,11 @@
-plugins {
-    id 'java'
-    id 'maven-publish'
-}
-
-// Published POM description. The GitHub Packages repository, the
-// mceconomy-{module} artifactId and the rest of the POM come from the
-// io.github.mcengine.build-logic convention plugin applied by the root build.
-description = "MCClauneck Plugin Common"
-
+// Pure Java. The server provides Gson and the libraries of plugin.yml the drivers,
+// so nothing is shaded.
 dependencies {
-    compileOnly project(':api')
-
+    api project(':api')
     compileOnly 'com.zaxxer:HikariCP:7.0.2'
     compileOnly 'org.mongodb:mongodb-driver-sync:5.7.0'
-
     compileOnly 'com.google.code.gson:gson:2.14.0'
 
-    testImplementation project(':api')
-    // The SQLite round-trip test runs the real driver and pool the plugin.yml libraries ship.
-    testImplementation 'com.zaxxer:HikariCP:7.0.2'
+    // The SQLite tests run the real driver.
     testRuntimeOnly 'org.xerial:sqlite-jdbc:3.53.0.0'
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.0'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.0'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-
-test {
-    useJUnitPlatform()
-}
-
-base {
-    archivesName = "MCEconomyCommon"
-}
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-
-            pom {
-                name = "${rootProject.name}-${project.name}"
-                description = project.description
-            }
-        }
-    }
 }
