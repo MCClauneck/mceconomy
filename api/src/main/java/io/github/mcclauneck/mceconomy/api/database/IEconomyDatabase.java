@@ -1,8 +1,10 @@
 package io.github.mcclauneck.mceconomy.api.database;
 
 import io.github.mcclauneck.mceconomy.api.models.Account;
+import io.github.mcclauneck.mceconomy.api.models.BalanceChange;
 import io.github.mcclauneck.mceconomy.api.models.Currency;
 import io.github.mcclauneck.mceconomy.api.models.LogScope;
+import io.github.mcclauneck.mceconomy.api.models.TransactionReference;
 import io.github.mcclauneck.mceconomy.api.models.Wallet;
 
 import java.util.List;
@@ -70,17 +72,21 @@ public interface IEconomyDatabase {
     CompletableFuture<Wallet> getWallet(String accountType, UUID accountUuid, int currencyId);
 
     /**
-     * Updates the balance of a wallet safely.
-     * @param accountType The type of the account.
-     * @param accountUuid The unique identifier for the account.
-     * @param currencyId The ID of the currency.
-     * @param newAmount The new total amount to set.
-     * @return A CompletableFuture containing the updated Wallet.
+     * Applies every change to its wallet, with one log row each and one
+     * receipt, or applies nothing. Missing accounts and wallets are created. A
+     * debit succeeds only when the stored balance covers it at that moment,
+     * also when other threads or servers change the same wallet.
+     * @param currencyId The ID of the currency every change is in.
+     * @param changes The changes, at least one. The receipt belongs to the first one's account.
+     * @param reference What the changes are logged with.
+     * @return A CompletableFuture containing each change's new balance, in the given order. It fails with
+     *         {@link IllegalStateException} when a balance does not cover a debit, and with
+     *         {@link ArithmeticException} when a credit exceeds what a wallet can hold.
      */
-    CompletableFuture<Wallet> setWalletBalance(String accountType, UUID accountUuid, int currencyId, long newAmount);
+    CompletableFuture<List<Long>> changeBalances(int currencyId, List<BalanceChange> changes, TransactionReference reference);
 
     /**
-     * Inserts a transaction log into the database.
+     * Inserts a transaction log into the database without changing a balance.
      * @param accountType The type of the account.
      * @param accountUuid The unique identifier for the account.
      * @param scope The scope of the log (e.g., SPEND, RECEIVE).

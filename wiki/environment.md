@@ -46,6 +46,10 @@ services:
 
   mongodb:
     image: mongo:7
+    # Balance changes use transactions, which need a replica set. Start it once with:
+    #   docker compose exec mongodb mongosh --eval \
+    #     'rs.initiate({_id: "rs0", members: [{_id: 0, host: "localhost:27017"}]})'
+    command: ["--replSet", "rs0", "--bind_ip_all"]
     environment:
       MONGO_INITDB_DATABASE: mceconomy
     ports:
@@ -53,4 +57,5 @@ services:
 ```
 
 The matching connection details are set in the `database` section of
-`config.yml`, not through environment variables.
+`config.yml`, not through environment variables. For MongoDB, use
+`mongodb://localhost:27017/?replicaSet=rs0` as `database.mongodb.uri`.

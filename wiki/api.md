@@ -200,11 +200,11 @@ economy().removeBalance(AccountTypes.PLAYER, playerUuid, coin, 100,
             return null;
         });
 
-// Set an exact balance, logging the difference.
+// Set a balance, logging the difference. A change made meanwhile by someone else is kept.
 economy().setBalance(AccountTypes.PLAYER, playerUuid, coin, 1000,
         LogScope.RECEIVE, UUID.randomUUID(), "admin", "set_balance");
 
-// Move money between two accounts atomically (debits sender, credits receiver).
+// Move money between two accounts (debits sender, credits receiver, both or neither).
 // Fails exceptionally when the currency is not transferable.
 economy().transferBalance(
         AccountTypes.PLAYER, senderUuid,
@@ -260,7 +260,7 @@ economy().transferBalance(
 <details>
 <summary><code>removeBalance(String accountType, UUID accountUuid, Currency currency, long amount, LogScope scope, UUID transactionUuid, String referenceType, String referenceId)</code></summary>
 
-- **Description**: Removes currency from a wallet and logs the transaction. Completes exceptionally with `IllegalStateException` ("Insufficient funds") when the balance is too low; throws `IllegalArgumentException` if `amount` is negative.
+- **Description**: Removes currency from a wallet and logs the transaction. The debit is applied only when the stored balance covers it at that moment, so do not check the balance first. Completes exceptionally with `IllegalStateException` ("Insufficient funds") when the balance is too low; throws `IllegalArgumentException` if `amount` is negative.
 - **Return Type**: `CompletableFuture<Long>` (the new balance)
 </details>
 
@@ -274,7 +274,7 @@ economy().transferBalance(
 <details>
 <summary><code>transferBalance(String fromAccountType, UUID fromAccountUuid, String toAccountType, UUID toAccountUuid, Currency currency, long amount, UUID transactionUuid, String referenceType, String referenceId)</code></summary>
 
-- **Description**: Moves money between two accounts (debit sender with `SEND`, credit receiver with `RECEIVE`). Throws `IllegalArgumentException` if `amount` is not positive; completes exceptionally if the sender has insufficient funds or the currency is not transferable (`IllegalStateException`).
+- **Description**: Moves money between two accounts (debit sender with `SEND`, credit receiver with `RECEIVE`). Both sides are written or neither. Throws `IllegalArgumentException` if `amount` is not positive; completes exceptionally if the sender has insufficient funds or the currency is not transferable (`IllegalStateException`).
 - **Return Type**: `CompletableFuture<Boolean>`
 </details>
 

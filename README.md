@@ -76,7 +76,7 @@ account:
 | Command | Permission | Description |
 | --- | --- | --- |
 | `/balance` | `mcclauneck.mceconomy.command.balance` | Opens a paged GUI showing the account's balance for every currency, one custom head per currency (texture configurable per currency). The window sizes itself to the currencies on the page, growing one row for every nine currencies and padding leftover slots with a black glass pane. |
-| `/pay <player> <currency> <amount>` | `mcclauneck.mceconomy.command.pay` | Pays another player's account. The transfer is atomic and fully logged (`send` and `receive` log rows plus a transaction receipt), and non-transferable currencies are rejected. |
+| `/pay <player> <currency> <amount>` | `mcclauneck.mceconomy.command.pay` | Pays another player's account. The transfer is atomic (on every backend except `central`) and fully logged (`send` and `receive` log rows plus a transaction receipt), and non-transferable currencies are rejected. |
 
 ### Permissions
 
@@ -148,7 +148,7 @@ source of truth for every module.
   installed and finds the shared `accounts` table they created. It calls no API of either and
   creates the table itself when neither is installed.
 - **Runtime libraries:** `plugin.yml` declares the database drivers the server
-  downloads at runtime (`com.zaxxer:HikariCP`, `org.mongodb:mongodb-driver-sync`).
+  downloads at runtime (HikariCP and the SQLite, MySQL, PostgreSQL and MongoDB drivers).
 - **Credentials (GitHub Packages):** `GITHUB_ACTOR` and `GITHUB_TOKEN`, with the `read:packages`
   scope to build and `write:packages` to publish.
 

@@ -88,12 +88,17 @@ database:
     database: "economy"
     username: "postgres"
     password: "password"
+  # MongoDB must run as a replica set (one member is enough), because balance
+  # changes use transactions.
   mongodb:
     uri: "mongodb://localhost:27017"
     database: "economy"
 
 # Central server owning all economy data, used when database.type is
 # "central". Every game server on the network points at the same deployment.
+# The central server cannot change a balance conditionally: when two game
+# servers change the same wallet at the same moment, one change can be lost.
+# Use mysql, postgresql or mongodb when players move money on several servers.
 central_server:
   # Base URL of the central server (no trailing slash)
   url: "https://server.com"

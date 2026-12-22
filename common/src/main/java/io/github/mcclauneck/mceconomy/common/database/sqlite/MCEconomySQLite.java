@@ -10,10 +10,11 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 /**
  * SQLite implementation of the Economy Database: the SQLite schema,
@@ -23,7 +24,8 @@ import java.time.Instant;
  */
 public class MCEconomySQLite extends AbstractSqlEconomyDatabase {
 
-    private final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+    /** The text {@code CURRENT_TIMESTAMP} stores, in UTC. */
+    private static final DateTimeFormatter TIMESTAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     /**
      * Constructs the SQLite database connection.
@@ -38,23 +40,13 @@ public class MCEconomySQLite extends AbstractSqlEconomyDatabase {
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl("jdbc:sqlite:" + databaseFile.getAbsolutePath());
         config.setDriverClassName("org.sqlite.JDBC");
+        config.setConnectionInitSql("PRAGMA foreign_keys = ON"); // Off by default on every new connection
         config.setMaximumPoolSize(1); // SQLite handles concurrent writes poorly, so limit pool size
         return new HikariDataSource(config);
     }
 
-    private Timestamp parseTimestamp(String dateStr) {
-        if (dateStr == null) return new Timestamp(System.currentTimeMillis());
-        try {
-            return new Timestamp(dateFormat.parse(dateStr).getTime());
-        } catch (ParseException e) {
-            return new Timestamp(System.currentTimeMillis());
-        }
-    }
-
     @Override
     protected void createSchema(Statement stmt) throws SQLException {
-        stmt.execute("PRAGMA foreign_keys = ON;");
-
         stmt.execute("CREATE TABLE IF NOT EXISTS economy_currency (id INTEGER PRIMARY KEY AUTOINCREMENT, system_code TEXT NOT NULL UNIQUE, display_name TEXT NOT NULL, is_transferable INTEGER NOT NULL DEFAULT 1, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
         stmt.execute("CREATE TABLE IF NOT EXISTS economy_wallet (account_type TEXT NOT NULL, account_uuid TEXT NOT NULL, currency_id INTEGER NOT NULL, amount INTEGER NOT NULL DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (account_type, account_uuid, currency_id), FOREIGN KEY (account_type, account_uuid) REFERENCES accounts (account_type, account_uuid) ON DELETE CASCADE, FOREIGN KEY (currency_id) REFERENCES economy_currency (id) ON DELETE RESTRICT)");
         stmt.execute("CREATE TABLE IF NOT EXISTS economy_transactions (transaction_uuid TEXT PRIMARY KEY, account_type TEXT NOT NULL, account_uuid TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'completed', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (account_type, account_uuid) REFERENCES accounts (account_type, account_uuid) ON DELETE CASCADE)");
@@ -69,11 +61,6 @@ public class MCEconomySQLite extends AbstractSqlEconomyDatabase {
     @Override
     protected String insertTransactionIfAbsentSql() {
         return "INSERT OR IGNORE INTO economy_transactions (transaction_uuid, account_type, account_uuid, status) VALUES (?, ?, ?, 'completed')";
-    }
-
-    @Override
-    protected String updateWalletSql() {
-        return "UPDATE economy_wallet SET amount = ?, updated_at = CURRENT_TIMESTAMP WHERE account_type = ? AND account_uuid = ? AND currency_id = ?";
     }
 
     @Override
@@ -94,9 +81,14 @@ public class MCEconomySQLite extends AbstractSqlEconomyDatabase {
         return rs.getInt(column) != 0;
     }
 
-    /** SQLite stores timestamps as text. */
+    /** SQLite stores timestamps as text. A value written in another form reads as now. */
     @Override
     protected Instant readInstant(ResultSet rs, String column) throws SQLException {
-        return parseTimestamp(rs.getString(column)).toInstant();
+        String text = rs.getString(column);
+        try {
+            return text == null ? Instant.now() : LocalDateTime.parse(text, TIMESTAMP).toInstant(ZoneOffset.UTC);
+        } catch (DateTimeParseException e) {
+            return Instant.now();
+        }
     }
 }

@@ -3,8 +3,10 @@ package io.github.mcclauneck.mceconomy.common.database.sql;
 import com.zaxxer.hikari.HikariDataSource;
 import io.github.mcclauneck.mceconomy.api.database.IEconomyDatabase;
 import io.github.mcclauneck.mceconomy.api.models.Account;
+import io.github.mcclauneck.mceconomy.api.models.BalanceChange;
 import io.github.mcclauneck.mceconomy.api.models.Currency;
 import io.github.mcclauneck.mceconomy.api.models.LogScope;
+import io.github.mcclauneck.mceconomy.api.models.TransactionReference;
 import io.github.mcclauneck.mceconomy.api.models.Wallet;
 import io.github.mcengine.mclibs.common.sql.SharedAccounts;
 
@@ -15,6 +17,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,8 +28,7 @@ import java.util.concurrent.CompletableFuture;
  * wrapping, and every query whose text is the same in each dialect.
  * <p>
  * A dialect supplies its schema, the statements whose syntax differs (the
- * "insert if absent" and upsert forms, the log insert, the wallet update), and
- * how it binds and reads UUIDs, booleans and timestamps.
+ * "insert if absent" and upsert forms and the log insert), and how it binds and reads UUIDs, booleans and timestamps.
  */
 public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
 
@@ -64,9 +66,6 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
 
     /** @return The insert that records a transaction receipt unless it exists (tx uuid, type, uuid). */
     protected abstract String insertTransactionIfAbsentSql();
-
-    /** @return The update that sets a wallet's amount (amount, type, uuid, currency id). */
-    protected abstract String updateWalletSql();
 
     /** @return The currency upsert (system code, display name, transferable). */
     protected abstract String upsertCurrencySql();
@@ -248,17 +247,55 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
         ps.setInt(index + 2, currencyId);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The balances change in one transaction. Each update holds its condition
+     * itself, so the database decides on the balance it has locked, and wallets
+     * are updated in one fixed order, so two opposite transfers cannot deadlock.
+     */
     @Override
-    public CompletableFuture<Wallet> setWalletBalance(String accountType, UUID accountUuid, int currencyId, long newAmount) {
+    public CompletableFuture<List<Long>> changeBalances(int currencyId, List<BalanceChange> changes, TransactionReference reference) {
         return async(conn -> {
-            try (PreparedStatement ps = conn.prepareStatement(updateWalletSql())) {
-                ps.setLong(1, newAmount);
-                bindWalletKey(ps, 2, accountType, accountUuid, currencyId);
-                ps.executeUpdate();
+            // Outside the transaction: rows created here are harmless when the change is refused.
+            for (BalanceChange change : changes) {
+                ensureWallet(conn, change.accountType(), change.accountUuid(), currencyId);
             }
-            ensureWallet(conn, accountType, accountUuid, currencyId);
-            return readWallet(conn, accountType, accountUuid, currencyId);
+
+            // Without the commit, the pool rolls back when the connection returns to it.
+            conn.setAutoCommit(false);
+            List<Long> balances = applyChanges(conn, currencyId, changes, reference);
+            conn.commit();
+            return balances;
         });
+    }
+
+    /** Updates the wallets, then writes the receipt and the log rows. */
+    private List<Long> applyChanges(Connection conn, int currencyId, List<BalanceChange> changes, TransactionReference reference) throws SQLException {
+        List<BalanceChange> ordered = new ArrayList<>(changes);
+        ordered.sort(Comparator.comparing(BalanceChange::accountType).thenComparing(BalanceChange::accountUuid));
+        try (PreparedStatement ps = conn.prepareStatement(
+                "UPDATE economy_wallet SET amount = amount + ?, updated_at = CURRENT_TIMESTAMP "
+                        + "WHERE account_type = ? AND account_uuid = ? AND currency_id = ? AND amount BETWEEN ? AND ?")) {
+            for (BalanceChange change : ordered) {
+                ps.setLong(1, change.amount());
+                bindWalletKey(ps, 2, change.accountType(), change.accountUuid(), currencyId);
+                ps.setLong(5, change.minimumBalance());
+                ps.setLong(6, change.maximumBalance());
+                if (ps.executeUpdate() == 0) {
+                    throw change.refusal();
+                }
+            }
+        }
+
+        BalanceChange first = changes.getFirst();
+        insertTransaction(conn, first.accountType(), first.accountUuid(), reference.transactionUuid());
+        List<Long> balances = new ArrayList<>();
+        for (BalanceChange change : changes) {
+            insertLog(conn, change, currencyId, reference);
+            balances.add(readWallet(conn, change.accountType(), change.accountUuid(), currencyId).amount());
+        }
+        return balances;
     }
 
     @Override
@@ -266,28 +303,37 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
         return async(conn -> {
             ensureAccount(conn, accountType, accountUuid);
 
-            // The log row references the transaction receipt, if one is given
-            if (transactionUuid != null) {
-                try (PreparedStatement ps = conn.prepareStatement(insertTransactionIfAbsentSql())) {
-                    bindUuid(ps, 1, transactionUuid);
-                    ps.setString(2, accountType);
-                    bindUuid(ps, 3, accountUuid);
-                    ps.executeUpdate();
-                }
-            }
-
-            try (PreparedStatement ps = conn.prepareStatement(insertLogSql())) {
-                ps.setString(1, accountType);
-                bindUuid(ps, 2, accountUuid);
-                ps.setString(3, scope.toString());
-                ps.setInt(4, currencyId);
-                ps.setLong(5, amount);
-                bindUuid(ps, 6, transactionUuid);
-                ps.setString(7, referenceType);
-                ps.setString(8, referenceId);
-                ps.executeUpdate();
-            }
+            insertTransaction(conn, accountType, accountUuid, transactionUuid);
+            insertLog(conn, new BalanceChange(accountType, accountUuid, scope, amount), currencyId,
+                    new TransactionReference(transactionUuid, referenceType, referenceId));
             return null;
         });
+    }
+
+    /** Creates the receipt log rows refer to unless it exists; does nothing without a transaction. */
+    private void insertTransaction(Connection conn, String accountType, UUID accountUuid, UUID transactionUuid) throws SQLException {
+        if (transactionUuid == null) {
+            return;
+        }
+        try (PreparedStatement ps = conn.prepareStatement(insertTransactionIfAbsentSql())) {
+            bindUuid(ps, 1, transactionUuid);
+            ps.setString(2, accountType);
+            bindUuid(ps, 3, accountUuid);
+            ps.executeUpdate();
+        }
+    }
+
+    private void insertLog(Connection conn, BalanceChange change, int currencyId, TransactionReference reference) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(insertLogSql())) {
+            ps.setString(1, change.accountType());
+            bindUuid(ps, 2, change.accountUuid());
+            ps.setString(3, change.scope().toString());
+            ps.setInt(4, currencyId);
+            ps.setLong(5, change.amount());
+            bindUuid(ps, 6, reference.transactionUuid());
+            ps.setString(7, reference.type());
+            ps.setString(8, reference.id());
+            ps.executeUpdate();
+        }
     }
 }

@@ -14,5 +14,4 @@ updated: 2026-12-22
 - [[0004-key-wallets-by-player|0004 Key Every Wallet by the Player]]: accepted
 - [[0005-share-canonical-accounts-table|0005 Share the Canonical Accounts Table]]: accepted
 - [[0006-shared-code-from-mclibs|0006 Shared Code from MCLibs]]: accepted
-
-- [[0006-shared-code-from-mclibs|0006 Shared Code from MCLibs]]: accepted
+- [[0007-conditional-balance-changes|0007 Conditional Balance Changes]]: accepted

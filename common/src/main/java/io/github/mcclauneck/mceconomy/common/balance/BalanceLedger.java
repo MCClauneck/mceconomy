@@ -1,18 +1,22 @@
 package io.github.mcclauneck.mceconomy.common.balance;
 
 import io.github.mcclauneck.mceconomy.api.database.IEconomyDatabase;
+import io.github.mcclauneck.mceconomy.api.models.BalanceChange;
 import io.github.mcclauneck.mceconomy.api.models.Currency;
 import io.github.mcclauneck.mceconomy.api.models.LogScope;
+import io.github.mcclauneck.mceconomy.api.models.TransactionReference;
 import io.github.mcclauneck.mceconomy.api.models.Wallet;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Reads and moves wallet balances, writing one log row for every change.
+ * Reads and moves wallet balances.
  * <p>
- * Every write is "set the wallet, then log the difference", so a balance never
- * changes without its {@code economy_logs} row.
+ * Every write is one {@link IEconomyDatabase#changeBalances} call, which
+ * applies the balance changes and their log rows together or not at all. The
+ * ledger never computes a new balance from one it read earlier.
  */
 public class BalanceLedger {
 
@@ -36,7 +40,8 @@ public class BalanceLedger {
 
     /**
      * Sets an absolute balance and logs the difference; logs nothing when the
-     * balance is unchanged.
+     * balance is unchanged. A change another caller makes between the read and
+     * the write is kept, not overwritten.
      *
      * @return The new balance.
      * @throws IllegalArgumentException When {@code newBalance} is negative.
@@ -48,8 +53,8 @@ public class BalanceLedger {
         return this.database.getWallet(accountType, accountUuid, currency.id()).thenCompose(wallet -> {
             long difference = newBalance - wallet.amount();
             if (difference == 0) return CompletableFuture.completedFuture(wallet.amount());
-            return writeAndLog(accountType, accountUuid, currency, newBalance, difference,
-                    scope, transactionUuid, referenceType, referenceId);
+            return change(currency, new BalanceChange(accountType, accountUuid, scope, difference),
+                    new TransactionReference(transactionUuid, referenceType, referenceId));
         });
     }
 
@@ -63,9 +68,8 @@ public class BalanceLedger {
                                        LogScope scope, UUID transactionUuid, String referenceType, String referenceId) {
         if (amount < 0) throw new IllegalArgumentException("Amount cannot be negative");
 
-        return this.database.getWallet(accountType, accountUuid, currency.id()).thenCompose(wallet ->
-                writeAndLog(accountType, accountUuid, currency, wallet.amount() + amount, amount,
-                        scope, transactionUuid, referenceType, referenceId));
+        return change(currency, new BalanceChange(accountType, accountUuid, scope, amount),
+                new TransactionReference(transactionUuid, referenceType, referenceId));
     }
 
     /**
@@ -79,19 +83,15 @@ public class BalanceLedger {
                                           LogScope scope, UUID transactionUuid, String referenceType, String referenceId) {
         if (amount < 0) throw new IllegalArgumentException("Amount cannot be negative");
 
-        return this.database.getWallet(accountType, accountUuid, currency.id()).thenCompose(wallet -> {
-            if (wallet.amount() < amount) {
-                return CompletableFuture.failedFuture(new IllegalStateException("Insufficient funds"));
-            }
-            return writeAndLog(accountType, accountUuid, currency, wallet.amount() - amount, -amount,
-                    scope, transactionUuid, referenceType, referenceId);
-        });
+        return change(currency, new BalanceChange(accountType, accountUuid, scope, -amount),
+                new TransactionReference(transactionUuid, referenceType, referenceId));
     }
 
     /**
-     * Moves an amount between two accounts: a {@code send} debit, then a
-     * {@code receive} credit, under one transaction UUID. Non-transferable
-     * currencies fail with {@link IllegalStateException} without touching any balance.
+     * Moves an amount between two accounts: a {@code send} debit and a
+     * {@code receive} credit under one transaction UUID, both or neither.
+     * Non-transferable currencies fail with {@link IllegalStateException}
+     * without touching any balance.
      *
      * @return {@code true} once both sides are written.
      * @throws IllegalArgumentException When {@code amount} is not positive.
@@ -106,22 +106,15 @@ public class BalanceLedger {
                     new IllegalStateException("Currency " + currency.systemCode() + " is not transferable"));
         }
 
-        return remove(fromAccountType, fromAccountUuid, currency, amount, LogScope.SEND, transactionUuid, referenceType, referenceId)
-                .thenCompose(newSenderBalance -> add(toAccountType, toAccountUuid, currency, amount, LogScope.RECEIVE, transactionUuid, referenceType, referenceId)
-                        .thenApply(newReceiverBalance -> true));
+        return this.database.changeBalances(currency.id(), List.of(
+                        new BalanceChange(fromAccountType, fromAccountUuid, LogScope.SEND, -amount),
+                        new BalanceChange(toAccountType, toAccountUuid, LogScope.RECEIVE, amount)),
+                        new TransactionReference(transactionUuid, referenceType, referenceId))
+                .thenApply(balances -> true);
     }
 
-    /**
-     * Writes the new wallet amount, then the log row for {@code logAmount}.
-     *
-     * @return The wallet's amount as stored.
-     */
-    private CompletableFuture<Long> writeAndLog(String accountType, UUID accountUuid, Currency currency,
-                                                long newBalance, long logAmount, LogScope scope,
-                                                UUID transactionUuid, String referenceType, String referenceId) {
-        return this.database.setWalletBalance(accountType, accountUuid, currency.id(), newBalance)
-                .thenCompose(updatedWallet -> this.database.insertLog(accountType, accountUuid, scope, currency.id(),
-                                logAmount, transactionUuid, referenceType, referenceId)
-                        .thenApply(v -> updatedWallet.amount()));
+    /** Applies one change. */
+    private CompletableFuture<Long> change(Currency currency, BalanceChange change, TransactionReference reference) {
+        return this.database.changeBalances(currency.id(), List.of(change), reference).thenApply(List::getFirst);
     }
 }
