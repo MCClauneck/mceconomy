@@ -3,14 +3,14 @@ name: Open Work
 description: Work that is in progress or planned for the mceconomy repository, with the evidence for each item.
 tags:
   - agents/state
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Open Work
 
 ## In Progress
 
-- None evidenced. No `TODO`, `FIXME`, `HACK` or `XXX` markers in the sources, and every task record in [[history-index]] is closed.
+- Optimize the plugin, in four stacked branches: [[2026-12-22-optimize-plugin]].
 
 ## Planned
 
