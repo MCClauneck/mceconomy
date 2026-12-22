@@ -11,7 +11,7 @@ import org.bukkit.entity.Entity;
  * </p>
  * <ul>
  *   <li>Spigot &amp; Paper: {@link BukkitPlatformScheduler} (classic Bukkit scheduler).</li>
- *   <li>Folia: a region-aware implementation living in the foliamc platform module.</li>
+ *   <li>Folia: a region-aware implementation living in platforms/engine.</li>
  * </ul>
  */
 public interface PlatformScheduler {

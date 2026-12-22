@@ -5,8 +5,7 @@
 MCEconomy's default `config.yml` gives a server four **base coins**, which are the server's
 money, and **credit**, the top-up currency. Every other currency is a **custom currency**: the
 default config also ships two of those, `point` and `token`, as ready-made examples. The
-defaults live in each platform's `config.yml`
-(`platforms/{spigotmc,papermc,foliamc}/src/main/resources/config.yml`).
+defaults live in `platforms/engine/src/main/resources/config.yml`.
 
 **Contents**
 

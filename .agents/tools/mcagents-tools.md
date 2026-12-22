@@ -11,7 +11,7 @@ related:
 source-paths:
   - tools/
   - bukkit/src/main/java/io/github/mcclauneck/mceconomy/bukkit/bridge/mcagents/
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # MCAgents Tools
@@ -37,7 +37,7 @@ The `tools` module holds read-only AI tools for MCAgents. It is pure Java, depen
 - Tools report only the caller's own data and change nothing.
 - Never compile against MCAgents. Bind it only through `MCAgentsToolAdapter` and `MCAgentsToolRegistrar`.
 - Never touch a player entity from a tool; keep database reads asynchronous through the port.
-- Declare every tool's permission node in all four `plugin.yml` files.
+- Declare every tool's permission node in `platforms/engine/src/main/resources/plugin.yml`.
 
 ^tool-rules
 

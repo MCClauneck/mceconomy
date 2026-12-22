@@ -1,28 +1,19 @@
 # System Architecture
 
-MCEconomy is a consolidated monorepo that merges six formerly separate repositories into one
-Gradle multi module build. One shared implementation backs SpigotMC, PaperMC, and Folia, and
-each platform ships a thin entry point that shades the shared modules into a single plugin jar.
+One shared implementation runs on SpigotMC, PaperMC and Folia, built by one Gradle multi-module
+build and shipped as one universal jar.
 
 ## Modules
 
-| Module | Gradle path | Published | Responsibility |
-| --- | --- | --- | --- |
-| `api` | `:api` | Yes (`io.github.mcclauneck:api`) | Pure Java data contracts and immutable models, including the `AccountTypes` constants. No platform or database dependencies. |
-| `common` | `:common` | Yes (`io.github.mcclauneck:common`) | The central `MCEconomyProvider` and the SQLite, MySQL, PostgreSQL, MongoDB, and central database backends. |
-| `bukkit` | `:bukkit` | Yes (`io.github.mcclauneck:bukkit`) | Shared Bukkit layer: the `AbstractMCEconomyPlugin` bootstrap, the `/balance` and `/pay` commands and GUI, the scheduler abstraction, and the player account listener. |
-| `tools` | `:tools` | No | Pure Java, read-only MCAgents AI tools and the reflective `AITool` proxy adapter; see [MCAgents AI Tools](agent-tools.md). Shaded by the engine. |
-| `platforms/spigotmc` | `:platforms:spigotmc` | No | SpigotMC entry point; bundled into the engine jar. |
-| `platforms/papermc` | `:platforms:papermc` | No | PaperMC entry point; bundled into the engine jar. |
-| `platforms/foliamc` | `:platforms:foliamc` | No | Folia entry point and region aware scheduler; bundled into the engine jar. |
-| `platforms/engine` | `:platforms:engine` | No | Universal central loader; the single distributed jar that detects SpigotMC, PaperMC, or Folia at enable time and installs the matching scheduler. |
+| Module | Published | Responsibility |
+| --- | --- | --- |
+| `api` | `io.github.mcclauneck:mceconomy-api` | Contracts and immutable models. No server or database dependency. |
+| `common` | `io.github.mcclauneck:mceconomy-common` | The central `MCEconomyProvider` and the SQLite, MySQL, PostgreSQL, MongoDB, and central server backends. |
+| `bukkit` | `io.github.mcclauneck:mceconomy-bukkit` | The plugin bootstrap, the `/balance` and `/pay` commands and GUI, the events, and the player account listener. |
+| `tools` | No | Pure Java, read-only MCAgents AI tools; see [MCAgents AI Tools](agent-tools.md). |
+| `platforms/engine` | No | `plugin.yml`, `config.yml`, the entry point, and the one jar that bundles every module. |
 
-Dependency direction: `api` ← `common` ← `bukkit` ← { `spigotmc`, `papermc`, `foliamc` } ← `engine`.
-Modules reference each other with Gradle `project(':...')` references, so one build compiles the
-whole project with no intermediate publishing step. The `engine` module is the single place that
-shades `api`, `common`, and `bukkit` into the one universal distributable jar; the per-platform
-modules reference the shared modules `compileOnly` and ship only their own entry point classes,
-which the engine bundles.
+Dependency direction: `api` ← `common` ← `bukkit` ← `engine`, and `api` ← `tools` ← `bukkit`.
 
 ## Platform abstraction
 
@@ -81,7 +72,7 @@ the configured currencies live in `common/currency/CurrencyRegistry`, and every 
 change in `common/balance/BalanceLedger`. Amounts are validated (no negatives,
 no overdrafts) and every change writes log rows. A transfer debits the sender with a `SEND`
 entry and credits the receiver with a `RECEIVE` entry, plus a transaction receipt, and is
-rejected when the currency is not transferable. Currencies are configured per platform
+rejected when the currency is not transferable. Currencies are configured in
 `config.yml`, keyed by system code, each with a display name, a transferable flag, and an
 optional head texture.
 

@@ -13,7 +13,7 @@ source-paths:
   - bukkit/src/main/java/io/github/mcclauneck/mceconomy/bukkit/bridge/mcagents/
   - bukkit/src/main/java/io/github/mcclauneck/mceconomy/bukkit/config/MCAgentsGlobal.java
   - bukkit/src/main/java/io/github/mcclauneck/mceconomy/bukkit/AbstractMCEconomyPlugin.java
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Runtime Integrations
@@ -22,7 +22,7 @@ MCEconomy has no hard plugin dependency. It soft depends on three plugins and is
 
 ## Soft Dependencies
 
-Every `plugin.yml` (`platforms/{spigotmc,papermc,foliamc,engine}/src/main/resources/`) declares `softdepend: [MCAgents, MCMultiverse, MCRealm]` and no `depend`.
+`plugin.yml` (`platforms/engine/src/main/resources/`) declares `softdepend: [MCAgents, MCMultiverse, MCRealm]` and no `depend`.
 
 | Plugin | What this repository does with it | Where |
 |--------|-----------------------------------|-------|

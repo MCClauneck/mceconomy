@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mceconomy repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Project Status
@@ -25,17 +25,17 @@ updated: 2026-12-04
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | not run | 2026-12-04 |
+| Build and tests | `./gradlew build` | passed | 2026-12-22 |
 
 ## Versions and Environment
 
 - Project version `2.1.0`: `gradle.properties` (`project-version`).
-- Convention plugin `io.github.mcengine.build-logic` `0.1.0`: `build.gradle`. It sets the Java 25 toolchain.
+- Convention plugin `io.github.mcengine.build-logic` `0.3.0`: `build.gradle`. It sets the Java 25 toolchain.
 - Gradle toolchain resolver `org.gradle.toolchains.foojay-resolver-convention` `1.0.0`: `settings.gradle`.
-- Server APIs `org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT`, `io.papermc.paper:paper-api:26.3.build.+`, `dev.folia:folia-api:26.3.build.+`: module `build.gradle` files.
-- Runtime libraries HikariCP `7.0.2`, `mongodb-driver-sync` `5.7.0`, `sqlite-jdbc` `3.53.0.0`: `libraries` in each `plugin.yml`; Gson `2.14.0` is `compileOnly` in `common/build.gradle`.
-- JUnit Jupiter `6.1.0`: `common`, `tools`, `bukkit` `build.gradle`.
+- Server APIs, set by the convention plugin: `spigot-api` `26.3-R0.1-SNAPSHOT` for `bukkit`, `folia-api` `26.3.build.5-alpha` for `platforms/engine`.
+- Runtime libraries HikariCP `7.0.2`, `mongodb-driver-sync` `5.7.0`, `sqlite-jdbc` `3.53.0.0`: `libraries` in `plugin.yml`; Gson `2.14.0` is `compileOnly` in `common/build.gradle`.
+- JUnit Jupiter `6.1.2`, set by the convention plugin.
 
 ## Last Change
 
-- [[2026-12-04-update-agent-docs|2026-12-04 Update Agent Docs]]
+- [[2026-12-22-optimize-plugin|2026-12-22 Optimize Plugin]]

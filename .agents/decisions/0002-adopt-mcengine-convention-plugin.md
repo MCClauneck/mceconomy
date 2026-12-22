@@ -24,7 +24,7 @@ Apply `id 'io.github.mcengine.build-logic' version '0.1.0'`, resolved in `settin
 
 - Modules name no Shadow version; the plugin supplies it.
 - Published artifactIds became `mceconomy-api`, `mceconomy-common`, `mceconomy-bukkit`.
-- Resolving the build needs `GITHUB_ACTOR` and `GITHUB_TOKEN`.
+- The plugin came from GitHub Packages first. Since 0.3.0 it comes from the Gradle Plugin Portal, with no login, and it also replaces the module build files: [[2026-12-22-optimize-plugin]].
 
 ## Evidence
 
