@@ -9,7 +9,6 @@ import io.github.mcclauneck.mceconomy.bukkit.gui.BalanceGui;
 import io.github.mcclauneck.mceconomy.bukkit.gui.BalanceGuiListener;
 import io.github.mcclauneck.mceconomy.bukkit.listener.PlayerAccountListener;
 import io.github.mcclauneck.mceconomy.common.MCEconomyProvider;
-import io.github.mcclauneck.mceconomy.common.http.MCEconomyHttpClient;
 import io.github.mcclauneck.mceconomy.tools.EconomyTools;
 import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.api.agent.Modality;
@@ -132,15 +131,5 @@ public final class MCEconomyPlugin extends JavaPlugin {
      */
     public String getAgentsToken() {
         return this.agentsSettings.resolveToken(AgentServices.find(this));
-    }
-
-    /**
-     * Gets the shared {@link java.net.http.HttpClient} used by the plugin for
-     * remote API calls.
-     *
-     * @return The shared HTTP client.
-     */
-    public java.net.http.HttpClient getHttpClient() {
-        return MCEconomyHttpClient.shared();
     }
 }

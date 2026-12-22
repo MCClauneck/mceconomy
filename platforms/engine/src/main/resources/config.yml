@@ -38,7 +38,6 @@ agents:
 # Add, remove, or rename entries freely to define your own custom currencies.
 # Any listed currency that is missing is created when the plugin enables, and
 # a changed display name or transferable flag is applied on the next enable.
-# (The legacy list format "code,Display Name,transferable" is still accepted.)
 currencies:
   coin:
     display_name: Coin

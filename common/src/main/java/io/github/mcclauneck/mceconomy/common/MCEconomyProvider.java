@@ -6,13 +6,11 @@ import io.github.mcclauneck.mceconomy.api.models.Currency;
 import io.github.mcclauneck.mceconomy.api.models.CurrencyDefinition;
 import io.github.mcclauneck.mceconomy.api.models.LogScope;
 import io.github.mcclauneck.mceconomy.common.balance.BalanceLedger;
-import io.github.mcclauneck.mceconomy.common.currency.CurrencyListParser;
 import io.github.mcclauneck.mceconomy.common.currency.CurrencyRegistry;
 import io.github.mcclauneck.mceconomy.common.currency.DefaultCurrencies;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -65,19 +63,6 @@ public class MCEconomyProvider {
     }
 
     /**
-     * Parses a raw list of {@code "code,Display Name,transferable"} entries (as
-     * written in {@code config.yml}) into an ordered map of system codes to
-     * currency definitions. See {@link CurrencyListParser#parse(List)} for the
-     * rules.
-     *
-     * @param entries The raw configuration entries; may be {@code null}.
-     * @return An ordered map of system code to definition (never {@code null}).
-     */
-    public static Map<String, CurrencyDefinition> parseCurrencyList(List<String> entries) {
-        return CurrencyListParser.parse(entries);
-    }
-
-    /**
      * Shuts down the provider and closes database connections.
      * @return A CompletableFuture representing the shutdown process.
      */
@@ -122,24 +107,11 @@ public class MCEconomyProvider {
     }
 
     /**
-     * Returns the currencies this provider manages, keyed by system code.
-     * <p>
-     * The returned map is unmodifiable and reflects either the configured
-     * currencies or the built-in fallback when none were configured.
-     *
-     * @return An unmodifiable, ordered map of system code to definition.
-     */
-    public Map<String, CurrencyDefinition> getManagedCurrencies() {
-        return this.currencies.managed();
-    }
-
-    /**
      * Ensures that every managed currency exists and matches its configured
      * definition, creating missing currencies and updating the display name or
      * transferability of currencies whose configuration changed.
      * <p>
-     * The managed currencies come from the configuration (see
-     * {@link #parseCurrencyList(List)}), so adding, removing, renaming, or
+     * The managed currencies come from the configuration, so adding, removing, renaming, or
      * (un)locking entries in {@code config.yml} changes which currencies are
      * guaranteed to exist and how they behave. Out-of-date currencies are
      * determined from the in-memory cache, so {@link #loadCurrencies()} should
@@ -164,17 +136,6 @@ public class MCEconomyProvider {
     }
 
     /**
-     * Checks if an account exists in the database.
-     * @param accountType The type of account.
-     * @param accountUuid The unique UUID of the account.
-     * @return A CompletableFuture returning true if the account exists, false otherwise.
-     */
-    public CompletableFuture<Boolean> hasAccount(String accountType, UUID accountUuid) {
-        return this.database.getAccount(accountType, accountUuid)
-                .thenApply(Optional::isPresent);
-    }
-
-    /**
      * Retrieves the current balance for an account's wallet.
      * @param accountType The type of account.
      * @param accountUuid The unique UUID of the account.
@@ -186,26 +147,13 @@ public class MCEconomyProvider {
     }
 
     /**
-     * Checks if an account has at least the specified amount of balance.
-     * @param accountType The type of account.
-     * @param accountUuid The unique UUID of the account.
-     * @param currency The currency object.
-     * @param amount The amount to check against.
-     * @return A CompletableFuture returning true if the balance is sufficient.
-     */
-    public CompletableFuture<Boolean> hasBalance(String accountType, UUID accountUuid, Currency currency, long amount) {
-        return getBalance(accountType, accountUuid, currency)
-                .thenApply(balance -> balance >= amount);
-    }
-
-    /**
      * Sets an absolute balance for an account's wallet and logs the difference.
      * @param accountType The type of account.
      * @param accountUuid The unique UUID of the account.
      * @param currency The currency object.
      * @param newBalance The exact new balance to set.
      * @param scope The reason/scope for the transaction.
-     * @param transactionUuid A unique UUID for this transaction (Idempotency).
+     * @param transactionUuid The UUID that groups the log rows of this transaction.
      * @param referenceType The type of action generating the change.
      * @param referenceId The specific reference ID.
      * @return A CompletableFuture containing the new balance.
@@ -221,7 +169,7 @@ public class MCEconomyProvider {
      * @param currency The currency object.
      * @param amount The amount to add.
      * @param scope The reason/scope for adding (e.g. RECEIVE).
-     * @param transactionUuid A unique UUID for this transaction (Idempotency).
+     * @param transactionUuid The UUID that groups the log rows of this transaction.
      * @param referenceType The type of action generating the addition.
      * @param referenceId The specific reference ID.
      * @return A CompletableFuture containing the new balance.
@@ -237,7 +185,7 @@ public class MCEconomyProvider {
      * @param currency The currency object.
      * @param amount The amount to remove.
      * @param scope The reason/scope for removal (e.g. SPEND).
-     * @param transactionUuid A unique UUID for this transaction (Idempotency).
+     * @param transactionUuid The UUID that groups the log rows of this transaction.
      * @param referenceType The type of action generating the removal.
      * @param referenceId The specific reference ID.
      * @return A CompletableFuture containing the new balance, or exceptionally completes if insufficient funds.
@@ -266,17 +214,6 @@ public class MCEconomyProvider {
      */
     public CompletableFuture<Boolean> transferBalance(String fromAccountType, UUID fromAccountUuid, String toAccountType, UUID toAccountUuid, Currency currency, long amount, UUID transactionUuid, String referenceType, String referenceId) {
         return this.ledger.transfer(fromAccountType, fromAccountUuid, toAccountType, toAccountUuid, currency, amount, transactionUuid, referenceType, referenceId);
-    }
-
-    /**
-     * Inserts a transaction record into the database independently.
-     * @param transactionUuid The unique transaction ID.
-     * @param accountType The account type.
-     * @param accountUuid The account UUID.
-     * @return A CompletableFuture representing the completion.
-     */
-    public CompletableFuture<Void> insertTransaction(UUID transactionUuid, String accountType, UUID accountUuid) {
-        return this.database.insertLog(accountType, accountUuid, LogScope.RECEIVE, 0, 0, transactionUuid, "system", "manual_transaction");
     }
 
     /**

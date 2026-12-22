@@ -102,10 +102,9 @@ currencies:
     texture: <base64>        # head texture shown in the /balance GUI (optional)
 ```
 
-The legacy list format (`- coin,Coin,true`) is still accepted. The default config ships the four
-base coins (`coin`, `copper`, `silver`, `gold`), the top-up currency `credit`, and two example
-custom currencies (`point`, `token`). What each is for, why 100 coin is not 1 copper, and what
-to think about before adding a currency of your own are in [`wiki/currencies.md`](wiki/currencies.md).
+The default config ships the four base coins (`coin`, `copper`, `silver`, `gold`), the top-up
+currency `credit`, and two example custom currencies (`point`, `token`). What each is for, why
+100 coin is not 1 copper, and what to think about before adding a currency of your own are in [`wiki/currencies.md`](wiki/currencies.md).
 
 ### AI agent model and key
 

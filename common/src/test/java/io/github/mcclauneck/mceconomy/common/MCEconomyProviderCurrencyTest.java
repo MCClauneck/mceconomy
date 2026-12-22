@@ -13,6 +13,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -27,8 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests for the currency configuration parsing, the configuration-to-database
- * reconciliation, and the non-transferable currency guard.
+ * Tests for the configuration-to-database currency reconciliation and the
+ * non-transferable currency guard.
  */
 class MCEconomyProviderCurrencyTest {
 
@@ -99,25 +100,13 @@ class MCEconomyProviderCurrencyTest {
         }
     }
 
-    @Test
-    @DisplayName("parseCurrencyList reads the transferable flag and defaults it to true")
-    void testParseCurrencyList() {
-        Map<String, CurrencyDefinition> parsed = MCEconomyProvider.parseCurrencyList(Arrays.asList(
-                "coin,Coin,true",
-                "gold,Gold,false",
-                "point,Point,FALSE",
-                "copper,Copper",
-                "bare",
-                " , ,false",
-                null));
-
-        assertEquals(5, parsed.size());
-        assertTrue(parsed.get("coin").transferable());
-        assertFalse(parsed.get("gold").transferable());
-        assertFalse(parsed.get("point").transferable(), "flag parsing is case-insensitive");
-        assertTrue(parsed.get("copper").transferable(), "missing flag defaults to true");
-        assertEquals("bare", parsed.get("bare").displayName(), "missing display name falls back to the code");
-        assertTrue(parsed.get("bare").transferable());
+    /** The configured currencies, keyed by system code in the given order. */
+    private static Map<String, CurrencyDefinition> definitions(CurrencyDefinition... currencies) {
+        Map<String, CurrencyDefinition> definitions = new LinkedHashMap<>();
+        for (CurrencyDefinition currency : currencies) {
+            definitions.put(currency.systemCode(), currency);
+        }
+        return definitions;
     }
 
     @Test
@@ -141,8 +130,10 @@ class MCEconomyProviderCurrencyTest {
         database.currencies.put("coin", new Currency(2, "coin", "Coin", true, Instant.now(), Instant.now()));
         database.nextId = 3;
 
-        Map<String, CurrencyDefinition> managed = MCEconomyProvider.parseCurrencyList(Arrays.asList(
-                "coin,Coin,true", "gold,Gold,false", "token,Token,false"));
+        Map<String, CurrencyDefinition> managed = definitions(
+                new CurrencyDefinition("coin", "Coin", true),
+                new CurrencyDefinition("gold", "Gold", false),
+                new CurrencyDefinition("token", "Token", false));
         MCEconomyProvider provider = new MCEconomyProvider(database, managed);
 
         provider.loadCurrencies().join();
@@ -168,7 +159,8 @@ class MCEconomyProviderCurrencyTest {
         database.currencies.put("coin", new Currency(4, "coin", "Coin", true, Instant.now(), Instant.now()));
 
         MCEconomyProvider provider = new MCEconomyProvider(database,
-                MCEconomyProvider.parseCurrencyList(Arrays.asList("gold,Gold", "coin,Coin")));
+                definitions(
+                new CurrencyDefinition("gold", "Gold", true), new CurrencyDefinition("coin", "Coin", true)));
         provider.loadCurrencies().join();
 
         assertEquals(Arrays.asList("gold", "coin", "amber", "zinc"),

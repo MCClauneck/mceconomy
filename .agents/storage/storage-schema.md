@@ -21,7 +21,7 @@ Every backend implements `api/.../api/database/IEconomyDatabase`; the SQL ones s
 
 ## Backend Selection
 
-`bukkit/.../bukkit/database/EconomyDatabaseFactory` reads `database.type` from `config.yml` (default `sqlite`). Values: `sqlite`, `mysql`, `postgresql`, `mongodb`, and `central` (the remote server under `central_server.url`, `central_server.token`, `central_server.timeout_seconds`). Each backend lives in `common/.../database/{sqlite,mysql,postgresql,mongodb}`; `central` is `common/.../central/MCEconomyAPI` over `http/MCEconomyHttpClient`.
+`bukkit/.../bukkit/database/EconomyDatabaseFactory` reads `database.type` from `config.yml` (default `sqlite`). Values: `sqlite`, `mysql`, `postgresql`, `mongodb`, and `central` (the remote server under `central_server.url`, `central_server.token`, `central_server.timeout_seconds`). Each backend lives in `common/.../database/{sqlite,mysql,postgresql,mongodb}`; `central` is `common/.../central/MCEconomyAPI` over the MCLibs `CentralHttpClient`. The plugin calls `initialize()` once; constructors only open the connection.
 
 ## Tables
 
