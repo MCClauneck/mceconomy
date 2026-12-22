@@ -19,6 +19,7 @@ import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -54,20 +55,13 @@ public final class MCEconomyPlugin extends JavaPlugin {
         logger.info("AI agent model: " + (this.agentsSettings.globalModel(Modality.TEXT)
             ? "global (MCAgents)" : this.agentsSettings.model(Modality.TEXT)));
 
-        IEconomyDatabase database = EconomyDatabaseFactory.create(getConfig(), getDataFolder(), logger);
-
-        // Ensure database tables are fully created before proceeding
-        database.initialize().join();
-
-        this.provider = new MCEconomyProvider(database, CurrencyConfig.parseDefinitions(getConfig()));
-
-        // Pre-load all currencies into cache
-        logger.info("Loading currencies into cache...");
-        this.provider.loadCurrencies().join();
-
-        // Generate the configured currencies on first run (creates any that are missing)
-        logger.info("Ensuring configured currencies exist...");
-        this.provider.ensureDefaultCurrencies().join();
+        try {
+            openStorage(logger);
+        } catch (RuntimeException e) {
+            logger.log(Level.SEVERE, "The economy storage could not be opened. Shutting down MCEconomy...", e);
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         new PlayerAccountListener(this.provider, logger).register(this);
 
@@ -81,6 +75,24 @@ public final class MCEconomyPlugin extends JavaPlugin {
         getServer().getServicesManager().register(MCEconomyProvider.class, this.provider, this, ServicePriority.Normal);
 
         logger.info("MCEconomy Plugin has been successfully enabled!");
+    }
+
+    /**
+     * Connects to the configured storage, creates its tables and loads the
+     * currencies. The provider is set first, so {@link #onDisable()} closes the
+     * connection when a later step fails.
+     */
+    private void openStorage(Logger logger) {
+        IEconomyDatabase database = EconomyDatabaseFactory.create(getConfig(), getDataFolder(), logger);
+        this.provider = new MCEconomyProvider(database, CurrencyConfig.parseDefinitions(getConfig()));
+        database.initialize().join();
+
+        logger.info("Loading currencies into cache...");
+        this.provider.loadCurrencies().join();
+
+        // Creates the configured currencies that are missing
+        logger.info("Ensuring configured currencies exist...");
+        this.provider.ensureDefaultCurrencies().join();
     }
 
     /**
