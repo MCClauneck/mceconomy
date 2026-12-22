@@ -26,7 +26,7 @@ MCEconomy requires MCLibs, soft depends on three plugins and is consumed by othe
 |--------|-----------------------------------|-------|
 | MCLibs | Supplies the agent contract, the scheduler, head textures and the account types: [[0006-shared-code-from-mclibs]]. | every module |
 | MCAgents | Registers its `AgentService` with Bukkit's services manager; MCEconomy hands it the AI tools and resolves `global` values of the `agents` config block from it. Without it, logs one info line and carries on. | `MCEconomyPlugin`, `tools/` |
-| MCMultiverse, MCRealm | Share the `accounts` table on the same database; loading after them lets whichever starts first create it. | `common/src/main/resources/schema/accounts/`, see [[storage-schema]] |
+| MCMultiverse, MCRealm | Share the `accounts` table on the same database; loading after them lets whichever starts first create it. | MCLibs `SharedAccounts`, see [[storage-schema]] |
 
 - Never add a compile-time dependency on the soft dependencies ([[module-boundaries#^forbidden-additions]]).
 

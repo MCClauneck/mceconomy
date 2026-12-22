@@ -18,7 +18,7 @@ Outcome: a new `database.type` value that stores wallets, transactions and logs 
 ## Steps
 
 1. Create `common/src/main/java/io/github/mcclauneck/mceconomy/common/database/{name}/MCEconomy{Name}.java`. A SQL dialect extends `database/sql/AbstractSqlEconomyDatabase` and supplies `createSchema` and the dialect SQL methods, like `MCEconomyMySQL`. Anything else implements `api/.../api/database/IEconomyDatabase` directly, like `MCEconomyMongoDB`, and upserts the account document before every account-keyed write.
-2. SQL only: add a `SharedAccounts` constant for the dialect, copy the canonical statement to `common/src/main/resources/schema/accounts/{dialect}.sql`, and pin its SHA-256 in `SharedAccountsTest` ([[storage-schema#^shared-accounts-rules]]).
+2. SQL only: pass the dialect's MCLibs `SharedAccounts` constant to the superclass ([[storage-schema#^shared-accounts-rules]]). A dialect without a constant needs one in MCLibs first.
 3. Declare the driver `compileOnly` in `common/build.gradle` and, when the server must download it, add it to `libraries` in `platforms/engine/src/main/resources/plugin.yml`.
 4. Add a `case` for the new `database.type` value in `bukkit/.../bukkit/database/EconomyDatabaseFactory.create`, reading its settings under `database.{name}.*` with defaults.
 5. Add the `database.{name}` block to `platforms/engine/src/main/resources/config.yml`.
@@ -27,7 +27,7 @@ Outcome: a new `database.type` value that stores wallets, transactions and logs 
 
 ## Verification
 
-- Run the build from [Build and Test](../build-and-test/SKILL.md); the new test and `SharedAccountsTest` must pass.
+- Run the build from [Build and Test](../build-and-test/SKILL.md); the new test must pass.
 
 ## Related
 

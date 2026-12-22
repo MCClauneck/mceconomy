@@ -6,6 +6,7 @@ import io.github.mcclauneck.mceconomy.api.models.Account;
 import io.github.mcclauneck.mceconomy.api.models.Currency;
 import io.github.mcclauneck.mceconomy.api.models.LogScope;
 import io.github.mcclauneck.mceconomy.api.models.Wallet;
+import io.github.mcengine.mclibs.common.sql.SharedAccounts;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -25,36 +26,33 @@ import java.util.concurrent.CompletableFuture;
  * <p>
  * A dialect supplies its schema, the statements whose syntax differs (the
  * "insert if absent" and upsert forms, the log insert, the wallet update), and
- * how it binds and reads UUIDs, booleans and timestamps. The tables, columns,
- * and the order of every read and write are exactly those of the dialect
- * classes before this base existed.
+ * how it binds and reads UUIDs, booleans and timestamps.
  */
 public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
 
-    /** The connection pool every query borrows from. */
-    protected final HikariDataSource dataSource;
+    /** Database work on one open connection. */
+    @FunctionalInterface
+    private interface SqlWork<T> {
+        T run(Connection conn) throws SQLException;
+    }
 
-    /** The message the schema failure is reported with, naming the dialect. */
-    private final String schemaFailureMessage;
+    private final HikariDataSource dataSource;
 
     /** The dialect of the shared {@code accounts} table every account row lives in. */
     private final SharedAccounts accounts;
 
     /**
-     * @param dataSource           The configured connection pool.
-     * @param schemaFailureMessage The message {@link #initialize()} fails with.
-     * @param accounts             The dialect of the shared {@code accounts} table.
+     * @param dataSource The configured connection pool.
+     * @param accounts   The dialect of the shared {@code accounts} table.
      */
-    protected AbstractSqlEconomyDatabase(HikariDataSource dataSource, String schemaFailureMessage, SharedAccounts accounts) {
+    protected AbstractSqlEconomyDatabase(HikariDataSource dataSource, SharedAccounts accounts) {
         this.dataSource = dataSource;
-        this.schemaFailureMessage = schemaFailureMessage;
         this.accounts = accounts;
     }
 
     /**
      * Creates every economy table (and type) the dialect needs, if it is
-     * missing, and migrates older schemas. The shared {@code accounts} table
-     * already exists when this runs.
+     * missing. The shared {@code accounts} table already exists when this runs.
      *
      * @param stmt A statement on an open connection.
      * @throws SQLException When a statement fails.
@@ -108,30 +106,25 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
         return rs.getTimestamp(column).toInstant();
     }
 
-    /**
-     * Runs an {@code ALTER TABLE ... ADD COLUMN} and ignores the error a column
-     * that already exists raises, for dialects without {@code ADD COLUMN IF NOT EXISTS}.
-     *
-     * @param stmt The statement to run it on.
-     * @param sql  The {@code ALTER TABLE} statement.
-     */
-    protected static void addColumnIfMissing(Statement stmt, String sql) {
-        try {
-            stmt.execute(sql);
-        } catch (SQLException e) {
-            // Column already exists.
-        }
+    /** Runs work on a pooled connection, off the calling thread. */
+    private <T> CompletableFuture<T> async(SqlWork<T> work) {
+        return CompletableFuture.supplyAsync(() -> {
+            try (Connection conn = this.dataSource.getConnection()) {
+                return work.run(conn);
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     @Override
     public CompletableFuture<Void> initialize() {
-        return CompletableFuture.runAsync(() -> {
-            try (Connection conn = dataSource.getConnection(); Statement stmt = conn.createStatement()) {
-                stmt.execute(this.accounts.createTableSql());
+        return async(conn -> {
+            this.accounts.createTable(conn);
+            try (Statement stmt = conn.createStatement()) {
                 createSchema(stmt);
-            } catch (SQLException e) {
-                throw new RuntimeException(this.schemaFailureMessage, e);
             }
+            return null;
         });
     }
 
@@ -142,107 +135,76 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
 
     @Override
     public CompletableFuture<Account> createAccount(String accountType, UUID accountUuid) {
-        return CompletableFuture.supplyAsync(() -> {
-            ensureAccount(accountType, accountUuid);
-            return getAccount(accountType, accountUuid).join().orElseThrow();
+        return async(conn -> {
+            ensureAccount(conn, accountType, accountUuid);
+            return findAccount(conn, accountType, accountUuid).orElseThrow();
         });
     }
 
     /**
      * Inserts the shared {@code accounts} row unless it exists, so every
      * account-keyed write that follows satisfies its foreign key.
-     *
-     * @param accountType The account type.
-     * @param accountUuid The account UUID.
      */
-    protected void ensureAccount(String accountType, UUID accountUuid) {
-        try (Connection conn = dataSource.getConnection(); PreparedStatement ps = conn.prepareStatement(this.accounts.insertIfAbsentSql())) {
-            ps.setString(1, accountType);
-            bindUuid(ps, 2, accountUuid);
-            ps.execute();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+    private void ensureAccount(Connection conn, String accountType, UUID accountUuid) throws SQLException {
+        this.accounts.ensure(conn, new io.github.mcengine.mclibs.api.account.Account(accountType, accountUuid));
     }
 
     @Override
     public CompletableFuture<Optional<Account>> getAccount(String accountType, UUID accountUuid) {
-        return CompletableFuture.supplyAsync(() -> {
-            String sql = "SELECT * FROM accounts WHERE account_type = ? AND account_uuid = ?";
-            try (Connection conn = dataSource.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, accountType);
-                bindUuid(ps, 2, accountUuid);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return Optional.of(new Account(rs.getString("account_type"), readUuid(rs, "account_uuid"),
-                                readInstant(rs, "created_at"), readInstant(rs, "updated_at")));
-                    }
-                    return Optional.empty();
-                }
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
+        return async(conn -> findAccount(conn, accountType, accountUuid));
+    }
+
+    private Optional<Account> findAccount(Connection conn, String accountType, UUID accountUuid) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT * FROM accounts WHERE account_type = ? AND account_uuid = ?")) {
+            ps.setString(1, accountType);
+            bindUuid(ps, 2, accountUuid);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next()
+                        ? Optional.of(new Account(rs.getString("account_type"), readUuid(rs, "account_uuid"),
+                                readInstant(rs, "created_at"), readInstant(rs, "updated_at")))
+                        : Optional.empty();
             }
-        });
+        }
     }
 
     @Override
     public CompletableFuture<Currency> createCurrency(String systemCode, String displayName, boolean transferable) {
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                return upsertCurrency(systemCode, displayName, transferable);
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
+        return async(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(upsertCurrencySql())) {
+                ps.setString(1, systemCode);
+                ps.setString(2, displayName);
+                bindBoolean(ps, 3, transferable);
+                ps.executeUpdate();
             }
-        });
-    }
-
-    /**
-     * Runs the currency upsert, then reads the row back by its system code.
-     * A dialect whose upsert can return the row overrides this with one query.
-     *
-     * @return The created or updated currency.
-     * @throws SQLException When a statement fails or the row cannot be read back.
-     */
-    protected Currency upsertCurrency(String systemCode, String displayName, boolean transferable) throws SQLException {
-        try (Connection conn = dataSource.getConnection(); PreparedStatement ps = conn.prepareStatement(upsertCurrencySql())) {
-            ps.setString(1, systemCode);
-            ps.setString(2, displayName);
-            bindBoolean(ps, 3, transferable);
-            ps.executeUpdate();
-        }
-
-        String fetchSql = "SELECT * FROM economy_currency WHERE system_code = ?";
-        try (Connection conn = dataSource.getConnection(); PreparedStatement ps = conn.prepareStatement(fetchSql)) {
-            ps.setString(1, systemCode);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return readCurrency(rs);
+            try (PreparedStatement ps = conn.prepareStatement("SELECT * FROM economy_currency WHERE system_code = ?")) {
+                ps.setString(1, systemCode);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return readCurrency(rs);
+                    }
                 }
             }
-        }
-        throw new SQLException("Failed to fetch currency.");
+            throw new SQLException("Failed to fetch currency.");
+        });
     }
 
     @Override
     public CompletableFuture<List<Currency>> getAllCurrencies() {
-        return CompletableFuture.supplyAsync(() -> {
+        return async(conn -> {
             List<Currency> currencies = new ArrayList<>();
-            String sql = "SELECT * FROM economy_currency";
-            try (Connection conn = dataSource.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            try (PreparedStatement ps = conn.prepareStatement("SELECT * FROM economy_currency"); ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     currencies.add(readCurrency(rs));
                 }
-                return currencies;
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
             }
+            return currencies;
         });
     }
 
     /**
      * Maps the current {@code economy_currency} result-set row to a {@link Currency}.
      */
-    protected Currency readCurrency(ResultSet rs) throws SQLException {
+    private Currency readCurrency(ResultSet rs) throws SQLException {
         return new Currency(rs.getInt("id"), rs.getString("system_code"), rs.getString("display_name"),
                 readBoolean(rs, "is_transferable"),
                 readInstant(rs, "created_at"), readInstant(rs, "updated_at"));
@@ -250,70 +212,71 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
 
     @Override
     public CompletableFuture<Wallet> getWallet(String accountType, UUID accountUuid, int currencyId) {
-        return CompletableFuture.supplyAsync(() -> {
-            ensureAccount(accountType, accountUuid);
-
-            try (Connection conn = dataSource.getConnection(); PreparedStatement ps = conn.prepareStatement(insertWalletIfAbsentSql())) {
-                ps.setString(1, accountType);
-                bindUuid(ps, 2, accountUuid);
-                ps.setInt(3, currencyId);
-                ps.execute();
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
-
-            String fetchSql = "SELECT * FROM economy_wallet WHERE account_type = ? AND account_uuid = ? AND currency_id = ?";
-            try (Connection conn = dataSource.getConnection(); PreparedStatement ps = conn.prepareStatement(fetchSql)) {
-                ps.setString(1, accountType);
-                bindUuid(ps, 2, accountUuid);
-                ps.setInt(3, currencyId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return new Wallet(rs.getString("account_type"), readUuid(rs, "account_uuid"),
-                                rs.getInt("currency_id"), rs.getLong("amount"),
-                                readInstant(rs, "created_at"), readInstant(rs, "updated_at"));
-                    }
-                    throw new SQLException("Wallet retrieval failed.");
-                }
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
+        return async(conn -> {
+            ensureWallet(conn, accountType, accountUuid, currencyId);
+            return readWallet(conn, accountType, accountUuid, currencyId);
         });
+    }
+
+    /** Creates the account and its wallet at 0 unless they exist. */
+    private void ensureWallet(Connection conn, String accountType, UUID accountUuid, int currencyId) throws SQLException {
+        ensureAccount(conn, accountType, accountUuid);
+        try (PreparedStatement ps = conn.prepareStatement(insertWalletIfAbsentSql())) {
+            bindWalletKey(ps, 1, accountType, accountUuid, currencyId);
+            ps.executeUpdate();
+        }
+    }
+
+    private Wallet readWallet(Connection conn, String accountType, UUID accountUuid, int currencyId) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT * FROM economy_wallet WHERE account_type = ? AND account_uuid = ? AND currency_id = ?")) {
+            bindWalletKey(ps, 1, accountType, accountUuid, currencyId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new Wallet(rs.getString("account_type"), readUuid(rs, "account_uuid"),
+                            rs.getInt("currency_id"), rs.getLong("amount"),
+                            readInstant(rs, "created_at"), readInstant(rs, "updated_at"));
+                }
+                throw new SQLException("Wallet retrieval failed.");
+            }
+        }
+    }
+
+    private void bindWalletKey(PreparedStatement ps, int index, String accountType, UUID accountUuid, int currencyId) throws SQLException {
+        ps.setString(index, accountType);
+        bindUuid(ps, index + 1, accountUuid);
+        ps.setInt(index + 2, currencyId);
     }
 
     @Override
     public CompletableFuture<Wallet> setWalletBalance(String accountType, UUID accountUuid, int currencyId, long newAmount) {
-        return CompletableFuture.supplyAsync(() -> {
-            try (Connection conn = dataSource.getConnection(); PreparedStatement ps = conn.prepareStatement(updateWalletSql())) {
+        return async(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(updateWalletSql())) {
                 ps.setLong(1, newAmount);
-                ps.setString(2, accountType);
-                bindUuid(ps, 3, accountUuid);
-                ps.setInt(4, currencyId);
+                bindWalletKey(ps, 2, accountType, accountUuid, currencyId);
                 ps.executeUpdate();
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
             }
-            return getWallet(accountType, accountUuid, currencyId).join();
+            ensureWallet(conn, accountType, accountUuid, currencyId);
+            return readWallet(conn, accountType, accountUuid, currencyId);
         });
     }
 
     @Override
     public CompletableFuture<Void> insertLog(String accountType, UUID accountUuid, LogScope scope, int currencyId, long amount, UUID transactionUuid, String referenceType, String referenceId) {
-        return CompletableFuture.runAsync(() -> {
-            ensureAccount(accountType, accountUuid);
-            // Then ensure the transaction receipt exists, if one is given
+        return async(conn -> {
+            ensureAccount(conn, accountType, accountUuid);
+
+            // The log row references the transaction receipt, if one is given
             if (transactionUuid != null) {
-                try (Connection conn = dataSource.getConnection(); PreparedStatement ps = conn.prepareStatement(insertTransactionIfAbsentSql())) {
+                try (PreparedStatement ps = conn.prepareStatement(insertTransactionIfAbsentSql())) {
                     bindUuid(ps, 1, transactionUuid);
                     ps.setString(2, accountType);
                     bindUuid(ps, 3, accountUuid);
-                    ps.execute();
-                } catch (SQLException e) {
-                    throw new RuntimeException(e);
+                    ps.executeUpdate();
                 }
             }
 
-            try (Connection conn = dataSource.getConnection(); PreparedStatement ps = conn.prepareStatement(insertLogSql())) {
+            try (PreparedStatement ps = conn.prepareStatement(insertLogSql())) {
                 ps.setString(1, accountType);
                 bindUuid(ps, 2, accountUuid);
                 ps.setString(3, scope.toString());
@@ -323,9 +286,8 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
                 ps.setString(7, referenceType);
                 ps.setString(8, referenceId);
                 ps.executeUpdate();
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
             }
+            return null;
         });
     }
 }

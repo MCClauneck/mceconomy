@@ -36,7 +36,7 @@ Where each part of the code lives. Facts a human contributor also needs live in 
 | Path | What it is |
 |---|---|
 | `api/` | Pure-Java contracts: `database/IEconomyDatabase` and `models/` (`Account`, `Currency`, `CurrencyDefinition`, `LogScope`, `Wallet`). |
-| `common/` | `MCEconomyProvider` (the central facade), `balance/BalanceLedger`, `currency/` (`CurrencyRegistry`, `CurrencyListParser`, `DefaultCurrencies`), `database/` (SQLite, MySQL, PostgreSQL, MongoDB, and `sql/` with `AbstractSqlEconomyDatabase` and `SharedAccounts`), `central/MCEconomyAPI`, `http/MCEconomyHttpClient`. Schema files in `src/main/resources/schema/accounts/`. |
+| `common/` | `MCEconomyProvider` (the central facade), `balance/BalanceLedger`, `currency/` (`CurrencyRegistry`, `CurrencyListParser`, `DefaultCurrencies`), `database/` (SQLite, MySQL, PostgreSQL, MongoDB, and `sql/` with `AbstractSqlEconomyDatabase`), `central/MCEconomyAPI`, `http/MCEconomyHttpClient`. Schema files in `src/main/resources/schema/accounts/`. |
 | `tools/` | Pure-Java MCAgents AI tools: `EconomyToolPort`, `EconomyTools`, `PlayerGuard`, `ListCurrenciesTool`, `GetMyBalancesTool`. |
 | `bukkit/` | `MCEconomyPlugin`, the entry point on every server. Subpackages: `commands/` (`BalanceCommand`, `PayCommand`, `PayTabCompleter`, `CommandPermissions`, `CommandRegistrar`), `gui/` (`BalanceGui` and its holder, listener, entry), `event/` (`EconomyTransactionEvent`, `EconomyWalletUpdateEvent`), `config/CurrencyConfig`, `database/EconomyDatabaseFactory`, `listener/PlayerAccountListener`, `agents/BukkitEconomyToolPort`. |
 | `platforms/engine/` | The universal jar: `plugin.yml`, `config.yml` and `PluginDescriptorTest`. |

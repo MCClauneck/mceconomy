@@ -10,10 +10,9 @@ related:
   - "[[0004-key-wallets-by-player]]"
 source-paths:
   - common/src/main/java/io/github/mcclauneck/mceconomy/common/database/
-  - common/src/main/resources/schema/accounts/
   - bukkit/src/main/java/io/github/mcclauneck/mceconomy/bukkit/database/EconomyDatabaseFactory.java
   - api/src/main/java/io/github/mcclauneck/mceconomy/api/database/IEconomyDatabase.java
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Storage Schema
@@ -34,7 +33,6 @@ Every backend implements `api/.../api/database/IEconomyDatabase`; the SQL ones s
 | `economy_transactions` | `transaction_uuid` | Transaction headers. |
 | `economy_logs` | `id` | Per-account movements with a `scope` (`send`, `receive`, `spend`, `donate`). |
 
-- PostgreSQL also keeps `archive_economy_wallet`, `archive_economy_logs` and `archive_economy_transactions`; they reference `accounts` with `ON DELETE RESTRICT`.
 - MongoDB mirrors `accounts` as a collection of the same name and upserts the account document before every account-keyed write.
 - The `central` backend owns no schema: the server does.
 - Every wallet belongs to the player: `AccountTypes.PLAYER` (`player`) keyed by the player UUID.
@@ -43,8 +41,8 @@ Every backend implements `api/.../api/database/IEconomyDatabase`; the SQL ones s
 
 MCMultiverse, MCRealm and every account-keyed plugin on the same database create `accounts` with one canonical statement per dialect, so whichever starts first creates it.
 
-- `SharedAccounts` reads the statement from `common/src/main/resources/schema/accounts/{sqlite,mysql,postgresql}.sql`, and `AbstractSqlEconomyDatabase` runs it before the economy schema. Never inline a different `CREATE TABLE accounts`.
-- Those files are byte-for-byte copies of the canonical files. `SharedAccountsTest` pins their SHA-256. Change them only together with the canonical source.
+- MCLibs holds the statement in `SharedAccounts` (`io.github.mcengine.mclibs.common.sql`), one constant per dialect. `AbstractSqlEconomyDatabase.initialize` runs it before the economy schema. Never write a `CREATE TABLE accounts` here.
+- MCLibs also validates the account type: lower-case snake_case, at most 50 characters.
 - `ensureAccount` inserts the account row before every wallet, transaction or log write.
 - MCEconomy never creates `account_property`; it belongs to MCMultiverse and MCRealm.
 

@@ -25,7 +25,7 @@ MCMultiverse and MCRealm create a shared `accounts` table that every account-key
 
 ## Consequences
 
-- The schema files change only together with the canonical source.
+- The schema files change only together with the canonical source. Since [[0006-shared-code-from-mclibs]] MCLibs holds them, and the copies and their test are gone from this repository.
 - MCEconomy never creates `account_property`.
 
 ## Evidence
