@@ -164,4 +164,8 @@ Detailed documentation lives in the [`wiki/`](wiki/) directory:
 
 ## License
 
-See [LICENSE](LICENSE).
+MCEconomy is open core. You may use, change and sell it under the
+[MCClauneck Open Core License](LICENSE), which is the MIT License with one added condition: if
+you build on it, fork it, distribute it or sell it, say where the original comes from and
+link to <https://github.com/MCClauneck/mceconomy>.
+[Read what this means](https://mcengine.github.io/license/).
