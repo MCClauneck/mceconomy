@@ -45,7 +45,7 @@ Not for something only one internal class uses.
    ```
 3. Document it there and nowhere else: what it does, each parameter, what the future holds, when it fails, and whether it may be called on a game thread.
 4. Never change or remove an existing signature: other plugins are built against it. A new method needs no change to `final`: consumers mock the class.
-5. Commands, listeners and tools get the provider through their constructor from `MCEconomyPlugin`. Replace what they called before.
+5. Commands, listeners and tools get the provider through their constructor from `MCEconomyLifecycle`. Replace what they called before.
 6. Test the class that does the work in its module. `MCEconomyProviderApiFileTest` reads the provider's source and fails on a loop, stream, lock, thread or static instance.
 7. In the same commit, add the function with its exact signature to the `skills/` folder of that job (balances: `mceconomy-{charge-player,reward-player,read-balance,transfer-money,set-balance}`, currencies: `mceconomy-check-currency`, accounts: `mceconomy-create-account`, logs: `mceconomy-log-transaction`), or add `skills/mceconomy-{verb}-{noun}/SKILL.md` for a new job. The website publishes these files: write only what a caller needs and compile each Java example.
 8. Update when it applies: `wiki/api.md`, and `wiki/system.md` for a new table. Note the new function for the changelog.

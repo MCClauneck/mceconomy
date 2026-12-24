@@ -73,7 +73,7 @@ dependencies {
     compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.2.0'   // Bukkit events
 
     // MCLibs — required by MCEconomy, holds AccountTypes (repository MCEngine/plugin-libs).
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.4.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
@@ -133,8 +133,7 @@ MCEconomyProvider economy() {
 ```
 
 Resolve it in your `onEnable`, which runs after MCEconomy's thanks to the `depend`, and reuse
-the instance. The plugin class `io.github.mcclauneck.mceconomy.bukkit.MCEconomyPlugin` returns
-the same instance from `getProvider()`, which a plugin that binds MCEconomy by reflection can call.
+the instance. This is the only way to get it: the plugin class has no functions of its own.
 
 ### 2.2 Currencies
 

@@ -1,5 +1,8 @@
 package io.github.mcclauneck.mceconomy.common;
 
+import io.github.mcengine.mclibs.api.agent.AgentAccess;
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcclauneck.mceconomy.api.database.IEconomyDatabase;
 import io.github.mcclauneck.mceconomy.api.models.Account;
 import io.github.mcclauneck.mceconomy.api.models.Currency;
@@ -37,30 +40,24 @@ public static final Map<String, CurrencyDefinition> DEFAULT_CURRENCIES = Default
     private final IEconomyDatabase database;
     private final CurrencyRegistry currencies;
     private final BalanceLedger ledger;
+    private final AgentAccess agents;
 
     /**
-     * Creates a provider with {@link #DEFAULT_CURRENCIES}. MCEconomy creates and registers the
+     * Creates a provider with the currencies of the configuration. MCEconomy creates and registers the
      * provider of a server itself, so other plugins load that one and do not construct their own.
-     *
-     * @param database the storage, not {@code null}
-     * @throws NullPointerException when {@code database} is {@code null}
-     */
-public MCEconomyProvider(IEconomyDatabase database) {
-        this(database, null);
-    }
-
-    /**
-     * Creates a provider with the currencies of the configuration.
      *
      * @param database the storage, not {@code null}
      * @param managedCurrencies the configured currencies keyed by system code, {@code null} or empty
      *                          for {@link #DEFAULT_CURRENCIES}
-     * @throws NullPointerException when {@code database} is {@code null}
+     * @param agents the {@code agents} block of config.yml, not {@code null}
+     * @throws NullPointerException when {@code database} or {@code agents} is {@code null}
      */
-public MCEconomyProvider(IEconomyDatabase database, Map<String, CurrencyDefinition> managedCurrencies) {
+public MCEconomyProvider(IEconomyDatabase database, Map<String, CurrencyDefinition> managedCurrencies,
+                             AgentAccess agents) {
         this.database = Objects.requireNonNull(database, "database");
         this.currencies = new CurrencyRegistry(database, managedCurrencies);
         this.ledger = new BalanceLedger(database);
+        this.agents = Objects.requireNonNull(agents, "agents");
     }
 
     /**
@@ -254,5 +251,34 @@ public CompletableFuture<Boolean> transferBalance(String fromAccountType, UUID f
      */
 public CompletableFuture<Void> insertLog(String accountType, UUID accountUuid, LogScope scope, Currency currency, long amount, UUID transactionUuid, String referenceType, String referenceId) {
         return this.database.insertLog(accountType, accountUuid, scope, currency.id(), amount, transactionUuid, referenceType, referenceId);
+    }
+
+    /**
+     * Gets the {@code agents} block of config.yml as it is written.
+     *
+     * @return The settings; {@code global} values are not resolved.
+     */
+    public AgentsSettings getAgentsSettings() {
+        return this.agents.settings();
+    }
+
+    /**
+     * Gets the model the agent work of this plugin runs on: {@code agents.text}, or the one of
+     * MCAgents when it is {@code global}.
+     *
+     * @return The model, blank when it is global and MCAgents has none.
+     */
+    public String getAgentsModel() {
+        return this.agents.model(Modality.TEXT);
+    }
+
+    /**
+     * Gets the OpenRouter API key the agent work of this plugin spends: {@code agents.token}, or the
+     * one of MCAgents when it is {@code global}. Never log or show it.
+     *
+     * @return The key, blank when it is global and MCAgents has none.
+     */
+    public String getAgentsToken() {
+        return this.agents.token();
     }
 }

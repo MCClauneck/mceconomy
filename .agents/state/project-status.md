@@ -36,10 +36,10 @@ updated: 2026-12-24
 - Convention plugin `io.github.mcengine.build-logic` `0.4.1`: `build.gradle`. It sets the Java 25 toolchain.
 - Gradle toolchain resolver `org.gradle.toolchains.foojay-resolver-convention` `1.0.0`: `settings.gradle`.
 - Server APIs, set by the convention plugin: `spigot-api` `26.4-R0.1-SNAPSHOT` for `bukkit`, `folia-api` `26.3.build.31-stable` for `platforms/engine`.
-- Runtime libraries (HikariCP and the database drivers) come from MCLibs `0.4.0`; Gson `2.15.0` is `compileOnly` in `common/build.gradle`.
-- MCLibs `plugin-libs-*` `0.4.0`, `compileOnly`: the module build files.
+- Runtime libraries (HikariCP and the database drivers) come from MCLibs `0.5.0`; Gson `2.15.0` is `compileOnly` in `common/build.gradle`.
+- MCLibs `plugin-libs-*` `0.5.0`, `compileOnly`: the module build files.
 - JUnit Jupiter `6.1.3`, set by the convention plugin.
 
 ## Last Change
 
-- [[2026-12-24-minecraft-26-4|Minecraft 26.4]]
+- [[2026-12-24-version-check|Plugin Class and Version Check]]
