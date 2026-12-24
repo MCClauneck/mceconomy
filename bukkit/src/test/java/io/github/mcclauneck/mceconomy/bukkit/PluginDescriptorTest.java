@@ -1,4 +1,4 @@
-package io.github.mcclauneck.mceconomy.engine;
+package io.github.mcclauneck.mceconomy.bukkit;
 
 import io.github.mcclauneck.mceconomy.bukkit.commands.CommandPermissions;
 import org.bukkit.configuration.file.YamlConfiguration;

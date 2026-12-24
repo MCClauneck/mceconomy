@@ -11,12 +11,12 @@ related:
 source-paths:
   - tools/
   - bukkit/src/main/java/io/github/mcclauneck/mceconomy/bukkit/agents/
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # MCAgents Tools
 
-The `tools` module holds read-only AI tools for MCAgents. It is pure Java, depends on `api` and MCLibs, is not published, and is bundled into the engine jar.
+The `tools` module holds read-only AI tools for MCAgents. It is pure Java, depends on `api` and MCLibs, is not published, and is bundled into the server jar.
 
 ## Structure
 
@@ -33,13 +33,13 @@ The `tools` module holds read-only AI tools for MCAgents. It is pure Java, depen
 
 - Tools report only the caller's own data and change nothing.
 - Never touch a player entity from a tool; keep database reads asynchronous through the port.
-- Declare every tool's permission node in `platforms/engine/src/main/resources/plugin.yml`.
+- Declare every tool's permission node in `bukkit/src/main/resources/plugin.yml`.
 
 ^tool-rules
 
 ## Tests
 
-`tools/src/test/.../MCEconomyToolsTest.java`; `schemasAreValidJson` checks every tool in `EconomyTools.create`. `PluginDescriptorTest` in `platforms/engine` checks the declared nodes.
+`tools/src/test/.../MCEconomyToolsTest.java`; `schemasAreValidJson` checks every tool in `EconomyTools.create`. `PluginDescriptorTest` in `bukkit` checks the declared nodes.
 
 ## Related
 

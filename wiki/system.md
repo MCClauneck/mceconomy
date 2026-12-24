@@ -9,11 +9,10 @@ build and shipped as one universal jar.
 | --- | --- | --- |
 | `api` | `io.github.mcclauneck:mceconomy-api` | Contracts and immutable models. No server or database dependency. |
 | `common` | `io.github.mcclauneck:mceconomy-common` | The central `MCEconomyProvider` and the SQLite, MySQL, PostgreSQL, MongoDB, and central server backends. |
-| `bukkit` | `io.github.mcclauneck:mceconomy-bukkit` | The plugin bootstrap, the `/balance` and `/pay` commands and GUI, the events, and the player account listener. |
+| `bukkit` | `io.github.mcclauneck:mceconomy-bukkit` | The plugin bootstrap, the `/balance` and `/pay` commands and GUI, the events, and the player account listener. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 | `tools` | No | Pure Java, read-only MCAgents AI tools; see [MCAgents AI Tools](agent-tools.md). |
-| `platforms/engine` | No | `plugin.yml`, `config.yml`, and the one jar that bundles every module. |
 
-Dependency direction: `api` ← `common` ← `bukkit` ← `engine`, and `api` ← `tools` ← `bukkit`.
+Dependency direction: `api` ← `common` ← `bukkit`, and `api` ← `tools` ← `bukkit`.
 
 ## Servers
 

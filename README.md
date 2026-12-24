@@ -19,10 +19,9 @@ All modules share the group `io.github.mcclauneck` and one Semantic Version
 | [`api`](api) | `io.github.mcclauneck:mceconomy-api` | Contracts and immutable models. No server or database dependency. |
 | [`common`](common) | `io.github.mcclauneck:mceconomy-common` | The central `MCEconomyProvider` and the SQLite, MySQL, PostgreSQL, MongoDB and central server backends. |
 | [`tools`](tools) | — | Read-only MCAgents AI tools for players' own balances; see [`wiki/agent-tools.md`](wiki/agent-tools.md). |
-| [`bukkit`](bukkit) | `io.github.mcclauneck:mceconomy-bukkit` | The plugin itself: commands, GUI, events, listeners and configuration. |
-| [`platforms/engine`](platforms/engine) | — | Bundles every module into the one jar servers install. |
+| [`bukkit`](bukkit) | `io.github.mcclauneck:mceconomy-bukkit` | The plugin itself: commands, GUI, events, listeners and configuration. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 
-Dependency direction: `api` ← `common` ← `bukkit` ← `engine`, and `api` ← `tools` ← `bukkit`.
+Dependency direction: `api` ← `common` ← `bukkit`, and `api` ← `tools` ← `bukkit`.
 
 ## Building
 
@@ -30,10 +29,10 @@ The project uses the Gradle wrapper.
 
 ```bash
 ./gradlew build                          # build and test every module
-./gradlew :platforms:engine:shadowJar    # only the universal jar
+./gradlew :bukkit:shadowJar    # only the universal jar
 ```
 
-The jar is `platforms/engine/build/libs/MCEconomy-<version>.jar`. The same jar runs on SpigotMC,
+The jar is `build/libs/MCEconomy-<version>.jar`. The same jar runs on SpigotMC,
 PaperMC and Folia.
 
 ## Publishing
@@ -47,7 +46,7 @@ Only the three reusable libraries publish to GitHub Packages
 ./gradlew :bukkit:publish
 ```
 
-`tools` and `platforms/engine` are not published.
+`tools` is not published.
 
 ## Accounts
 

@@ -9,7 +9,7 @@ related:
   - "[[storage-schema]]"
   - "[[module-boundaries]]"
 source-paths:
-  - platforms/engine/src/main/resources/plugin.yml
+  - bukkit/src/main/resources/plugin.yml
   - bukkit/src/main/java/io/github/mcclauneck/mceconomy/bukkit/MCEconomyLifecycle.java
 updated: 2026-12-24
 ---
@@ -20,7 +20,7 @@ MCEconomy requires MCLibs, soft depends on three plugins and is consumed by othe
 
 ## Plugin Dependencies
 
-`plugin.yml` (`platforms/engine/src/main/resources/`) declares `depend: [MCLibs]` and `softdepend: [MCAgents, MCMultiverse, MCRealm]`.
+`plugin.yml` (`bukkit/src/main/resources/`) declares `depend: [MCLibs]` and `softdepend: [MCAgents, MCMultiverse, MCRealm]`.
 
 | Plugin | What this repository does with it | Where |
 |--------|-----------------------------------|-------|

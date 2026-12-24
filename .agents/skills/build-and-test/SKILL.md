@@ -28,13 +28,13 @@ Outcome: all modules compile, the tests in every module pass, and `MCEconomy-{ve
    ```
 2. Produce only the shaded universal jar:
    ```bash
-   ./gradlew :platforms:engine:shadowJar
+   ./gradlew :bukkit:shadowJar
    ```
 
 ## Verification
 
 - `./gradlew build` ends with `BUILD SUCCESSFUL`.
-- `platforms/engine/build/libs/MCEconomy-{version}.jar` exists, with `{version}` equal to `project-version` in `gradle.properties`.
+- `build/libs/MCEconomy-{version}.jar` exists, with `{version}` equal to `project-version` in `gradle.properties`.
 
 ## Related
 
