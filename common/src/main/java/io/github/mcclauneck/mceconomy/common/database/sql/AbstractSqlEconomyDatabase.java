@@ -128,7 +128,7 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
                 }
             }, this.threads);
         } catch (RejectedExecutionException e) {
-            return CompletableFuture.failedFuture(new IllegalStateException("The economy storage is closed", e));
+            return CompletableFuture.failedFuture(e);
         }
     }
 
