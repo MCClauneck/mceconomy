@@ -44,6 +44,7 @@ class PluginDescriptorTest {
         assertEquals(CommandPermissions.PAY, this.descriptor.getString("commands.pay.permission"));
         assertNode(CommandPermissions.BALANCE, "mcclauneck.mceconomy.*");
         assertNode(CommandPermissions.PAY, "mcclauneck.mceconomy.*");
+        assertEquals(CommandPermissions.VERSION, this.descriptor.getString("commands.mceconomy.permission"));
         assertNode("mcclauneck.mceconomy.tool.economy_list_currencies", "mcclauneck.mceconomy.tool.*");
         assertNode("mcclauneck.mceconomy.tool.economy_get_my_balances", "mcclauneck.mceconomy.tool.*");
         assertNode("mcclauneck.mceconomy.tool.*", "mcclauneck.mceconomy.*");

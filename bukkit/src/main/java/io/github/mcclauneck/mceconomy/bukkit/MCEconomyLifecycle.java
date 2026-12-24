@@ -2,6 +2,7 @@ package io.github.mcclauneck.mceconomy.bukkit;
 
 import io.github.mcclauneck.mceconomy.api.database.IEconomyDatabase;
 import io.github.mcclauneck.mceconomy.bukkit.agents.BukkitEconomyToolPort;
+import io.github.mcclauneck.mceconomy.bukkit.commands.CommandPermissions;
 import io.github.mcclauneck.mceconomy.bukkit.commands.CommandRegistrar;
 import io.github.mcclauneck.mceconomy.bukkit.config.CurrencyConfig;
 import io.github.mcclauneck.mceconomy.bukkit.database.EconomyDatabaseFactory;
@@ -16,6 +17,7 @@ import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 
+import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -72,6 +74,7 @@ final class MCEconomyLifecycle {
         BalanceGui gui = new BalanceGui(PlatformSchedulers.create(plugin));
         plugin.getServer().getPluginManager().registerEvents(new BalanceGuiListener(gui), plugin);
         CommandRegistrar.register(plugin, this.provider, CurrencyConfig.parseTextures(plugin.getConfig()), gui, logger);
+        PluginVersions.enable(plugin, "mceconomy", CommandPermissions.VERSION);
 
         registerAgentTools();
 
