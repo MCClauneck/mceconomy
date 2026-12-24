@@ -81,7 +81,7 @@ player's own account:
 | Command | Permission | Description |
 | --- | --- | --- |
 | `/balance` | `mcclauneck.mceconomy.command.balance` | Opens a paged GUI showing the account's balance for every currency, one custom head per currency (texture configurable per currency). The window sizes itself to the currencies on the page, growing one row for every nine currencies and padding leftover slots with a black glass pane. |
-| `/pay <player> <currency> <amount>` | `mcclauneck.mceconomy.command.pay` | Pays another player's account. The transfer is atomic (on every backend except `central`) and fully logged (`send` and `receive` log rows plus a transaction receipt), and non-transferable currencies are rejected. |
+| `/pay <player> <currency> <amount>` | `mcclauneck.mceconomy.command.pay` | Pays another player's account. The transfer is atomic and fully logged (`send` and `receive` log rows plus a transaction receipt), and non-transferable currencies are rejected. |
 | `/mceconomy version check` | `mcclauneck.mceconomy.command.version` | Checks for a newer version, see [Version check](#version-check). |
 
 ### Permissions
@@ -155,7 +155,7 @@ source of truth for every module.
   not already installed; otherwise install a JDK 25 locally.
 - **Minecraft server:** a SpigotMC, PaperMC, or Folia server on `api-version` `1.20` or newer.
   The single universal jar detects the server automatically, so the same jar runs on all three.
-- **[MCLibs](https://github.com/MCEngine/plugin-libs):** 0.5.0 or newer, required.
+- **[MCLibs](https://github.com/MCEngine/plugin-libs):** 0.7.0 or newer, required.
 - **MCAgents (optional):** 7.0.0 or newer, for the read-only AI tools and `global` agent settings.
 - **MCMultiverse and MCRealm (optional):** MCEconomy also soft-depends on both
   (`softdepend: [MCAgents, MCMultiverse, MCRealm]`), so it loads after them when they are

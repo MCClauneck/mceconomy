@@ -53,8 +53,8 @@ dependencies {
     compileOnly 'io.github.mcclauneck:mceconomy-api:3.4.0'
     compileOnly 'io.github.mcclauneck:mceconomy-common:3.4.0'
     compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.4.0'
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
-    compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.5.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.7.0'
+    compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.7.0'
 }
 ```
 
@@ -162,7 +162,8 @@ boolean transferable, Instant createdAt, Instant updatedAt)`
    - `IllegalStateException` (cause of the future's failure): not enough money, or a currency that is not transferable.
    - `ArithmeticException`: the receiver would pass `Long.MAX_VALUE`.
    - `IllegalArgumentException`, thrown at once: `amount` is 0 or less.
-   - Any other cause: the storage failed. On the `central` storage two game servers can break the all-or-nothing rule.
+   - Any other cause: the storage failed. When the connection broke, the transfer may still have been stored,
+     both sides of it.
 
 6. Threads and events:
 
