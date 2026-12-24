@@ -50,12 +50,12 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
-    compileOnly 'io.github.mcclauneck:mceconomy-api:3.1.0'
-    compileOnly 'io.github.mcclauneck:mceconomy-common:3.1.0'
-    compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.1.0'
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.1.0'
-    compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.1.0'
+    compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
+    compileOnly 'io.github.mcclauneck:mceconomy-api:3.2.0'
+    compileOnly 'io.github.mcclauneck:mceconomy-common:3.2.0'
+    compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.2.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.4.0'
+    compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.4.0'
 }
 ```
 

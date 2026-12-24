@@ -142,19 +142,19 @@ source of truth for every module.
 
 ## Requirements
 
-- **Build tool:** the bundled Gradle wrapper (Gradle 9.5.0). No system Gradle required.
+- **Build tool:** the bundled Gradle wrapper (Gradle 9.9.4). No system Gradle required.
 - **JDK:** a **Java 25** toolchain. Gradle auto-provisions it via the foojay resolver if it is
   not already installed; otherwise install a JDK 25 locally.
 - **Minecraft server:** a SpigotMC, PaperMC, or Folia server on `api-version` `1.20` or newer.
   The single universal jar detects the server automatically, so the same jar runs on all three.
-- **[MCLibs](https://github.com/MCEngine/plugin-libs):** 0.1.0 or newer, required.
+- **[MCLibs](https://github.com/MCEngine/plugin-libs):** 0.4.0 or newer, required.
 - **MCAgents (optional):** 7.0.0 or newer, for the read-only AI tools and `global` agent settings.
 - **MCMultiverse and MCRealm (optional):** MCEconomy also soft-depends on both
   (`softdepend: [MCAgents, MCMultiverse, MCRealm]`), so it loads after them when they are
   installed and finds the shared `accounts` table they created. It calls no API of either and
   creates the table itself when neither is installed.
-- **Runtime libraries:** `plugin.yml` declares the database drivers the server
-  downloads at runtime (HikariCP and the SQLite, MySQL, PostgreSQL and MongoDB drivers).
+- **Runtime libraries:** MCLibs brings HikariCP and the SQLite, MySQL, PostgreSQL and MongoDB
+  drivers.
 - **Credentials (GitHub Packages):** `GITHUB_ACTOR` and `GITHUB_TOKEN`, with the `read:packages`
   scope to build and `write:packages` to publish.
 

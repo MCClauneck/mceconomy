@@ -68,15 +68,15 @@ artifact:
 // build.gradle
 dependencies {
     // MCEconomy — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcclauneck:mceconomy-api:3.1.0'      // interfaces & models
-    compileOnly 'io.github.mcclauneck:mceconomy-common:3.1.0'   // MCEconomyProvider + data layer
-    compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.1.0'   // Bukkit events
+    compileOnly 'io.github.mcclauneck:mceconomy-api:3.2.0'      // interfaces & models
+    compileOnly 'io.github.mcclauneck:mceconomy-common:3.2.0'   // MCEconomyProvider + data layer
+    compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.2.0'   // Bukkit events
 
     // MCLibs — required by MCEconomy, holds AccountTypes (repository MCEngine/plugin-libs).
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.1.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.4.0'
 
     // Your own server platform API (example)
-    compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
+    compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
 }
 ```
 

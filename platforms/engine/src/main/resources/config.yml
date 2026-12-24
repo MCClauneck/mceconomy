@@ -102,7 +102,7 @@ database:
 central_server:
   # Base URL of the central server (no trailing slash)
   url: "https://server.com"
-  # Bearer token matching the central server SERVER_API_TOKEN value
+  # Bearer token matching the central server MCCENTRAL_SERVER_API_KEY value
   token: ""
   # HTTP request timeout in seconds
   timeout_seconds: 10
