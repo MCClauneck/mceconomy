@@ -23,8 +23,8 @@ Rules: a tool reports only the calling player's own data and changes nothing. It
 2. Create `tools/.../tools/{Name}Tool.java` implementing the MCLibs `AgentTool`, shaped like `GetMyBalancesTool` and `ListCurrenciesTool`: a snake_case name starting with `economy_`, a description, a JSON schema string, `getCategories()` returning `List.of(EconomyTools.CATEGORY)`, and an `execute` that starts with `PlayerGuard.require(...)` and returns its error when `allowed()` is false.
 3. Return `EconomyTools.PERMISSION_PREFIX + getName()` from `getPermission()`.
 4. Add the tool to `EconomyTools.create`; `MCEconomyLifecycle` registers whatever that list returns.
-5. Declare the node in `platforms/engine/src/main/resources/plugin.yml`: a `mcclauneck.mceconomy.tool.{name}` entry with a description and `default: true`, and a child line under `mcclauneck.mceconomy.tool.*`.
-6. Add a case to `tools/src/test/.../tools/MCEconomyToolsTest.java` with its `StubPort`, and the node to `PluginDescriptorTest` in `platforms/engine`.
+5. Declare the node in `bukkit/src/main/resources/plugin.yml`: a `mcclauneck.mceconomy.tool.{name}` entry with a description and `default: true`, and a child line under `mcclauneck.mceconomy.tool.*`.
+6. Add a case to `tools/src/test/.../tools/MCEconomyToolsTest.java` with its `StubPort`, and the node to `PluginDescriptorTest` in `bukkit`.
 7. Update the tool count, the tools table and the permissions table in `wiki/agent-tools.md`.
 
 ## Verification

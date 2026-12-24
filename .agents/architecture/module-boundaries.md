@@ -14,18 +14,17 @@ source-paths:
   - common/
   - tools/
   - bukkit/
-  - platforms/
 updated: 2026-12-24
 ---
 
 # Module Boundaries
 
-The Gradle modules form a one-way dependency chain from `api` up to `platforms/engine`. Never reverse it.
+The Gradle modules form a one-way dependency chain from `api` up to `bukkit`. Never reverse it.
 
 ## Dependency Direction
 
 ```text
-api  <-  common  <-  bukkit  <-  platforms/engine
+api  <-  common  <-  bukkit
 api  <-  tools   <-  bukkit
 ```
 
@@ -36,8 +35,7 @@ The chain above is declared by the convention plugin and in `common/build.gradle
 - `api` is pure Java: contracts and immutable models, no platform or database type.
 - `common` holds the provider, currencies, ledger and storage backends. It depends on `api` only.
 - `tools` holds the MCAgents AI tools in pure Java. It depends on `api` only. See [[mcagents-tools]].
-- `bukkit` holds commands, GUI, events, config and the entry point. It compiles against `spigot-api`.
-- `platforms/engine` holds only `plugin.yml`, `config.yml` and a test of `plugin.yml`. Put code in `bukkit` or `common`.
+- `bukkit` holds commands, GUI, events, config and the entry point. It compiles against `spigot-api`. It also holds `plugin.yml` and `config.yml`, and builds the server jar.
 - Shared code comes from MCLibs, `compileOnly`, never copied or shaded: [[0006-shared-code-from-mclibs]].
 
 - `MCEconomyProvider` is an API file: each function has at most one guard and one delegation, and `MCEconomyProviderApiFileTest` fails on loops, streams, locks, threads and a static instance. See [[0008-one-api-file]].

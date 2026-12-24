@@ -14,7 +14,7 @@ source-paths:
   - gradle.properties
   - common/build.gradle
   - tools/build.gradle
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Gradle Build
@@ -23,20 +23,20 @@ The convention plugin supplies almost everything; a module has a `build.gradle` 
 
 ## The Convention Plugin
 
-- The root `build.gradle` applies `io.github.mcengine.build-logic` `0.4.1` from the Gradle Plugin Portal and sets `pluginName = 'MCEconomy'` and `packageRepositories = ['MCEngine/plugin-libs']`, which adds the GitHub Packages registry of MCLibs.
-- The plugin supplies group and version from `gradle.properties`, the repositories, the Java 25 toolchain, UTF-8, JUnit Jupiter, the server APIs, the dependencies of `bukkit` and `platforms/engine` on the other modules, Shadow, and GitHub Packages publishing.
+- The root `build.gradle` applies `io.github.mcengine.build-logic` `0.5.0` from the Gradle Plugin Portal and sets `pluginName = 'MCEconomy'` and `packageRepositories = ['MCEngine/plugin-libs']`, which adds the GitHub Packages registry of MCLibs.
+- The plugin supplies group and version from `gradle.properties`, the repositories, the Java 25 toolchain, UTF-8, JUnit Jupiter, the server APIs, the dependencies of `bukkit` on the other modules, Shadow, and GitHub Packages publishing.
 - Do not repeat its settings in a module.
 - Every module that uses MCLibs declares `io.github.mcengine:plugin-libs-*` as `compileOnly`: [[0006-shared-code-from-mclibs]].
 
 ## Published Libraries
 
-- `api`, `common` and `bukkit` publish as `io.github.mcclauneck:mceconomy-{module}`. `tools` and `platforms/engine` are never published.
+- `api`, `common` and `bukkit` publish as `io.github.mcclauneck:mceconomy-{module}`. `tools` is never published.
 - `common` declares `api project(':api')`, so a consumer of `common` or `bukkit` gets the modules below it.
 - Do not rename a module: the project name is part of the artifactId.
 
 ## The Distributed Jar
 
-`platforms/engine` bundles `api`, `common`, `tools` and `bukkit` into `platforms/engine/build/libs/MCEconomy-{version}.jar`. It holds `plugin.yml`, where `${name}` and `${version}` are filled in, and `config.yml`. A literal `$` in `plugin.yml` is written `\$`.
+`bukkit` bundles `api`, `common`, `tools` and itself into `build/libs/MCEconomy-{version}.jar`. It holds `plugin.yml`, where `${name}` and `${version}` are filled in, and `config.yml`. A literal `$` in `plugin.yml` is written `\$`.
 
 ## Configuration Cache
 

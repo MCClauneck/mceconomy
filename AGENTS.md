@@ -3,7 +3,7 @@ name: Agent Entry File
 description: Entry point for AI agents working in mceconomy. Summarizes the repository and links to detailed docs, skills, current state, and history.
 tags:
   - agents/entry
-updated: 2026-12-04
+updated: 2026-12-24
 ---
 
 # Agent Entry File
@@ -15,9 +15,9 @@ updated: 2026-12-04
 
 ## Tech Stack
 
-- Java 25 toolchain, set by the `io.github.mcengine.build-logic` `0.4.1` convention plugin (`build.gradle`).
+- Java 25 toolchain, set by the `io.github.mcengine.build-logic` `0.5.0` convention plugin (`build.gradle`).
 - Gradle multi-module build through the wrapper (`settings.gradle`, `gradle.properties`).
-- Server APIs: `spigot-api` 26.4 and `folia-api` 26.3, the newest Folia has; Shadow for the universal jar.
+- Server API: `spigot-api` 26.4; Shadow for the universal jar.
 - HikariCP and the SQLite, MySQL, PostgreSQL and MongoDB drivers, provided by MCLibs; JUnit Jupiter for tests.
 - GitHub Actions calling the shared `MCEngine/actions` workflows.
 
@@ -27,10 +27,9 @@ updated: 2026-12-04
 |------|---------|
 | `api/` | Pure-Java contracts and models. Published. |
 | `common/` | `MCEconomyProvider` (the one API file, `common/src/main/java/io/github/mcclauneck/mceconomy/common/`), currencies, ledger, storage backends, shared `accounts` DDL. Published. |
-| `bukkit/` | The plugin on every server: entry point, commands, balance GUI, events, config. Published. |
+| `bukkit/` | The plugin on every server: entry point, commands, balance GUI, events, config. Published. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 | `tools/` | Pure-Java MCAgents AI tools. Not published. |
 | `skills/` | Public skills for developers of other plugins, published by the website. |
-| `platforms/engine/` | `plugin.yml`, `config.yml`, and the universal jar `MCEconomy-{version}.jar`. |
 | `.github/workflows/` | `publish.yml`, `release.yml`. |
 | `wiki/` | Human documentation and release changelogs. |
 
@@ -38,7 +37,7 @@ updated: 2026-12-04
 
 - `MCEconomyProvider` is the only API file: one guard, one delegation and the Javadoc per function: [Decision 0008](.agents/decisions/0008-one-api-file.md).
 - `MCEconomyPlugin` holds only what the server calls and hands it to `MCEconomyLifecycle`. Put API in `MCEconomyProvider`, never in the plugin class.
-- Dependencies point one way, from `api` up to `platforms/engine`: [Module Boundaries](.agents/architecture/module-boundaries.md).
+- Dependencies point one way, from `api` up to `bukkit`: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - `api`, `common` and `bukkit` are a published contract for other plugins: [Gradle Build](.agents/gradle/gradle-build.md).
 - The shared `accounts` table comes only from the canonical schema files: [Storage Schema](.agents/storage/storage-schema.md).
 - Shared code comes from MCLibs and is never copied or shaded; MCAgents is never compiled against: [Module Boundaries](.agents/architecture/module-boundaries.md).
