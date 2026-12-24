@@ -3,13 +3,15 @@ name: add-ai-tool
 description: Adds a read-only MCAgents tool to the tools module and the EconomyTools list, with its permission node. Use when players need a new AI-readable economy fact.
 metadata:
   tags: agents/skill area/tools
-  related: "mcagents-tools build-and-test"
-  updated: "2026-12-22"
+  related: "mcagents-tools"
+  updated: "2026-12-24"
 ---
 
 # Add an AI Tool
 
-Outcome: a new read-only tool registered with MCAgents and filtered by its own permission node. Tool rules: [[mcagents-tools#^tool-rules]].
+Outcome: a new read-only tool registered with MCAgents and filtered by its own permission node.
+
+Rules: a tool reports only the calling player's own data and changes nothing. It never touches a player entity. Database reads stay asynchronous. Every tool has its own permission node in `plugin.yml`. `tools/` is pure Java and depends on `api` and MCLibs only.
 
 ## When to Use
 
@@ -27,7 +29,7 @@ Outcome: a new read-only tool registered with MCAgents and filtered by its own p
 
 ## Verification
 
-- Run the build from [Build and Test](../build-and-test/SKILL.md); `schemasAreValidJson` checks the name, permission node and schema of every tool in `EconomyTools.create`.
+- `./gradlew build` ends with `BUILD SUCCESSFUL`. It needs `GITHUB_ACTOR` and `GITHUB_TOKEN` (a token with `read:packages`), because the MCLibs libraries come from GitHub Packages. `schemasAreValidJson` checks the name, permission node and schema of every tool in `EconomyTools.create`.
 
 ## Related
 

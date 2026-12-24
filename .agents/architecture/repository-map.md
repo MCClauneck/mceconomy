@@ -41,6 +41,7 @@ Where each part of the code lives. Facts a human contributor also needs live in 
 | `bukkit/` | `MCEconomyPlugin`, the entry point on every server. Subpackages: `commands/` (`BalanceCommand`, `PayCommand`, `PayTabCompleter`, `CommandPermissions`, `CommandRegistrar`), `gui/` (`BalanceGui` and its holder, listener, entry), `event/` (`EconomyTransactionEvent`, `EconomyWalletUpdateEvent`), `config/CurrencyConfig`, `database/EconomyDatabaseFactory`, `listener/PlayerAccountListener`, `agents/BukkitEconomyToolPort`. |
 | `platforms/engine/` | The universal jar: `plugin.yml`, `config.yml` and `PluginDescriptorTest`. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
+| `skills/` | Public skills for other plugins, one folder per job. |
 | `wiki/` | Human documentation; see [[#Human Documentation]]. |
 
 ## Entry Points

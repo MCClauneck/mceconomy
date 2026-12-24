@@ -14,6 +14,7 @@ updated: 2026-12-24
 ## Implemented Capabilities
 
 - One API file, `MCEconomyProvider`, registered as a service: complete, see [[0008-one-api-file]].
+- Public skills for other plugins in `skills/`: complete.
 - Multi-currency wallets keyed by player UUID: complete, see [[storage-schema]] and [[0004-key-wallets-by-player]].
 - Storage backends `sqlite`, `mysql`, `postgresql`, `mongodb`, `central`: complete, see [[storage-schema]].
 - Atomic balance changes: complete on SQLite, MySQL, PostgreSQL and MongoDB, partial on `central`, see [[storage-schema#^balance-changes]] and [[known-issues]].
@@ -41,4 +42,4 @@ updated: 2026-12-24
 
 ## Last Change
 
-- [[2026-12-24-provider-api|Provider API]]
+- [[2026-12-24-agent-skills|Agent Skills]]
