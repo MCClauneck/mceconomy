@@ -14,16 +14,17 @@ import io.github.mcclauneck.mceconomy.api.models.Wallet;
 import io.github.mcengine.mclibs.common.central.CentralHttpClient;
 import io.github.mcengine.mclibs.common.central.CentralServerException;
 
+import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Remote implementation of the Economy Database backed by the MCEngine
@@ -39,24 +40,23 @@ public class MCEconomyAPI implements IEconomyDatabase {
     /** The one endpoint; the {@code action} field of the body selects the operation. */
     private static final String PATH = "/api/economy";
 
-    /** One account's wallet in the currency being changed. */
-    private record WalletKey(String accountType, UUID accountUuid) {
-        static WalletKey of(BalanceChange change) {
-            return new WalletKey(change.accountType(), change.accountUuid());
-        }
-    }
+    private static final int CONFLICT = 409;
+
+    /** How long a stopping server waits for the changes on their way, in seconds. */
+    private static final long CLOSE_SECONDS = 10;
 
     private final CentralHttpClient client;
 
-    /** The last balance change sent, which the next one waits for. Guarded by {@code this}. */
-    private CompletableFuture<?> lastChange = CompletableFuture.completedFuture(null);
+    /** The balance changes the server has not answered yet. */
+    private final Set<CompletableFuture<?>> running = ConcurrentHashMap.newKeySet();
 
     /**
      * Constructs the central server backend.
      *
      * @param baseUrl        The base URL of the central server (e.g. {@code https://server.com}).
-     * @param apiToken       The Bearer token used to authenticate against the server.
+     * @param apiToken       An API key the server issued, which signs each request, or its master key.
      * @param timeoutSeconds The per-request HTTP timeout, in seconds.
+     * @throws IllegalArgumentException When the URL is not https, except http to this machine.
      */
     public MCEconomyAPI(String baseUrl, String apiToken, int timeoutSeconds) {
         this.client = new CentralHttpClient(baseUrl, apiToken, Duration.ofSeconds(timeoutSeconds));
@@ -70,12 +70,14 @@ public class MCEconomyAPI implements IEconomyDatabase {
      *         with {@link CentralServerException} when the server refuses the request.
      */
     private CompletableFuture<JsonObject> post(JsonObject body) {
-        return this.client.send("POST", PATH, body).thenApply(response -> {
-            if (response.statusCode() / 100 != 2) {
-                throw new CentralServerException("POST", PATH, response.statusCode());
-            }
-            return JsonParser.parseString(response.body()).getAsJsonObject();
-        });
+        return this.client.send("POST", PATH, body).thenApply(MCEconomyAPI::parse);
+    }
+
+    private static JsonObject parse(HttpResponse<String> response) {
+        if (response.statusCode() / 100 != 2) {
+            throw new CentralServerException("POST", PATH, response.statusCode());
+        }
+        return JsonParser.parseString(response.body()).getAsJsonObject();
     }
 
     /**
@@ -127,9 +129,11 @@ public class MCEconomyAPI implements IEconomyDatabase {
     }
 
     @Override
-    public synchronized CompletableFuture<Void> close() {
-        // A change already on its way finishes first; the request timeout bounds the wait.
-        return this.lastChange.handle((result, failure) -> null).thenRunAsync(this.client::close);
+    public CompletableFuture<Void> close() {
+        return CompletableFuture.allOf(this.running.toArray(CompletableFuture[]::new))
+                .orTimeout(CLOSE_SECONDS, TimeUnit.SECONDS)
+                .handle((result, failure) -> null)
+                .thenRunAsync(this.client::close);
     }
 
     @Override
@@ -193,85 +197,73 @@ public class MCEconomyAPI implements IEconomyDatabase {
     /**
      * {@inheritDoc}
      * <p>
-     * The server has no action that changes a balance conditionally or two
-     * wallets at once. The changes of this server therefore run one after the
-     * other, funds are checked before anything is written, and a failure on the
-     * way writes the old balances back. A change another game server makes to the
-     * same wallet between the read and the write is still overwritten.
+     * The server applies the whole request in one transaction. Each call has an
+     * operation id of its own, so a repeat after a lost answer changes nothing.
      */
     @Override
-    public synchronized CompletableFuture<List<Long>> changeBalances(int currencyId, List<BalanceChange> changes, TransactionReference reference) {
-        CompletableFuture<List<Long>> result = this.lastChange.handle((previous, failure) -> null)
-                .thenCompose(ignored -> applyChanges(currencyId, changes, reference));
-        this.lastChange = result;
-        return result;
+    public CompletableFuture<List<Long>> changeBalances(int currencyId, List<BalanceChange> changes, TransactionReference reference) {
+        return change(currencyId, changes, changes, reference);
     }
 
-    private CompletableFuture<List<Long>> applyChanges(int currencyId, List<BalanceChange> changes, TransactionReference reference) {
-        Map<WalletKey, Long> before = new LinkedHashMap<>();
-        CompletableFuture<Void> read = CompletableFuture.completedFuture(null);
-        for (BalanceChange change : changes) {
-            read = read.thenCompose(ignored -> getWallet(change.accountType(), change.accountUuid(), currencyId))
-                    .thenAccept(wallet -> before.put(WalletKey.of(change), wallet.amount()));
-        }
-
-        return read.thenCompose(ignored -> {
-            Map<WalletKey, Long> after = new LinkedHashMap<>(before);
-            for (BalanceChange change : changes) {
-                long balance = after.get(WalletKey.of(change));
-                if (balance < change.minimumBalance() || balance > change.maximumBalance()) {
-                    throw change.refusal();
-                }
-                after.put(WalletKey.of(change), balance + change.amount());
-            }
-
-            CompletableFuture<Void> write = setWallets(currencyId, after);
-            for (BalanceChange change : changes) {
-                write = write.thenCompose(done -> insertLog(change.accountType(), change.accountUuid(), change.scope(),
-                        currencyId, change.amount(), reference.transactionUuid(), reference.type(), reference.id()));
-            }
-            return write
-                    .exceptionallyCompose(failure -> setWallets(currencyId, before).handle((done, restoreFailure) -> {
-                        if (restoreFailure != null) {
-                            failure.addSuppressed(restoreFailure);
-                        }
-                        throw failure instanceof CompletionException e ? e : new CompletionException(failure);
-                    }))
-                    .thenApply(done -> changes.stream().map(change -> after.get(WalletKey.of(change))).toList());
-        });
-    }
-
-    /** Writes absolute balances, one after the other. */
-    private CompletableFuture<Void> setWallets(int currencyId, Map<WalletKey, Long> balances) {
-        CompletableFuture<Void> written = CompletableFuture.completedFuture(null);
-        for (Map.Entry<WalletKey, Long> wallet : balances.entrySet()) {
-            written = written.thenCompose(ignored -> setWallet(wallet.getKey(), currencyId, wallet.getValue()));
-        }
-        return written;
-    }
-
-    private CompletableFuture<Void> setWallet(WalletKey wallet, int currencyId, long newAmount) {
-        JsonObject body = new JsonObject();
-        body.addProperty("action", "set_wallet");
-        body.addProperty("account_type", wallet.accountType());
-        body.addProperty("account_uuid", wallet.accountUuid().toString());
-        body.addProperty("currency_id", currencyId);
-        body.addProperty("amount", Long.toString(newAmount));
-        return post(body).thenApply(json -> null);
-    }
-
+    /** {@inheritDoc} It is sent as a change of 0, which the server logs like any other. */
     @Override
     public CompletableFuture<Void> insertLog(String accountType, UUID accountUuid, LogScope scope, int currencyId, long amount, UUID transactionUuid, String referenceType, String referenceId) {
+        return change(currencyId,
+                List.of(new BalanceChange(accountType, accountUuid, scope, 0)),
+                List.of(new BalanceChange(accountType, accountUuid, scope, amount)),
+                new TransactionReference(transactionUuid, referenceType, referenceId)).thenApply(balances -> null);
+    }
+
+    private CompletableFuture<List<Long>> change(int currencyId, List<BalanceChange> changes, List<BalanceChange> logs, TransactionReference reference) {
+        JsonArray changeRows = new JsonArray();
+        changes.forEach(change -> changeRows.add(walletAmount(currencyId, change)));
+        JsonArray logRows = new JsonArray();
+        logs.forEach(log -> logRows.add(logRow(currencyId, log, reference)));
+
         JsonObject body = new JsonObject();
-        body.addProperty("action", "insert_log");
-        body.addProperty("account_type", accountType);
-        body.addProperty("account_uuid", accountUuid.toString());
-        body.addProperty("scope", scope.toString());
-        body.addProperty("currency_id", currencyId);
-        body.addProperty("amount", Long.toString(amount));
-        body.addProperty("transaction_uuid", transactionUuid != null ? transactionUuid.toString() : null);
-        body.addProperty("reference_type", referenceType);
-        body.addProperty("reference_id", referenceId);
-        return post(body).thenApply(json -> null);
+        body.addProperty("action", "change_balances");
+        body.addProperty("operation_id", UUID.randomUUID().toString());
+        body.add("changes", changeRows);
+        body.add("logs", logRows);
+        return track(RepeatedChange.send(() -> this.client.send("POST", PATH, body)
+                .thenApply(response -> readBalances(response, changes))));
+    }
+
+    /** A wallet and a signed amount. Without other limits the server keeps a balance from 0 to the largest long. */
+    private static JsonObject walletAmount(int currencyId, BalanceChange change) {
+        JsonObject entry = new JsonObject();
+        entry.addProperty("account_type", change.accountType());
+        entry.addProperty("account_uuid", change.accountUuid().toString());
+        entry.addProperty("currency_id", currencyId);
+        entry.addProperty("amount", Long.toString(change.amount()));
+        return entry;
+    }
+
+    private static JsonObject logRow(int currencyId, BalanceChange change, TransactionReference reference) {
+        JsonObject log = walletAmount(currencyId, change);
+        log.addProperty("scope", change.scope().toString());
+        log.addProperty("transaction_uuid", reference.transactionUuid() != null ? reference.transactionUuid().toString() : null);
+        log.addProperty("reference_type", reference.type());
+        log.addProperty("reference_id", reference.id());
+        return log;
+    }
+
+    private static List<Long> readBalances(HttpResponse<String> response, List<BalanceChange> changes) {
+        if (response.statusCode() == CONFLICT && response.body().contains("balance_refused")) {
+            // The server does not name the wallet. A debit without funds is the usual reason.
+            throw changes.stream().filter(change -> change.amount() < 0).findFirst().orElse(changes.getFirst()).refusal();
+        }
+        List<Long> balances = new ArrayList<>();
+        for (JsonElement wallet : parse(response).getAsJsonArray("wallets")) {
+            balances.add(parseWallet(wallet.getAsJsonObject()).amount());
+        }
+        return balances;
+    }
+
+    /** Remembers a change until it ends, so {@link #close()} can wait for it. */
+    private <T> CompletableFuture<T> track(CompletableFuture<T> change) {
+        this.running.add(change);
+        change.whenComplete((result, failure) -> this.running.remove(change));
+        return change;
     }
 }
