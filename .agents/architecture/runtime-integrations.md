@@ -11,7 +11,7 @@ related:
 source-paths:
   - platforms/engine/src/main/resources/plugin.yml
   - bukkit/src/main/java/io/github/mcclauneck/mceconomy/bukkit/MCEconomyPlugin.java
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Runtime Integrations
@@ -32,7 +32,7 @@ MCEconomy requires MCLibs, soft depends on three plugins and is consumed by othe
 
 ## Library Consumers
 
-Other plugins (Market and SlayerRewards are named in [[2026-10-28-plugin-refactor]]) reach `MCEconomyProvider` through Bukkit's services manager or `MCEconomyPlugin#getProvider()`, and bind it, `Currency`, `LogScope`, `EconomyTransactionEvent` and `EconomyWalletUpdateEvent` reflectively or through the published `api`, `common` and `bukkit` libraries. Treat any change to those public types as a contract change.
+Other plugins (Market and SlayerRewards are named in [[2026-10-28-plugin-refactor]]) reach `MCEconomyProvider` through Bukkit's services manager (registered on enable, unregistered before the storage closes) or `MCEconomyPlugin#getProvider()`, and bind it, `Currency`, `LogScope`, `EconomyTransactionEvent` and `EconomyWalletUpdateEvent` reflectively or through the published `api`, `common` and `bukkit` libraries. Treat any change to those public types as a contract change.
 
 ## Config Keys Read for Integrations
 

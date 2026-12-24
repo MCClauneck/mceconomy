@@ -15,7 +15,7 @@ source-paths:
   - tools/
   - bukkit/
   - platforms/
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Module Boundaries
@@ -39,6 +39,8 @@ The chain above is declared by the convention plugin and in `common/build.gradle
 - `bukkit` holds commands, GUI, events, config and the entry point. It compiles against `spigot-api`.
 - `platforms/engine` holds only `plugin.yml`, `config.yml` and a test of `plugin.yml`. Put code in `bukkit` or `common`.
 - Shared code comes from MCLibs, `compileOnly`, never copied or shaded: [[0006-shared-code-from-mclibs]].
+
+- `MCEconomyProvider` is an API file: each function has at most one guard and one delegation, and `MCEconomyProviderApiFileTest` fails on loops, streams, locks, threads and a static instance. See [[0008-one-api-file]].
 
 ^module-rules
 

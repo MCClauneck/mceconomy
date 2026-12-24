@@ -26,7 +26,7 @@ updated: 2026-12-04
 | Path | Purpose |
 |------|---------|
 | `api/` | Pure-Java contracts and models. Published. |
-| `common/` | `MCEconomyProvider`, currencies, ledger, storage backends, shared `accounts` DDL. Published. |
+| `common/` | `MCEconomyProvider` (the one API file, `common/src/main/java/io/github/mcclauneck/mceconomy/common/`), currencies, ledger, storage backends, shared `accounts` DDL. Published. |
 | `bukkit/` | The plugin on every server: entry point, commands, balance GUI, events, config. Published. |
 | `tools/` | Pure-Java MCAgents AI tools. Not published. |
 | `platforms/engine/` | `plugin.yml`, `config.yml`, and the universal jar `MCEconomy-{version}.jar`. |
@@ -35,6 +35,7 @@ updated: 2026-12-04
 
 ## Key Boundaries
 
+- `MCEconomyProvider` is the only API file: one guard, one delegation and the Javadoc per function: [Decision 0008](.agents/decisions/0008-one-api-file.md).
 - Dependencies point one way, from `api` up to `platforms/engine`: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - `api`, `common` and `bukkit` are a published contract for other plugins: [Gradle Build](.agents/gradle/gradle-build.md).
 - The shared `accounts` table comes only from the canonical schema files: [Storage Schema](.agents/storage/storage-schema.md).

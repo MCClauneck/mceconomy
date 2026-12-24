@@ -56,7 +56,7 @@ backend leaves its schema to the server.
 ## Accounts, wallets, and logging
 
 The `MCEconomyProvider` is the central entry point for balance operations: adding, removing,
-and setting balances, and transferring between accounts. It is a facade: the currency cache and
+and setting balances, and transferring between accounts. It holds no logic of its own: the currency cache and
 the configured currencies live in `common/currency/CurrencyRegistry`, and every logged balance
 change in `common/balance/BalanceLedger`. Amounts are validated (no negatives,
 no overdrafts) and every change writes log rows. A transfer debits the sender with a `SEND`

@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mceconomy repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Project Status
@@ -13,6 +13,7 @@ updated: 2026-12-23
 
 ## Implemented Capabilities
 
+- One API file, `MCEconomyProvider`, registered as a service: complete, see [[0008-one-api-file]].
 - Multi-currency wallets keyed by player UUID: complete, see [[storage-schema]] and [[0004-key-wallets-by-player]].
 - Storage backends `sqlite`, `mysql`, `postgresql`, `mongodb`, `central`: complete, see [[storage-schema]].
 - Atomic balance changes: complete on SQLite, MySQL, PostgreSQL and MongoDB, partial on `central`, see [[storage-schema#^balance-changes]] and [[known-issues]].
@@ -26,7 +27,7 @@ updated: 2026-12-23
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | passed | 2026-12-23 |
+| Build and tests | `./gradlew build` | passed | 2026-12-24 |
 
 ## Versions and Environment
 
@@ -40,4 +41,4 @@ updated: 2026-12-23
 
 ## Last Change
 
-- [[2026-12-23-package-info|Package Descriptions]]
+- [[2026-12-24-provider-api|Provider API]]

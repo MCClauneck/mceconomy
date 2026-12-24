@@ -71,7 +71,6 @@ public final class MCEconomyPlugin extends JavaPlugin {
 
         registerAgentTools();
 
-        // Bukkit unregisters a plugin's services when it is disabled
         getServer().getServicesManager().register(MCEconomyProvider.class, this.provider, this, ServicePriority.Normal);
 
         logger.info("MCEconomy Plugin has been successfully enabled!");
@@ -106,7 +105,8 @@ public final class MCEconomyPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        // Safely shutdown the database provider
+        // Nobody may load the provider once its storage closes
+        getServer().getServicesManager().unregisterAll(this);
         if (this.provider != null) {
             getLogger().info("Shutting down database connection...");
             this.provider.shutdown().join();
