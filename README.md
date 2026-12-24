@@ -68,6 +68,12 @@ Third-party plugins integrate with MCEconomy through the published `api`, `commo
 [`wiki/api.md`](wiki/api.md) for dependency setup, the provider method reference, and the
 Bukkit events (including how to cancel giving money to a player).
 
+## Skills
+
+[`skills/`](skills/) holds one self-contained guide per job another plugin has with MCEconomy, such as
+[charging a player](skills/mceconomy-charge-player/SKILL.md). Skills for changing this repository are in
+[`.agents/skills/`](.agents/skills/).
+
 ## Commands
 
 Both commands are available to every player by default, and both operate on the player's own

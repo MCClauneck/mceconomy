@@ -4,7 +4,7 @@ description: Prepares a release/{version} branch that bumps project-version and 
 metadata:
   tags: agents/skill area/release
   related: "release-workflows build-and-test"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Release a Version
@@ -19,10 +19,10 @@ Outcome: a merged `release/{version}` pull request that publishes the libraries,
 
 1. Branch `release/{version}` from `master`, with `{version}` the full `Major.Minor.Patch` without `v`.
 2. Set `project-version={version}` in `gradle.properties`.
-3. Write `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`, shaped like `wiki/logs/3/0/0/CHANGELOG.md`.
-4. Run the build from [Build and Test](../build-and-test/SKILL.md).
+3. Write `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`, with a `# Changelog — {version}` title, a `**Released:**` date, one summary sentence and `## Added` / `## Changed` / `## Fixed` / `## Removed` sections as needed.
+4. Run `./gradlew build`; it needs `GITHUB_ACTOR` and `GITHUB_TOKEN` with `read:packages`. Set the new version in `wiki/api.md` and in the Gradle block of every `skills/*/SKILL.md`.
 5. Commit as `chore(release): release {version}`, push, and open the pull request into `master`.
-6. After merge, Publish and Release run on their own ([[release-workflows]]).
+6. After the merge, Publish runs (only for a merged `release/` branch): it checks the version against the branch, publishes `api`, `common` and `bukkit` to GitHub Packages and tags `v{version}`. Release then creates the GitHub release with the changelog as notes. Both can be started by hand with `workflow_dispatch`.
 
 ## Verification
 
@@ -32,7 +32,7 @@ Outcome: a merged `release/{version}` pull request that publishes the libraries,
 ## Troubleshooting
 
 > [!failure] Nothing published after merge
-> Publish only runs for a merged branch whose name starts with `release/` ([[release-workflows#^release-gate]]). Retry with `workflow_dispatch` on `master`.
+> Publish only runs for a merged branch whose name starts with `release/`. Retry with `workflow_dispatch` on `master`.
 
 ## Related
 

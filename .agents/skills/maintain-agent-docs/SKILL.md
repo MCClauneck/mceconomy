@@ -4,7 +4,7 @@ description: How the mceconomy agent docs (AGENTS.md and .agents/) are organized
 metadata:
   tags: agents/skill area/agent-docs
   related: "project-status history-index decisions-index"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Maintain Agent Docs
@@ -30,6 +30,13 @@ Outcome: `AGENTS.md` and `.agents/**` stay accurate after every change to this r
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
 | `.agents/history/{YYYY}/{MM}/` | Append-only change records, plus `history-index.md`. |
 | `.agents/decisions/` | `{NNNN}-{slug}.md` records, plus `decisions-index.md`. |
+
+`skills/{skill-id}/SKILL.md` at the root holds the public skills for developers of other plugins. The website publishes them.
+
+## Skills
+
+- Every skill, in `skills/` and `.agents/skills/`, does one job and stands alone: inline the facts it needs; links are only optional extras.
+- When a provider function or a Bukkit event changes, the `skills/` file that shows it changes in the same commit.
 
 ## Naming and Links
 

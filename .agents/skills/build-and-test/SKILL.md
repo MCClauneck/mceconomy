@@ -4,7 +4,7 @@ description: Builds every mceconomy module, runs the JUnit suites, and produces 
 metadata:
   tags: agents/skill area/build
   related: "gradle-build"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Build and Test
@@ -18,7 +18,7 @@ Outcome: all modules compile, the tests in every module pass, and `MCEconomy-{ve
 ## Prerequisites
 
 - A JDK the Gradle wrapper can run; the convention plugin requests the Java 25 toolchain, which the foojay resolver downloads when missing.
-- `GITHUB_ACTOR` and `GITHUB_TOKEN`, a token with `read:packages`: the MCLibs libraries come from GitHub Packages ([[gradle-build]]).
+- `GITHUB_ACTOR` and `GITHUB_TOKEN`, a token with `read:packages`: the MCLibs libraries come from GitHub Packages.
 
 ## Steps
 

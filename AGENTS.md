@@ -29,6 +29,7 @@ updated: 2026-12-04
 | `common/` | `MCEconomyProvider` (the one API file, `common/src/main/java/io/github/mcclauneck/mceconomy/common/`), currencies, ledger, storage backends, shared `accounts` DDL. Published. |
 | `bukkit/` | The plugin on every server: entry point, commands, balance GUI, events, config. Published. |
 | `tools/` | Pure-Java MCAgents AI tools. Not published. |
+| `skills/` | Public skills for developers of other plugins, published by the website. |
 | `platforms/engine/` | `plugin.yml`, `config.yml`, and the universal jar `MCEconomy-{version}.jar`. |
 | `.github/workflows/` | `publish.yml`, `release.yml`. |
 | `wiki/` | Human documentation and release changelogs. |
@@ -62,12 +63,27 @@ updated: 2026-12-04
 
 ## Skills
 
+For people who change this repository:
+
+- [Add a Provider Function](.agents/skills/add-provider-function/SKILL.md): a new function of `MCEconomyProvider`.
 - [Build and Test](.agents/skills/build-and-test/SKILL.md): after any change, before a pull request.
 - [Release a Version](.agents/skills/release-a-version/SKILL.md): cutting a `release/{version}` branch.
 - [Add a Command](.agents/skills/add-command/SKILL.md): a new player command with its permission node.
 - [Add a Storage Backend](.agents/skills/add-storage-backend/SKILL.md): a new `database.type`.
 - [Add an AI Tool](.agents/skills/add-ai-tool/SKILL.md): a new read-only MCAgents tool.
 - [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keeping `AGENTS.md` and `.agents/` current.
+
+For developers of other plugins:
+
+- [mceconomy-charge-player](skills/mceconomy-charge-player/SKILL.md)
+- [mceconomy-reward-player](skills/mceconomy-reward-player/SKILL.md)
+- [mceconomy-read-balance](skills/mceconomy-read-balance/SKILL.md)
+- [mceconomy-transfer-money](skills/mceconomy-transfer-money/SKILL.md)
+- [mceconomy-set-balance](skills/mceconomy-set-balance/SKILL.md)
+- [mceconomy-check-currency](skills/mceconomy-check-currency/SKILL.md)
+- [mceconomy-create-account](skills/mceconomy-create-account/SKILL.md)
+- [mceconomy-log-transaction](skills/mceconomy-log-transaction/SKILL.md)
+- [mceconomy-listen-transactions](skills/mceconomy-listen-transactions/SKILL.md)
 
 ## State and History
 
