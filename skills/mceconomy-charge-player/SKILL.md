@@ -25,7 +25,6 @@ Not for paying one player from another: that is one transfer, not a charge plus 
 softdepend: [MCLibs, MCEconomy]
 ```
 
-- MCEconomy runs only with `enable: true` in `plugins/MCEconomy/config.yml`.
 - `build.gradle` of your plugin. `GITHUB_ACTOR` and `GITHUB_TOKEN` hold a GitHub account and a token that
   can read packages:
 
@@ -177,8 +176,8 @@ boolean transferable, Instant createdAt, Instant updatedAt)`
 ## Without the Plugin
 
 The class is never created, so it is never loaded and your plugin runs as before. Decide what your
-feature does then, for example hide it or give it for free. The provider is also absent while `enable`
-is `false` in MCEconomy's `config.yml` or when its storage could not be opened.
+feature does then, for example hide it or give it for free. The provider is also absent
+when the storage of MCEconomy could not be opened.
 
 ## Verification
 

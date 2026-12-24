@@ -51,12 +51,6 @@ final class MCEconomyLifecycle {
         // Load default config
         plugin.saveDefaultConfig();
 
-        if (!plugin.getConfig().getBoolean("enable", true)) {
-            logger.warning("Plugin is set to 'enable: false' in config.yml. Shutting down MCEconomy...");
-            plugin.getServer().getPluginManager().disablePlugin(plugin);
-            return;
-        }
-
         AgentAccess agents = AgentsConfig.access(plugin);
         logger.info("AI agent model: " + (agents.settings().globalModel(Modality.TEXT)
             ? "global (MCAgents)" : agents.settings().model(Modality.TEXT)));

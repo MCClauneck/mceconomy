@@ -105,8 +105,8 @@ repeat it. The command needs `mcclauneck.mceconomy.command.version`, which opera
 
 ## Configuration
 
-The first start writes `plugins/MCEconomy/config.yml`. Set `enable: true` to activate
-and choose a `database.type`. Currencies are configured as a section keyed by system code:
+The first start writes `plugins/MCEconomy/config.yml`. MCEconomy uses SQLite
+until `database.type` names another storage. Currencies are configured as a section keyed by system code:
 
 ```yaml
 currencies:
