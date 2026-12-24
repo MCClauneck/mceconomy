@@ -56,6 +56,15 @@ services:
       - "27017:27017"
 ```
 
+The connection to MySQL and PostgreSQL is encrypted when the database server can do it. Set
+`database.mysql.ssl` or `database.postgresql.ssl` to `true` to also check the certificate. Do that
+when the database runs on another machine.
+
+For `database.type: central`, `central_server.url` must be `https`, except for a server on the same
+machine. `central_server.token` takes a key the central server issued (`mcc_...`) with the scope
+`economy`, one for each game server. It signs each request and is never sent. The master key works
+too, but it opens everything.
+
 The matching connection details are set in the `database` section of
 `config.yml`, not through environment variables. For MongoDB, use
 `mongodb://localhost:27017/?replicaSet=rs0` as `database.mongodb.uri`.

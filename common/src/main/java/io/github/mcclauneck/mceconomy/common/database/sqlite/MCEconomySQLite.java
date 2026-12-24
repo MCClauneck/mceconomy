@@ -33,7 +33,12 @@ public class MCEconomySQLite extends AbstractSqlEconomyDatabase {
      * @param databaseFile The file to store the SQLite database.
      */
     public MCEconomySQLite(File databaseFile) {
-        super(createDataSource(databaseFile), SharedAccounts.SQLITE);
+        this(createDataSource(databaseFile), SharedAccounts.SQLITE);
+    }
+
+    /** For tests that need a connection that fails. */
+    MCEconomySQLite(HikariDataSource dataSource, SharedAccounts accounts) {
+        super(dataSource, accounts);
     }
 
     private static HikariDataSource createDataSource(File databaseFile) {

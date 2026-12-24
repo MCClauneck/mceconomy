@@ -15,6 +15,7 @@ import io.github.mcengine.mclibs.api.agent.AgentAccess;
 import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
@@ -57,6 +58,11 @@ final class MCEconomyLifecycle {
 
         try {
             openStorage(logger, agents);
+        } catch (IllegalArgumentException e) {
+            // A wrong value in config.yml: the message says which one, and a stack trace would hide it.
+            logger.severe("Check config.yml: " + e.getMessage() + " Shutting down MCEconomy...");
+            plugin.getServer().getPluginManager().disablePlugin(plugin);
+            return;
         } catch (RuntimeException e) {
             logger.log(Level.SEVERE, "The economy storage could not be opened. Shutting down MCEconomy...", e);
             plugin.getServer().getPluginManager().disablePlugin(plugin);
@@ -65,9 +71,10 @@ final class MCEconomyLifecycle {
 
         new PlayerAccountListener(this.provider, logger).register(plugin);
 
-        BalanceGui gui = new BalanceGui(PlatformSchedulers.create(plugin));
+        PlatformScheduler scheduler = PlatformSchedulers.create(plugin);
+        BalanceGui gui = new BalanceGui(scheduler);
         plugin.getServer().getPluginManager().registerEvents(new BalanceGuiListener(gui), plugin);
-        CommandRegistrar.register(plugin, this.provider, CurrencyConfig.parseTextures(plugin.getConfig()), gui, logger);
+        CommandRegistrar.register(plugin, this.provider, CurrencyConfig.parseTextures(plugin.getConfig()), gui, scheduler, logger);
         PluginVersions.enable(plugin, "mceconomy", CommandPermissions.VERSION);
 
         registerAgentTools();

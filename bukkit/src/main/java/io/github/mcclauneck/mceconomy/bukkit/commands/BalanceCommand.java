@@ -15,8 +15,10 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -43,6 +45,9 @@ public class BalanceCommand implements CommandExecutor {
      * Logger used to report failures while assembling the GUI data.
      */
     private final Logger logger;
+
+    /** The players whose balances are being read. Repeating the command starts no second read. */
+    private final Set<UUID> loading = ConcurrentHashMap.newKeySet();
 
     /**
      * Constructs the command.
@@ -79,6 +84,9 @@ public class BalanceCommand implements CommandExecutor {
      */
     private void openFor(Player player) {
         UUID playerUuid = player.getUniqueId();
+        if (!this.loading.add(playerUuid)) {
+            return;
+        }
         List<Currency> currencies = this.provider.getCurrenciesInDisplayOrder();
         List<CompletableFuture<CurrencyBalanceEntry>> rows = new ArrayList<>(currencies.size());
         for (Currency currency : currencies) {
@@ -92,6 +100,7 @@ public class BalanceCommand implements CommandExecutor {
         }
 
         CompletableFuture.allOf(rows.toArray(new CompletableFuture[0]))
+                .whenComplete((done, failure) -> this.loading.remove(playerUuid))
                 .thenAccept(ignored -> {
                     List<CurrencyBalanceEntry> entries = rows.stream().map(CompletableFuture::join).toList();
                     this.gui.open(player, entries, 0);

@@ -22,6 +22,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
 
 /**
  * The JDBC plumbing the SQL backends share: the Hikari pool, the asynchronous
@@ -38,7 +42,13 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
         T run(Connection conn) throws SQLException;
     }
 
+    /** How long closing waits for database work that is still queued or running, in seconds. */
+    private static final long CLOSE_SECONDS = 10;
+
     private final HikariDataSource dataSource;
+
+    /** One thread per connection, so waiting for the database never holds the threads other plugins share. */
+    private final ExecutorService threads;
 
     /** The dialect of the shared {@code accounts} table every account row lives in. */
     private final SharedAccounts accounts;
@@ -49,6 +59,8 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
      */
     protected AbstractSqlEconomyDatabase(HikariDataSource dataSource, SharedAccounts accounts) {
         this.dataSource = dataSource;
+        this.threads = Executors.newFixedThreadPool(dataSource.getMaximumPoolSize(),
+                Thread.ofPlatform().daemon().name("MCEconomy database ", 1).factory());
         this.accounts = accounts;
     }
 
@@ -107,13 +119,17 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
 
     /** Runs work on a pooled connection, off the calling thread. */
     private <T> CompletableFuture<T> async(SqlWork<T> work) {
-        return CompletableFuture.supplyAsync(() -> {
-            try (Connection conn = this.dataSource.getConnection()) {
-                return work.run(conn);
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
-        });
+        try {
+            return CompletableFuture.supplyAsync(() -> {
+                try (Connection conn = this.dataSource.getConnection()) {
+                    return work.run(conn);
+                } catch (SQLException e) {
+                    throw new RuntimeException(e);
+                }
+            }, this.threads);
+        } catch (RejectedExecutionException e) {
+            return CompletableFuture.failedFuture(new IllegalStateException("The economy storage is closed", e));
+        }
     }
 
     @Override
@@ -129,7 +145,15 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
 
     @Override
     public CompletableFuture<Void> close() {
-        return CompletableFuture.runAsync(dataSource::close);
+        this.threads.shutdown();
+        return CompletableFuture.runAsync(() -> {
+            try {
+                this.threads.awaitTermination(CLOSE_SECONDS, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            this.dataSource.close();
+        });
     }
 
     @Override
@@ -212,8 +236,12 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
     @Override
     public CompletableFuture<Wallet> getWallet(String accountType, UUID accountUuid, int currencyId) {
         return async(conn -> {
+            Optional<Wallet> stored = readWallet(conn, accountType, accountUuid, currencyId);
+            if (stored.isPresent()) {
+                return stored.get();
+            }
             ensureWallet(conn, accountType, accountUuid, currencyId);
-            return readWallet(conn, accountType, accountUuid, currencyId);
+            return readWallet(conn, accountType, accountUuid, currencyId).orElseThrow();
         });
     }
 
@@ -226,17 +254,16 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
         }
     }
 
-    private Wallet readWallet(Connection conn, String accountType, UUID accountUuid, int currencyId) throws SQLException {
+    private Optional<Wallet> readWallet(Connection conn, String accountType, UUID accountUuid, int currencyId) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement(
                 "SELECT * FROM economy_wallet WHERE account_type = ? AND account_uuid = ? AND currency_id = ?")) {
             bindWalletKey(ps, 1, accountType, accountUuid, currencyId);
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return new Wallet(rs.getString("account_type"), readUuid(rs, "account_uuid"),
-                            rs.getInt("currency_id"), rs.getLong("amount"),
-                            readInstant(rs, "created_at"), readInstant(rs, "updated_at"));
-                }
-                throw new SQLException("Wallet retrieval failed.");
+                return rs.next()
+                        ? Optional.of(new Wallet(rs.getString("account_type"), readUuid(rs, "account_uuid"),
+                                rs.getInt("currency_id"), rs.getLong("amount"),
+                                readInstant(rs, "created_at"), readInstant(rs, "updated_at")))
+                        : Optional.empty();
             }
         }
     }
@@ -264,14 +291,44 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
 
             // Without the commit, the pool rolls back when the connection returns to it.
             conn.setAutoCommit(false);
-            List<Long> balances = applyChanges(conn, currencyId, changes, reference);
-            conn.commit();
-            return balances;
+            Applied applied = applyChanges(conn, currencyId, changes, reference);
+            try {
+                conn.commit();
+                return CompletableFuture.completedFuture(applied.balances());
+            } catch (SQLException e) {
+                if (!applied.newReceipt()) {
+                    throw e;
+                }
+                return balancesIfStored(applied.balances(), reference.transactionUuid(), e);
+            }
+        }).thenCompose(balances -> balances);
+    }
+
+    /**
+     * What a transaction did before its commit.
+     *
+     * @param newReceipt Whether it created the receipt, which then proves that it was stored.
+     */
+    private record Applied(List<Long> balances, boolean newReceipt) {
+    }
+
+    /** Looks on another connection whether a commit whose answer was lost had reached the database. */
+    private CompletableFuture<List<Long>> balancesIfStored(List<Long> balances, UUID transactionUuid, SQLException failure) {
+        return async(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement("SELECT 1 FROM economy_transactions WHERE transaction_uuid = ?")) {
+                bindUuid(ps, 1, transactionUuid);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        throw failure;
+                    }
+                    return balances;
+                }
+            }
         });
     }
 
     /** Updates the wallets, then writes the receipt and the log rows. */
-    private List<Long> applyChanges(Connection conn, int currencyId, List<BalanceChange> changes, TransactionReference reference) throws SQLException {
+    private Applied applyChanges(Connection conn, int currencyId, List<BalanceChange> changes, TransactionReference reference) throws SQLException {
         List<BalanceChange> ordered = new ArrayList<>(changes);
         ordered.sort(Comparator.comparing(BalanceChange::accountType).thenComparing(BalanceChange::accountUuid));
         try (PreparedStatement ps = conn.prepareStatement(
@@ -289,13 +346,13 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
         }
 
         BalanceChange first = changes.getFirst();
-        insertTransaction(conn, first.accountType(), first.accountUuid(), reference.transactionUuid());
+        boolean newReceipt = insertTransaction(conn, first.accountType(), first.accountUuid(), reference.transactionUuid());
         List<Long> balances = new ArrayList<>();
         for (BalanceChange change : changes) {
             insertLog(conn, change, currencyId, reference);
-            balances.add(readWallet(conn, change.accountType(), change.accountUuid(), currencyId).amount());
+            balances.add(readWallet(conn, change.accountType(), change.accountUuid(), currencyId).orElseThrow().amount());
         }
-        return balances;
+        return new Applied(balances, newReceipt);
     }
 
     @Override
@@ -310,16 +367,20 @@ public abstract class AbstractSqlEconomyDatabase implements IEconomyDatabase {
         });
     }
 
-    /** Creates the receipt log rows refer to unless it exists; does nothing without a transaction. */
-    private void insertTransaction(Connection conn, String accountType, UUID accountUuid, UUID transactionUuid) throws SQLException {
+    /**
+     * Creates the receipt log rows refer to unless it exists; does nothing without a transaction.
+     *
+     * @return Whether the receipt is new.
+     */
+    private boolean insertTransaction(Connection conn, String accountType, UUID accountUuid, UUID transactionUuid) throws SQLException {
         if (transactionUuid == null) {
-            return;
+            return false;
         }
         try (PreparedStatement ps = conn.prepareStatement(insertTransactionIfAbsentSql())) {
             bindUuid(ps, 1, transactionUuid);
             ps.setString(2, accountType);
             bindUuid(ps, 3, accountUuid);
-            ps.executeUpdate();
+            return ps.executeUpdate() > 0;
         }
     }
 

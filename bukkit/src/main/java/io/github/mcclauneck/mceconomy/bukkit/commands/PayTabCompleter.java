@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Tab completion for {@code /pay <player> <currency> <amount>}: online player
- * names, then transferable currency codes, then a few example amounts.
+ * Tab completion for {@code /pay <player> <currency> <amount>}: names of the online
+ * players the sender can see, then transferable currency codes, then a few example amounts.
  * Senders without {@link CommandPermissions#PAY} are offered nothing.
  */
 public class PayTabCompleter implements TabCompleter {
@@ -37,6 +37,7 @@ public class PayTabCompleter implements TabCompleter {
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
             return Bukkit.getOnlinePlayers().stream()
+                    .filter(player -> !(sender instanceof Player viewer) || viewer.canSee(player))
                     .map(Player::getName)
                     .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix))
                     .sorted()

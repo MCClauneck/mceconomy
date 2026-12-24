@@ -74,7 +74,15 @@ holds only while the stored balance covers it, and a transfer is one transaction
 | --- | --- |
 | SQLite, MySQL, PostgreSQL | One SQL transaction with conditional updates, wallets always in the same order. |
 | MongoDB | One multi-document transaction with conditional updates. Needs a replica set. |
-| Central server | One change at a time per game server, and the old balances are written back after a failure. The central server has no conditional update, so when two game servers change one wallet at the same moment, one change can be lost. |
+| Central server | One request that the server applies in one transaction. It has an operation id, so the plugin can send it again after a lost answer and the change still happens once. |
+
+The plugin has its own database threads, so a slow database does not hold up other plugins. When the
+server stops, the plugin waits up to 10 seconds for changes that are still running. When MySQL or
+PostgreSQL loses the connection at the end of a change, the plugin looks up the transaction receipt
+before it reports a failure.
+
+An unknown `database.type` stops the plugin with a clear message, so a typing mistake never opens a
+second, empty economy.
 
 ## Balance GUI
 

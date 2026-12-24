@@ -4,6 +4,7 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.github.mcclauneck.mceconomy.api.models.Currency;
 import io.github.mcclauneck.mceconomy.common.database.sql.AbstractSqlEconomyDatabase;
+import io.github.mcengine.mclibs.common.MCLibsProvider;
 import io.github.mcengine.mclibs.common.sql.SharedAccounts;
 
 import java.sql.Connection;
@@ -29,14 +30,15 @@ public class MCEconomyPostgreSQL extends AbstractSqlEconomyDatabase {
      * @param database The database name.
      * @param username The database user username.
      * @param password The database user password.
+     * @param verifyTls Whether to refuse a server without a valid certificate for the host.
      */
-    public MCEconomyPostgreSQL(String host, int port, String database, String username, String password) {
-        super(createDataSource(host, port, database, username, password), SharedAccounts.POSTGRESQL);
+    public MCEconomyPostgreSQL(String host, int port, String database, String username, String password, boolean verifyTls) {
+        super(createDataSource(host, port, database, username, password, verifyTls), SharedAccounts.POSTGRESQL);
     }
 
-    private static HikariDataSource createDataSource(String host, int port, String database, String username, String password) {
+    private static HikariDataSource createDataSource(String host, int port, String database, String username, String password, boolean verifyTls) {
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl("jdbc:postgresql://" + host + ":" + port + "/" + database);
+        config.setJdbcUrl(MCLibsProvider.postgresqlUrl(host, port, database, verifyTls));
         config.setDriverClassName("org.postgresql.Driver");
         config.setUsername(username);
         config.setPassword(password);

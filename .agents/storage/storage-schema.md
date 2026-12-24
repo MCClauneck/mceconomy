@@ -12,7 +12,7 @@ source-paths:
   - common/src/main/java/io/github/mcclauneck/mceconomy/common/database/
   - bukkit/src/main/java/io/github/mcclauneck/mceconomy/bukkit/database/EconomyDatabaseFactory.java
   - api/src/main/java/io/github/mcclauneck/mceconomy/api/database/IEconomyDatabase.java
-updated: 2026-12-22
+updated: 2026-12-25
 ---
 
 # Storage Schema
@@ -21,7 +21,7 @@ Every backend implements `api/.../api/database/IEconomyDatabase`; the SQL ones s
 
 ## Backend Selection
 
-`bukkit/.../bukkit/database/EconomyDatabaseFactory` reads `database.type` from `config.yml` (default `sqlite`). Values: `sqlite`, `mysql`, `postgresql`, `mongodb`, and `central` (the remote server under `central_server.url`, `central_server.token`, `central_server.timeout_seconds`). MCLibs provides every driver. Each backend lives in `common/.../database/{sqlite,mysql,postgresql,mongodb}`; `central` is `common/.../central/MCEconomyAPI` over the MCLibs `CentralHttpClient`. The plugin calls `initialize()` once; constructors only open the connection.
+`bukkit/.../bukkit/database/EconomyDatabaseFactory` reads `database.type` from `config.yml` (default `sqlite`). Values: `sqlite`, `mysql`, `postgresql`, `mongodb`, and `central` (the remote server under `central_server.url`, `central_server.token`, `central_server.timeout_seconds`). `postgres` and `mongo` are aliases, and any other value stops the plugin. `ssl` in the `mysql` and `postgresql` blocks makes the driver check the certificate; the addresses come from `MCLibsProvider.mysqlUrl` and `postgresqlUrl`. MCLibs provides every driver. Each backend lives in `common/.../database/{sqlite,mysql,postgresql,mongodb}`; `central` is `common/.../central/MCEconomyAPI` over the MCLibs `CentralHttpClient`. The plugin calls `initialize()` once; constructors only open the connection.
 
 ## Tables
 
@@ -44,7 +44,10 @@ Every backend implements `api/.../api/database/IEconomyDatabase`; the SQL ones s
 - Never compute a new balance from one read earlier. The update holds its own condition (`amount BETWEEN` the limits of `BalanceChange`), and the refusal comes from zero matched rows.
 - SQL backends share the implementation in `AbstractSqlEconomyDatabase`. It creates missing rows before the transaction and updates wallets in a fixed order, so opposite transfers do not deadlock.
 - MongoDB uses `withTransaction`, so `initialize()` refuses a deployment that is not a replica set or a sharded cluster.
-- `central` cannot be atomic across game servers: see [[known-issues]].
+- `central` sends one `change_balances` action with a new operation id. `RepeatedChange` sends the same request again, up to four times, after no answer, a 429 or a 5xx, and the server applies the id once. Never undo a change from the client. `insertLog` is a change of 0 with a log.
+- Each database backend has its own daemon threads, one per connection. `close()` waits up to 10 seconds for them, or for the running central requests.
+- A failed SQL commit is looked up by its receipt before it is reported, when the change created that receipt.
+- `getWallet` reads first and creates the row only when it is missing.
 - An insufficient balance must reach the caller as `IllegalStateException`; `PayCommand` and other plugins rely on it.
 
 ^balance-changes
