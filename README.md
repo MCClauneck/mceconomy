@@ -64,7 +64,7 @@ transaction and log row references it. See [`wiki/system.md`](wiki/system.md#sto
 ## Developer API
 
 Third-party plugins integrate with MCEconomy through the published `api`, `common`, and
-`bukkit` libraries and the `MCEconomyProvider`. See the developer guide in
+`bukkit` libraries. `MCEconomyProvider`, loaded from Bukkit's services manager, is the whole API. See the developer guide in
 [`wiki/api.md`](wiki/api.md) for dependency setup, the provider method reference, and the
 Bukkit events (including how to cancel giving money to a player).
 

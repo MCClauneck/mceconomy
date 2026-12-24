@@ -11,224 +11,248 @@ import io.github.mcclauneck.mceconomy.common.currency.DefaultCurrencies;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * The central provider orchestrating all economy operations.
+ * The API of MCEconomy. Other plugins and the commands, menus, listeners and AI tools of
+ * MCEconomy all call this class, and its Javadoc is the only description of each function.
  * <p>
- * It is the one entry point other plugins call, and a facade over the parts
- * that do the work: the {@link CurrencyRegistry} (the currency cache and the
- * configured currencies), the {@link BalanceLedger} (logged balance changes),
- * and the {@link IEconomyDatabase} for accounts and raw log rows.
+ * MCEconomy registers one instance with Bukkit's services manager while it is enabled:
+ * {@code getServer().getServicesManager().load(MCEconomyProvider.class)}.
+ * <p>
+ * It holds no logic: {@link CurrencyRegistry} keeps the currencies, {@link BalanceLedger} changes
+ * balances and {@link IEconomyDatabase} stores them. A {@link CompletableFuture} fails with the
+ * cause wrapped in a {@code CompletionException} in {@code whenComplete} and {@code exceptionally}.
  */
 public class MCEconomyProvider {
 
     /**
-     * The built-in fallback currencies used only when the configuration does not
-     * supply any. The keys are the unique currency system codes and the values
-     * their definitions. Insertion order is preserved so currencies are created
-     * in a predictable order. Server owners are expected to manage the real list
-     * through {@code config.yml}; this constant exists purely as a safety net.
+     * The currencies used when the configuration gives none, keyed by system code, in creation order.
+     * Read only.
      */
-    public static final Map<String, CurrencyDefinition> DEFAULT_CURRENCIES = DefaultCurrencies.DEFINITIONS;
+public static final Map<String, CurrencyDefinition> DEFAULT_CURRENCIES = DefaultCurrencies.DEFINITIONS;
 
     private final IEconomyDatabase database;
     private final CurrencyRegistry currencies;
     private final BalanceLedger ledger;
 
     /**
-     * Constructs the MCEconomyProvider using the built-in fallback currencies.
-     * @param database The database implementation.
+     * Creates a provider with {@link #DEFAULT_CURRENCIES}. MCEconomy creates and registers the
+     * provider of a server itself, so other plugins load that one and do not construct their own.
+     *
+     * @param database the storage, not {@code null}
+     * @throws NullPointerException when {@code database} is {@code null}
      */
-    public MCEconomyProvider(IEconomyDatabase database) {
+public MCEconomyProvider(IEconomyDatabase database) {
         this(database, null);
     }
 
     /**
-     * Constructs the MCEconomyProvider with a configurable set of currencies.
-     * <p>
-     * When {@code managedCurrencies} is {@code null} or empty the built-in
-     * {@link #DEFAULT_CURRENCIES} are used instead, ensuring the economy always
-     * has at least one currency to work with.
+     * Creates a provider with the currencies of the configuration.
      *
-     * @param database The database implementation.
-     * @param managedCurrencies The configured currencies keyed by system code,
-     *                          typically parsed from {@code config.yml}.
+     * @param database the storage, not {@code null}
+     * @param managedCurrencies the configured currencies keyed by system code, {@code null} or empty
+     *                          for {@link #DEFAULT_CURRENCIES}
+     * @throws NullPointerException when {@code database} is {@code null}
      */
-    public MCEconomyProvider(IEconomyDatabase database, Map<String, CurrencyDefinition> managedCurrencies) {
-        this.database = database;
+public MCEconomyProvider(IEconomyDatabase database, Map<String, CurrencyDefinition> managedCurrencies) {
+        this.database = Objects.requireNonNull(database, "database");
         this.currencies = new CurrencyRegistry(database, managedCurrencies);
         this.ledger = new BalanceLedger(database);
     }
 
     /**
-     * Shuts down the provider and closes database connections.
-     * @return A CompletableFuture representing the shutdown process.
+     * Closes the storage. Only MCEconomy calls this, when it is disabled. Safe on a game thread,
+     * though MCEconomy waits for it there while the server stops.
+     *
+     * @return completes when the storage is closed
      */
-    public CompletableFuture<Void> shutdown() {
+public CompletableFuture<Void> shutdown() {
         return this.database.close();
     }
 
     /**
-     * Caches all currencies from the database into memory.
-     * @return A CompletableFuture.
+     * Reads every stored currency into the memory cache, replacing it. MCEconomy does this when it
+     * is enabled. Safe on a game thread.
+     *
+     * @return completes when the cache is filled, or fails when the storage cannot be read
      */
-    public CompletableFuture<Void> loadCurrencies() {
+public CompletableFuture<Void> loadCurrencies() {
         return this.currencies.load();
     }
 
     /**
-     * Gets a cached currency by its system code.
-     * @param systemCode The currency system code.
-     * @return The Currency object or null if not found.
+     * Looks a currency up in the memory cache. Safe on a game thread.
+     *
+     * @param systemCode the system code such as {@code "coin"}, in any case, not {@code null}
+     * @return the currency, or {@code null} when there is none with that code
+     * @throws NullPointerException when {@code systemCode} is {@code null}
      */
-    public Currency getCurrency(String systemCode) {
+public Currency getCurrency(String systemCode) {
         return this.currencies.get(systemCode);
     }
 
     /**
-     * Retrieves all cached currencies.
-     * @return A list of all loaded currencies.
+     * Lists every cached currency in no particular order. Safe on a game thread.
+     *
+     * @return a new list, empty before the currencies are loaded
      */
-    public List<Currency> getCurrencies() {
+public List<Currency> getCurrencies() {
         return this.currencies.all();
     }
 
     /**
-     * Returns the cached currencies in a stable display order: the configured
-     * (managed) currencies first, in configuration order, then any remaining
-     * database currencies sorted by system code.
+     * Lists every cached currency in the order to show them: the configured ones first, in
+     * configuration order, then the rest sorted by system code. Safe on a game thread.
      *
-     * @return The currencies in display order.
+     * @return a new list, empty before the currencies are loaded
      */
-    public List<Currency> getCurrenciesInDisplayOrder() {
+public List<Currency> getCurrenciesInDisplayOrder() {
         return this.currencies.displayOrder();
     }
 
     /**
-     * Ensures that every managed currency exists and matches its configured
-     * definition, creating missing currencies and updating the display name or
-     * transferability of currencies whose configuration changed.
-     * <p>
-     * The managed currencies come from the configuration, so adding, removing, renaming, or
-     * (un)locking entries in {@code config.yml} changes which currencies are
-     * guaranteed to exist and how they behave. Out-of-date currencies are
-     * determined from the in-memory cache, so {@link #loadCurrencies()} should
-     * have completed at least once beforehand. If any currencies are written the
-     * cache is refreshed afterwards. When every managed currency is already up
-     * to date no database calls are made.
+     * Creates each configured currency that is missing and updates the display name or
+     * transferability of one whose configuration changed. MCEconomy does this when it is enabled.
+     * It compares with the cache, so {@link #loadCurrencies()} must have completed first. Safe on a
+     * game thread.
      *
-     * @return A CompletableFuture that completes once all managed currencies exist.
+     * @return completes when every configured currency is stored and cached, or fails when the
+     *         storage cannot be written
      */
-    public CompletableFuture<Void> ensureDefaultCurrencies() {
+public CompletableFuture<Void> ensureDefaultCurrencies() {
         return this.currencies.ensureManaged();
     }
 
     /**
-     * Explicitly creates an economy account.
-     * @param accountType The type of account.
-     * @param accountUuid The unique UUID of the account.
-     * @return A CompletableFuture containing the account.
+     * Creates an account, or returns it when it exists. No other function needs this first. Safe on
+     * a game thread.
+     *
+     * @param accountType the kind of owner, for a player {@code AccountTypes.PLAYER} of MCLibs
+     * @param accountUuid the UUID of the owner, for a player the player UUID
+     * @return the account, or fails when the storage cannot be written
      */
-    public CompletableFuture<Account> createAccount(String accountType, UUID accountUuid) {
+public CompletableFuture<Account> createAccount(String accountType, UUID accountUuid) {
         return this.database.createAccount(accountType, accountUuid);
     }
 
     /**
-     * Retrieves the current balance for an account's wallet.
-     * @param accountType The type of account.
-     * @param accountUuid The unique UUID of the account.
-     * @param currency The currency object.
-     * @return A CompletableFuture containing the current balance.
+     * Reads one balance. A missing account or wallet is created with balance 0. Safe on a game
+     * thread; the future completes on another thread.
+     *
+     * @param accountType the kind of owner, for a player {@code AccountTypes.PLAYER} of MCLibs
+     * @param accountUuid the UUID of the owner, for a player the player UUID
+     * @param currency a currency from {@link #getCurrency}, {@code null} gives 0
+     * @return the balance, or fails when the storage cannot be read
      */
-    public CompletableFuture<Long> getBalance(String accountType, UUID accountUuid, Currency currency) {
+public CompletableFuture<Long> getBalance(String accountType, UUID accountUuid, Currency currency) {
         return this.ledger.balance(accountType, accountUuid, currency);
     }
 
     /**
-     * Sets an absolute balance for an account's wallet and logs the difference.
-     * @param accountType The type of account.
-     * @param accountUuid The unique UUID of the account.
-     * @param currency The currency object.
-     * @param newBalance The exact new balance to set.
-     * @param scope The reason/scope for the transaction.
-     * @param transactionUuid The UUID that groups the log rows of this transaction.
-     * @param referenceType The type of action generating the change.
-     * @param referenceId The specific reference ID.
-     * @return A CompletableFuture containing the new balance.
+     * Sets a balance to an exact value and logs the difference. Nothing is logged when the balance
+     * is already that value. A change another caller makes between the read and the write is kept,
+     * so the result can differ from {@code newBalance}. Fires no Bukkit event. Safe on a game
+     * thread; the future completes on another thread.
+     *
+     * @param accountType the kind of owner, for a player {@code AccountTypes.PLAYER} of MCLibs
+     * @param accountUuid the UUID of the owner, for a player the player UUID
+     * @param currency a currency from {@link #getCurrency}, not {@code null}
+     * @param newBalance the wanted balance, 0 or more
+     * @param scope the scope the log row is written under
+     * @param transactionUuid groups the log rows of one operation, or {@code null} for none. It does not stop a repeated call
+     * @param referenceType the kind of action behind the change, such as {@code "shop"}
+     * @param referenceId the specific action
+     * @return the new balance, or fails with {@link IllegalStateException} when another caller took
+     *         too much in between, or with another exception when the storage fails
+     * @throws IllegalArgumentException when {@code newBalance} is negative
      */
-    public CompletableFuture<Long> setBalance(String accountType, UUID accountUuid, Currency currency, long newBalance, LogScope scope, UUID transactionUuid, String referenceType, String referenceId) {
+public CompletableFuture<Long> setBalance(String accountType, UUID accountUuid, Currency currency, long newBalance, LogScope scope, UUID transactionUuid, String referenceType, String referenceId) {
         return this.ledger.set(accountType, accountUuid, currency, newBalance, scope, transactionUuid, referenceType, referenceId);
     }
 
     /**
-     * Adds currency to an account's wallet and logs the transaction.
-     * @param accountType The type of account.
-     * @param accountUuid The unique UUID of the account.
-     * @param currency The currency object.
-     * @param amount The amount to add.
-     * @param scope The reason/scope for adding (e.g. RECEIVE).
-     * @param transactionUuid The UUID that groups the log rows of this transaction.
-     * @param referenceType The type of action generating the addition.
-     * @param referenceId The specific reference ID.
-     * @return A CompletableFuture containing the new balance.
+     * Adds to a balance and writes a log row. A missing wallet is created. Fires no Bukkit event.
+     * Safe on a game thread; the future completes on another thread.
+     *
+     * @param accountType the kind of owner, for a player {@code AccountTypes.PLAYER} of MCLibs
+     * @param accountUuid the UUID of the owner, for a player the player UUID
+     * @param currency a currency from {@link #getCurrency}, not {@code null}
+     * @param amount the amount to add, 0 or more
+     * @param scope the scope the log row is written under
+     * @param transactionUuid groups the log rows of one operation, or {@code null} for none. It does not stop a repeated call
+     * @param referenceType the kind of action behind the change, such as {@code "shop"}
+     * @param referenceId the specific action
+     * @return the new balance, or fails with {@link ArithmeticException} when the balance would pass
+     *         {@link Long#MAX_VALUE}, or with another exception when the storage fails
+     * @throws IllegalArgumentException when {@code amount} is negative
      */
-    public CompletableFuture<Long> addBalance(String accountType, UUID accountUuid, Currency currency, long amount, LogScope scope, UUID transactionUuid, String referenceType, String referenceId) {
+public CompletableFuture<Long> addBalance(String accountType, UUID accountUuid, Currency currency, long amount, LogScope scope, UUID transactionUuid, String referenceType, String referenceId) {
         return this.ledger.add(accountType, accountUuid, currency, amount, scope, transactionUuid, referenceType, referenceId);
     }
 
     /**
-     * Removes currency from an account's wallet and logs the transaction.
-     * @param accountType The type of account.
-     * @param accountUuid The unique UUID of the account.
-     * @param currency The currency object.
-     * @param amount The amount to remove.
-     * @param scope The reason/scope for removal (e.g. SPEND).
-     * @param transactionUuid The UUID that groups the log rows of this transaction.
-     * @param referenceType The type of action generating the removal.
-     * @param referenceId The specific reference ID.
-     * @return A CompletableFuture containing the new balance, or exceptionally completes if insufficient funds.
+     * Takes from a balance and writes a log row with the negated amount. Check and change are one
+     * step, so the balance never goes below 0. Fires no Bukkit event. Safe on a game thread; the
+     * future completes on another thread.
+     *
+     * @param accountType the kind of owner, for a player {@code AccountTypes.PLAYER} of MCLibs
+     * @param accountUuid the UUID of the owner, for a player the player UUID
+     * @param currency a currency from {@link #getCurrency}, not {@code null}
+     * @param amount the amount to take, 0 or more
+     * @param scope the scope the log row is written under
+     * @param transactionUuid groups the log rows of one operation, or {@code null} for none. It does not stop a repeated call
+     * @param referenceType the kind of action behind the change, such as {@code "shop"}
+     * @param referenceId the specific action
+     * @return the new balance, or fails with {@link IllegalStateException} when the balance is too
+     *         low, or with another exception when the storage fails. A failure changes nothing, except
+     *         on the {@code central} storage, which is not atomic across game servers
+     * @throws IllegalArgumentException when {@code amount} is negative
      */
-    public CompletableFuture<Long> removeBalance(String accountType, UUID accountUuid, Currency currency, long amount, LogScope scope, UUID transactionUuid, String referenceType, String referenceId) {
+public CompletableFuture<Long> removeBalance(String accountType, UUID accountUuid, Currency currency, long amount, LogScope scope, UUID transactionUuid, String referenceType, String referenceId) {
         return this.ledger.remove(accountType, accountUuid, currency, amount, scope, transactionUuid, referenceType, referenceId);
     }
 
     /**
-     * Transfers currency from one account to another securely.
-     * <p>
-     * Non-transferable currencies (where {@link Currency#transferable()} is
-     * {@code false}, mirroring the {@code is_transferable} column) can never
-     * move between accounts: the returned future completes exceptionally with
-     * an {@link IllegalStateException} without touching any balance.
-     * @param fromAccountType The account type of the sender.
-     * @param fromAccountUuid The UUID of the sender.
-     * @param toAccountType The account type of the receiver.
-     * @param toAccountUuid The UUID of the receiver.
-     * @param currency The currency object.
-     * @param amount The amount to transfer.
-     * @param transactionUuid A unique UUID for this transaction.
-     * @param referenceType The type of reference (e.g. "player_transfer").
-     * @param referenceId The specific reference ID.
-     * @return A CompletableFuture returning true if successful, exceptionally completes otherwise.
+     * Moves an amount between two accounts: a {@code send} debit and a {@code receive} credit, both
+     * or neither (not guaranteed across game servers on the {@code central} storage). Fires no
+     * Bukkit event. Safe on a game thread; the future completes on another thread.
+     *
+     * @param fromAccountType the kind of the paying account
+     * @param fromAccountUuid the UUID of the paying account
+     * @param toAccountType the kind of the receiving account
+     * @param toAccountUuid the UUID of the receiving account
+     * @param currency a currency from {@link #getCurrency}, not {@code null}
+     * @param amount the amount to move, more than 0
+     * @param transactionUuid groups the log rows of one operation, or {@code null} for none. It does not stop a repeated call
+     * @param referenceType the kind of action behind the change, such as {@code "player_transfer"}
+     * @param referenceId the specific action
+     * @return {@code true}, or fails with {@link IllegalStateException} when the currency is not
+     *         transferable or the balance is too low, with {@link ArithmeticException} when the
+     *         receiver would pass {@link Long#MAX_VALUE}, or with another exception when the storage fails
+     * @throws IllegalArgumentException when {@code amount} is not positive
      */
-    public CompletableFuture<Boolean> transferBalance(String fromAccountType, UUID fromAccountUuid, String toAccountType, UUID toAccountUuid, Currency currency, long amount, UUID transactionUuid, String referenceType, String referenceId) {
+public CompletableFuture<Boolean> transferBalance(String fromAccountType, UUID fromAccountUuid, String toAccountType, UUID toAccountUuid, Currency currency, long amount, UUID transactionUuid, String referenceType, String referenceId) {
         return this.ledger.transfer(fromAccountType, fromAccountUuid, toAccountType, toAccountUuid, currency, amount, transactionUuid, referenceType, referenceId);
     }
 
     /**
-     * Logs an economic action to the database.
-     * @param accountType The account type.
-     * @param accountUuid The account UUID.
-     * @param scope The action scope (e.g., SPEND, RECEIVE).
-     * @param currency The currency.
-     * @param amount The transaction amount.
-     * @param transactionUuid Unique transaction ID (can be null).
-     * @param referenceType The reference action type.
-     * @param referenceId The reference ID.
-     * @return A CompletableFuture.
+     * Writes one log row without changing any balance. The balance functions log by themselves, so
+     * this is for an action that moved no money here. Safe on a game thread.
+     *
+     * @param accountType the kind of owner, for a player {@code AccountTypes.PLAYER} of MCLibs
+     * @param accountUuid the UUID of the owner, for a player the player UUID
+     * @param scope the scope of the row
+     * @param currency a currency from {@link #getCurrency}, not {@code null}
+     * @param amount the signed amount of the row
+     * @param transactionUuid groups the log rows of one operation, or {@code null} for none
+     * @param referenceType the kind of action, such as {@code "shop"}
+     * @param referenceId the specific action
+     * @return completes when the row is written, or fails when the storage cannot be written
      */
-    public CompletableFuture<Void> insertLog(String accountType, UUID accountUuid, LogScope scope, Currency currency, long amount, UUID transactionUuid, String referenceType, String referenceId) {
+public CompletableFuture<Void> insertLog(String accountType, UUID accountUuid, LogScope scope, Currency currency, long amount, UUID transactionUuid, String referenceType, String referenceId) {
         return this.database.insertLog(accountType, accountUuid, scope, currency.id(), amount, transactionUuid, referenceType, referenceId);
     }
 }

@@ -117,8 +117,11 @@ or the remote central API).
 
 ### 2.1 Obtain the provider
 
+`MCEconomyProvider` is the whole API, in one file, and its Javadoc describes each function. The
+provider fires no Bukkit event: see [§3](#3-bukkit-integration).
+
 MCEconomy registers its one `MCEconomyProvider` with Bukkit's services manager when it
-enables, on SpigotMC, PaperMC and Folia alike:
+enables and unregisters it when it is disabled, on SpigotMC, PaperMC and Folia alike:
 
 ```java
 import io.github.mcclauneck.mceconomy.common.MCEconomyProvider;
