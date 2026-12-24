@@ -5,6 +5,7 @@ main: io.github.mcclauneck.mceconomy.bukkit.MCEconomyPlugin
 api-version: '1.20'
 folia-supported: true
 author: MCClauneck
+website: https://github.com/MCClauneck/mceconomy
 description: A universal plugin for SpigotMC, PaperMC, and FoliaMC
 
 # MCLibs holds the code MCEngine family plugins share.
@@ -21,6 +22,10 @@ commands:
     description: Pay another player.
     usage: /pay <player> <currency> <amount>
     permission: mcclauneck.mceconomy.command.pay
+  mceconomy:
+    description: Check for a newer version of MCEconomy.
+    usage: /mceconomy version check
+    permission: mcclauneck.mceconomy.command.version
 
 permissions:
   mcclauneck.mceconomy.tool.*:
@@ -42,6 +47,7 @@ permissions:
       mcclauneck.mceconomy.tool.*: true
       mcclauneck.mceconomy.command.balance: true
       mcclauneck.mceconomy.command.pay: true
+      mcclauneck.mceconomy.command.version: true
 
   mcclauneck.mceconomy.command.balance:
     description: Open your own balance GUI with /balance.
@@ -50,3 +56,7 @@ permissions:
   mcclauneck.mceconomy.command.pay:
     description: Pay another player from your own account with /pay.
     default: true
+
+  mcclauneck.mceconomy.command.version:
+    description: Check for a newer version with /mceconomy version check
+    default: op

@@ -76,24 +76,33 @@ Bukkit events (including how to cancel giving money to a player).
 
 ## Commands
 
-Both commands are available to every player by default, and both operate on the player's own
-account:
+`/balance` and `/pay` are available to every player by default, and both operate on the
+player's own account:
 
 | Command | Permission | Description |
 | --- | --- | --- |
 | `/balance` | `mcclauneck.mceconomy.command.balance` | Opens a paged GUI showing the account's balance for every currency, one custom head per currency (texture configurable per currency). The window sizes itself to the currencies on the page, growing one row for every nine currencies and padding leftover slots with a black glass pane. |
 | `/pay <player> <currency> <amount>` | `mcclauneck.mceconomy.command.pay` | Pays another player's account. The transfer is atomic (on every backend except `central`) and fully logged (`send` and `receive` log rows plus a transaction receipt), and non-transferable currencies are rejected. |
+| `/mceconomy version check` | `mcclauneck.mceconomy.command.version` | Checks for a newer version, see [Version check](#version-check). |
 
 ### Permissions
 
 Every node is declared in `plugin.yml`. MCEconomy has no administrative
-command: neither command can touch another player's balance beyond the sender's own payment.
+command: no command can touch another player's balance beyond the sender's own payment.
 
 | Node | Default | Grants |
 | --- | --- | --- |
 | `mcclauneck.mceconomy.command.balance` | `true` | `/balance` — the sender's own balances. Revoke it to hide the GUI from a group. |
 | `mcclauneck.mceconomy.command.pay` | `true` | `/pay` and its tab completion — paying from the sender's own account. Revoke it to stop a group from sending money. |
+| `mcclauneck.mceconomy.command.version` | `op` | `/mceconomy version check`. |
 | `mcclauneck.mceconomy.*` | `op` | Every node above. |
+
+### Version check
+
+`/mceconomy version check` compares the running version with the newest `v{version}` tag of
+[MCClauneck/mceconomy](https://github.com/MCClauneck/mceconomy) and tells you the result. The plugin does the same
+once after every server start, and writes the result to the server log. A `/reload` does not
+repeat it. The command needs `mcclauneck.mceconomy.command.version`, which operators have by default.
 
 ## Configuration
 

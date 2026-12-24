@@ -23,6 +23,7 @@ updated: 2026-12-24
 - MCAgents tools `economy_get_my_balances` and `economy_list_currencies` with permission nodes: complete, see [[mcagents-tools]].
 - Universal engine jar detecting Spigot, Paper or Folia at enable: complete, see [[gradle-build]].
 - Publish and Release workflows gated on `release/{version}` merges: complete, see [[release-workflows]].
+- `/mceconomy version check` and one check after every server start, through `PluginVersions` of MCLibs.
 
 ## Build and Test Health
 

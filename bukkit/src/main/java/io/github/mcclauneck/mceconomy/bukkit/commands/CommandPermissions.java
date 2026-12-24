@@ -17,6 +17,11 @@ public final class CommandPermissions {
     /** {@code /pay} — pay another player from the sender's own account. Default {@code true}. */
     public static final String PAY = "mcclauneck.mceconomy.command.pay";
 
+    /**
+     * Check for a newer version with {@code /mceconomy version check}.
+     */
+    public static final String VERSION = "mcclauneck.mceconomy.command.version";
+
     private CommandPermissions() {
     }
 }
