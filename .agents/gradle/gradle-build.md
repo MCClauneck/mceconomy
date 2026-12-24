@@ -23,7 +23,7 @@ The convention plugin supplies almost everything; a module has a `build.gradle` 
 
 ## The Convention Plugin
 
-- The root `build.gradle` applies `io.github.mcengine.build-logic` `0.3.0` from the Gradle Plugin Portal and sets `pluginName = 'MCEconomy'` and `packageRepositories = ['MCEngine/plugin-libs']`, which adds the GitHub Packages registry of MCLibs.
+- The root `build.gradle` applies `io.github.mcengine.build-logic` `0.4.1` from the Gradle Plugin Portal and sets `pluginName = 'MCEconomy'` and `packageRepositories = ['MCEngine/plugin-libs']`, which adds the GitHub Packages registry of MCLibs.
 - The plugin supplies group and version from `gradle.properties`, the repositories, the Java 25 toolchain, UTF-8, JUnit Jupiter, the server APIs, the dependencies of `bukkit` and `platforms/engine` on the other modules, Shadow, and GitHub Packages publishing.
 - Do not repeat its settings in a module.
 - Every module that uses MCLibs declares `io.github.mcengine:plugin-libs-*` as `compileOnly`: [[0006-shared-code-from-mclibs]].

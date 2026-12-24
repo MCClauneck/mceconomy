@@ -27,7 +27,7 @@ import java.util.concurrent.CompletionException;
 
 /**
  * Remote implementation of the Economy Database backed by the MCEngine
- * server-expressjs central API.
+ * server-axum central API.
  * <p>
  * Instead of talking to a local relational store, this backend forwards every
  * operation to the {@code POST /api/economy} endpoint over HTTP. It implements

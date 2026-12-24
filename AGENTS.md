@@ -15,10 +15,10 @@ updated: 2026-12-04
 
 ## Tech Stack
 
-- Java 25 toolchain, set by the `io.github.mcengine.build-logic` `0.3.0` convention plugin (`build.gradle`).
+- Java 25 toolchain, set by the `io.github.mcengine.build-logic` `0.4.1` convention plugin (`build.gradle`).
 - Gradle multi-module build through the wrapper (`settings.gradle`, `gradle.properties`).
-- Server APIs 26.3: `spigot-api` and `folia-api`; Shadow for the universal jar.
-- HikariCP, SQLite JDBC and the MongoDB sync driver as runtime libraries; JUnit Jupiter for tests.
+- Server APIs: `spigot-api` 26.4 and `folia-api` 26.3, the newest Folia has; Shadow for the universal jar.
+- HikariCP and the SQLite, MySQL, PostgreSQL and MongoDB drivers, provided by MCLibs; JUnit Jupiter for tests.
 - GitHub Actions calling the shared `MCEngine/actions` workflows.
 
 ## Repository Map

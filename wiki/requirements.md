@@ -8,17 +8,16 @@ plugin extension for the Bukkit family of Minecraft servers, not a standalone ap
 - A **Java 25** runtime on the server that runs the plugin.
 - A **SpigotMC**, **PaperMC**, or **Folia** server on `api-version` `1.20` or newer. The
   same jar runs on all three.
-- The **MCLibs** plugin, 0.1.0 or newer.
+- The **MCLibs** plugin, 0.4.0 or newer. It also brings HikariCP and the SQLite, MySQL, PostgreSQL
+  and MongoDB drivers, which the server downloads on the first start.
 - **MCAgents** 7.0.0 or newer, only for the AI tools and `global` agent settings.
-- Runtime database drivers, declared in `plugin.yml` and downloaded by the server
-  (HikariCP and the SQLite, MySQL, PostgreSQL and MongoDB drivers).
 - A database backend. **SQLite** is the default and needs no external service. **MySQL**,
   **PostgreSQL**, **MongoDB**, and the **central** backend are used only when selected.
   MongoDB must run as a replica set; one member is enough.
 
 ## Build requirements
 
-- The bundled **Gradle wrapper** (Gradle 9.5.0). No system Gradle is required.
+- The bundled **Gradle wrapper** (Gradle 9.9.4). No system Gradle is required.
 - A **Java 25** toolchain. Gradle auto provisions it through the foojay resolver when it is not
   already installed.
 - **GitHub Packages credentials**, to resolve the MCLibs libraries and to publish. See
