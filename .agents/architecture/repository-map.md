@@ -38,7 +38,7 @@ Where each part of the code lives. Facts a human contributor also needs live in 
 | `api/` | Pure-Java contracts: `database/IEconomyDatabase` and `models/` (`Account`, `BalanceChange`, `Currency`, `CurrencyDefinition`, `LogScope`, `TransactionReference`, `Wallet`). |
 | `common/` | `MCEconomyProvider` (the one API file), `balance/BalanceLedger`, `currency/` (`CurrencyRegistry`, `DefaultCurrencies`), `database/` (SQLite, MySQL, PostgreSQL, MongoDB, and `sql/` with `AbstractSqlEconomyDatabase`), `central/MCEconomyAPI`. |
 | `tools/` | Pure-Java MCAgents AI tools: `EconomyToolPort`, `EconomyTools`, `PlayerGuard`, `ListCurrenciesTool`, `GetMyBalancesTool`. |
-| `bukkit/` | `MCEconomyPlugin`, the entry point on every server. Subpackages: `commands/` (`BalanceCommand`, `PayCommand`, `PayTabCompleter`, `CommandPermissions`, `CommandRegistrar`), `gui/` (`BalanceGui` and its holder, listener, entry), `event/` (`EconomyTransactionEvent`, `EconomyWalletUpdateEvent`), `config/CurrencyConfig`, `database/EconomyDatabaseFactory`, `listener/PlayerAccountListener`, `agents/BukkitEconomyToolPort`. |
+| `bukkit/` | `MCEconomyLifecycle`, which the plugin class starts on every server. Subpackages: `commands/` (`BalanceCommand`, `PayCommand`, `PayTabCompleter`, `CommandPermissions`, `CommandRegistrar`), `gui/` (`BalanceGui` and its holder, listener, entry), `event/` (`EconomyTransactionEvent`, `EconomyWalletUpdateEvent`), `config/CurrencyConfig`, `database/EconomyDatabaseFactory`, `listener/PlayerAccountListener`, `agents/BukkitEconomyToolPort`. |
 | `platforms/engine/` | The universal jar: `plugin.yml`, `config.yml` and `PluginDescriptorTest`. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `skills/` | Public skills for other plugins, one folder per job. |
@@ -46,7 +46,8 @@ Where each part of the code lives. Facts a human contributor also needs live in 
 
 ## Entry Points
 
-`io.github.mcclauneck.mceconomy.bukkit.MCEconomyPlugin` on SpigotMC, PaperMC and Folia. The
+`io.github.mcclauneck.mceconomy.bukkit.MCEconomyPlugin` on SpigotMC, PaperMC and Folia. It only
+starts and stops `MCEconomyLifecycle`, which wires everything. The
 MCLibs scheduler reaches the right thread on each.
 
 ## Tests

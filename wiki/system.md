@@ -17,7 +17,7 @@ Dependency direction: `api` ← `common` ← `bukkit` ← `engine`, and `api` �
 
 ## Servers
 
-One class, `MCEconomyPlugin`, is the entry point on SpigotMC, PaperMC and Folia. Work on a player
+One class, `MCEconomyLifecycle`, starts and stops the plugin on SpigotMC, PaperMC and Folia. Work on a player
 goes through the scheduler of the MCLibs plugin, which reaches the main thread on Spigot and Paper
 and the player's region thread on Folia. MCLibs also supplies the tool contract MCAgents calls
 and the head textures of the GUI.

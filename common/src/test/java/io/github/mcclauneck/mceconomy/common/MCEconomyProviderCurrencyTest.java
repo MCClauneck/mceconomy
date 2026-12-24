@@ -8,6 +8,8 @@ import io.github.mcclauneck.mceconomy.api.models.CurrencyDefinition;
 import io.github.mcclauneck.mceconomy.api.models.LogScope;
 import io.github.mcclauneck.mceconomy.api.models.TransactionReference;
 import io.github.mcclauneck.mceconomy.api.models.Wallet;
+import io.github.mcengine.mclibs.api.agent.AgentAccess;
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -34,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * non-transferable currency guard.
  */
 class MCEconomyProviderCurrencyTest {
+
+    private static final AgentAccess NO_AGENTS =
+            new AgentAccess(new AgentsSettings(null, null), Optional::empty);
 
     /**
      * In-memory {@link IEconomyDatabase} stub recording currency writes and
@@ -136,7 +141,7 @@ class MCEconomyProviderCurrencyTest {
                 new CurrencyDefinition("coin", "Coin", true),
                 new CurrencyDefinition("gold", "Gold", false),
                 new CurrencyDefinition("token", "Token", false));
-        MCEconomyProvider provider = new MCEconomyProvider(database, managed);
+        MCEconomyProvider provider = new MCEconomyProvider(database, managed, NO_AGENTS);
 
         provider.loadCurrencies().join();
         provider.ensureDefaultCurrencies().join();
@@ -162,7 +167,7 @@ class MCEconomyProviderCurrencyTest {
 
         MCEconomyProvider provider = new MCEconomyProvider(database,
                 definitions(
-                new CurrencyDefinition("gold", "Gold", true), new CurrencyDefinition("coin", "Coin", true)));
+                new CurrencyDefinition("gold", "Gold", true), new CurrencyDefinition("coin", "Coin", true)), NO_AGENTS);
         provider.loadCurrencies().join();
 
         assertEquals(Arrays.asList("gold", "coin", "amber", "zinc"),
@@ -174,7 +179,7 @@ class MCEconomyProviderCurrencyTest {
     @DisplayName("transferBalance rejects non-transferable currencies without touching balances")
     void testTransferGuard() {
         StubDatabase database = new StubDatabase();
-        MCEconomyProvider provider = new MCEconomyProvider(database);
+        MCEconomyProvider provider = new MCEconomyProvider(database, null, NO_AGENTS);
         Currency gold = new Currency(1, "gold", "Gold", false, Instant.now(), Instant.now());
 
         UUID sender = UUID.randomUUID();
@@ -194,7 +199,7 @@ class MCEconomyProviderCurrencyTest {
     @DisplayName("transferBalance still moves transferable currencies")
     void testTransferAllowed() {
         StubDatabase database = new StubDatabase();
-        MCEconomyProvider provider = new MCEconomyProvider(database);
+        MCEconomyProvider provider = new MCEconomyProvider(database, null, NO_AGENTS);
         Currency coin = new Currency(1, "coin", "Coin", true, Instant.now(), Instant.now());
 
         UUID sender = UUID.randomUUID();

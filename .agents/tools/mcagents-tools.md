@@ -27,7 +27,7 @@ The `tools` module holds read-only AI tools for MCAgents. It is pure Java, depen
 | `tools/.../tools/PlayerGuard.java` | Fail-closed caller check every tool runs first; refuses callers that are not an online player. |
 | `tools/.../tools/GetMyBalancesTool.java`, `ListCurrenciesTool.java` | The two tools, MCLibs `AgentTool`s: `economy_get_my_balances`, `economy_list_currencies`. |
 | `bukkit/.../agents/BukkitEconomyToolPort.java` | Implements the port over the provider's asynchronous reads. |
-| `MCEconomyPlugin#registerAgentTools` | Hands the tools to MCAgents through the MCLibs `AgentServices` at enable. |
+| `MCEconomyLifecycle#registerAgentTools` | Hands the tools to MCAgents through the MCLibs `AgentServices` at enable. |
 
 ## Rules and Invariants
 
