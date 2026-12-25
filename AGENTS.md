@@ -15,7 +15,7 @@ updated: 2026-12-24
 
 ## Tech Stack
 
-- Java 25 toolchain, set by the `io.github.mcengine.build-logic` `0.5.0` convention plugin (`build.gradle`).
+- Java 25 toolchain, set by the `io.github.mcengine.build-logic` `0.5.1` convention plugin (`build.gradle`).
 - Gradle multi-module build through the wrapper (`settings.gradle`, `gradle.properties`).
 - Server API: `spigot-api` 26.4; Shadow for the universal jar.
 - HikariCP and the SQLite, MySQL, PostgreSQL and MongoDB drivers, provided by MCLibs; JUnit Jupiter for tests.
@@ -44,7 +44,7 @@ updated: 2026-12-24
 
 ## External Integrations
 
-- MCLibs (`MCEngine/plugin-libs`, required), MCAgents, MCMultiverse, MCRealm (soft dependencies) and plugins consuming the libraries: [Runtime Integrations](.agents/architecture/runtime-integrations.md).
+- MCLibs (`MCEngine/mclibs`, required), MCAgents, MCMultiverse, MCRealm (soft dependencies) and plugins consuming the libraries: [Runtime Integrations](.agents/architecture/runtime-integrations.md).
 
 ## Documentation
 

@@ -8,7 +8,7 @@ plugin extension for the Bukkit family of Minecraft servers, not a standalone ap
 - A **Java 25** runtime on the server that runs the plugin.
 - A **SpigotMC**, **PaperMC**, or **Folia** server on `api-version` `1.20` or newer. The
   same jar runs on all three.
-- The **MCLibs** plugin, 0.7.0 or newer. It also brings HikariCP and the SQLite, MySQL, PostgreSQL
+- The **MCLibs** plugin, 0.8.0 or newer. It also brings HikariCP and the SQLite, MySQL, PostgreSQL
   and MongoDB drivers, which the server downloads on the first start.
 - **MCAgents** 7.0.0 or newer, only for the AI tools and `global` agent settings.
 - A database backend. **SQLite** is the default and needs no external service. **MySQL**,

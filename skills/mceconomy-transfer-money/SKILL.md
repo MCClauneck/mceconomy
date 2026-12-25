@@ -40,7 +40,7 @@ repositories {
         }
     }
     maven {
-        url = 'https://maven.pkg.github.com/MCEngine/plugin-libs'
+        url = 'https://maven.pkg.github.com/MCEngine/mclibs'
         credentials {
             username = System.getenv('GITHUB_ACTOR')
             password = System.getenv('GITHUB_TOKEN')
@@ -53,8 +53,8 @@ dependencies {
     compileOnly 'io.github.mcclauneck:mceconomy-api:3.5.0'
     compileOnly 'io.github.mcclauneck:mceconomy-common:3.5.0'
     compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.5.0'
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.7.0'
-    compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.7.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-bukkit:0.8.0'
 }
 ```
 
