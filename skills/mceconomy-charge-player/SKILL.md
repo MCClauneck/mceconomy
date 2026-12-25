@@ -53,8 +53,8 @@ dependencies {
     compileOnly 'io.github.mcclauneck:mceconomy-api:3.4.0'
     compileOnly 'io.github.mcclauneck:mceconomy-common:3.4.0'
     compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.4.0'
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
-    compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.5.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.7.0'
+    compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.7.0'
 }
 ```
 
@@ -156,8 +156,8 @@ boolean transferable, Instant createdAt, Instant updatedAt)`
 
    - `IllegalStateException` (cause of the future's failure): the balance is too low. Nothing changed.
    - `IllegalArgumentException`, thrown at once: `amount` is negative.
-   - Any other cause: the storage failed. On the `central` storage, which is not atomic across game servers, a
-     failure can leave a partial change.
+   - Any other cause: the storage failed. When the connection broke, the change may still have been
+     stored, so read the balance before you try again.
    - A second call takes the money again. The transaction UUID only groups log rows.
 
 6. Threads and events:

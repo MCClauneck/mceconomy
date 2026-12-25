@@ -80,12 +80,20 @@ database:
     database: "economy"
     username: "root"
     password: "password"
+    # The connection is encrypted when the server can. true also checks the
+    # certificate and refuses a server without a valid one: use it when the
+    # database runs on another machine.
+    ssl: false
   postgresql:
     host: "localhost"
     port: 5432
     database: "economy"
     username: "postgres"
     password: "password"
+    # The connection is encrypted when the server can. true also checks the
+    # certificate and refuses a server without a valid one: use it when the
+    # database runs on another machine.
+    ssl: false
   # MongoDB must run as a replica set (one member is enough), because balance
   # changes use transactions.
   mongodb:
@@ -94,13 +102,16 @@ database:
 
 # Central server owning all economy data, used when database.type is
 # "central". Every game server on the network points at the same deployment.
-# The central server cannot change a balance conditionally: when two game
-# servers change the same wallet at the same moment, one change can be lost.
-# Use mysql, postgresql or mongodb when players move money on several servers.
+# Balance changes are atomic there, also when several game servers change the
+# same wallet.
 central_server:
-  # Base URL of the central server (no trailing slash)
+  # Base URL of the central server (no trailing slash). It must be https, except
+  # for a server on this machine.
   url: "https://server.com"
-  # Bearer token matching the central server MCCENTRAL_SERVER_API_KEY value
+  # An API key the central server issued (mcc_...), recommended: one for each
+  # game server, with the scope "economy". It signs each request and is never
+  # sent. The master key (MCCENTRAL_SERVER_API_KEY) works too, but opens
+  # everything.
   token: ""
   # HTTP request timeout in seconds
   timeout_seconds: 10

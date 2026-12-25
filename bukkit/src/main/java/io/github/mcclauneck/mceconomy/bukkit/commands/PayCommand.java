@@ -6,6 +6,7 @@ import io.github.mcclauneck.mceconomy.bukkit.event.EconomyTransactionEvent;
 import io.github.mcclauneck.mceconomy.bukkit.event.EconomyWalletUpdateEvent;
 import io.github.mcclauneck.mceconomy.common.MCEconomyProvider;
 import io.github.mcengine.mclibs.api.account.AccountTypes;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -41,6 +42,9 @@ public class PayCommand implements CommandExecutor {
 
     private final MCEconomyProvider provider;
 
+    /** Fires the wallet event off the game threads, where Bukkit refuses it. */
+    private final PlatformScheduler scheduler;
+
     /**
      * Logger used to report unexpected transfer failures.
      */
@@ -49,10 +53,12 @@ public class PayCommand implements CommandExecutor {
     /**
      * Constructs the command.
      * @param provider The central economy provider.
+     * @param scheduler Runs work off the game threads.
      * @param logger The plugin logger for error reporting.
      */
-    public PayCommand(MCEconomyProvider provider, Logger logger) {
+    public PayCommand(MCEconomyProvider provider, PlatformScheduler scheduler, Logger logger) {
         this.provider = provider;
+        this.scheduler = scheduler;
         this.logger = logger;
     }
 
@@ -72,7 +78,8 @@ public class PayCommand implements CommandExecutor {
         }
 
         Player target = Bukkit.getPlayerExact(args[0]);
-        if (target == null) {
+        // A hidden player gives the same answer as one who is not there.
+        if (target == null || !player.canSee(target)) {
             player.sendMessage(ChatColor.RED + "Player " + args[0] + " is not online.");
             return true;
         }
@@ -156,7 +163,7 @@ public class PayCommand implements CommandExecutor {
      */
     private void announceNewBalance(UUID playerUuid, Currency currency) {
         provider.getBalance(AccountTypes.PLAYER, playerUuid, currency).thenAccept(balance ->
-                Bukkit.getPluginManager().callEvent(new EconomyWalletUpdateEvent(
-                        AccountTypes.PLAYER, playerUuid, currency.systemCode(), balance)));
+                this.scheduler.runAsync(() -> Bukkit.getPluginManager().callEvent(new EconomyWalletUpdateEvent(
+                        AccountTypes.PLAYER, playerUuid, currency.systemCode(), balance))));
     }
 }

@@ -3,7 +3,7 @@ name: Decisions Index
 description: Index of the significant technical decisions recorded for the mceconomy repository, in numeric order with their status.
 tags:
   - agents/decision
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Decisions Index
@@ -17,3 +17,4 @@ updated: 2026-12-24
 - [[0007-conditional-balance-changes|0007 Conditional Balance Changes]]: accepted
 - [[0008-one-api-file|0008 One API File]]: accepted
 - [[0009-server-jar-in-bukkit|0009 Server Jar in bukkit]]: accepted
+- [[0010-atomic-central-balance-changes|0010 Atomic Central Balance Changes]]: accepted

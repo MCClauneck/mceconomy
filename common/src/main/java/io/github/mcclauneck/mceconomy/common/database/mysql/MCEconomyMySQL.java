@@ -3,6 +3,7 @@ package io.github.mcclauneck.mceconomy.common.database.mysql;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.github.mcclauneck.mceconomy.common.database.sql.AbstractSqlEconomyDatabase;
+import io.github.mcengine.mclibs.common.MCLibsProvider;
 import io.github.mcengine.mclibs.common.sql.SharedAccounts;
 
 import java.sql.SQLException;
@@ -23,17 +24,21 @@ public class MCEconomyMySQL extends AbstractSqlEconomyDatabase {
      * @param database The database name.
      * @param username The database user username.
      * @param password The database user password.
+     * @param verifyTls Whether to refuse a server without a valid certificate for the host.
      */
-    public MCEconomyMySQL(String host, int port, String database, String username, String password) {
-        super(createDataSource(host, port, database, username, password), SharedAccounts.MYSQL);
+    public MCEconomyMySQL(String host, int port, String database, String username, String password, boolean verifyTls) {
+        super(createDataSource(host, port, database, username, password, verifyTls), SharedAccounts.MYSQL);
     }
 
-    private static HikariDataSource createDataSource(String host, int port, String database, String username, String password) {
+    private static HikariDataSource createDataSource(String host, int port, String database, String username, String password, boolean verifyTls) {
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl("jdbc:mysql://" + host + ":" + port + "/" + database + "?useSSL=false&serverTimezone=UTC");
+        config.setJdbcUrl(MCLibsProvider.mysqlUrl(host, port, database, verifyTls));
         config.setDriverClassName("com.mysql.cj.jdbc.Driver");
         config.setUsername(username);
         config.setPassword(password);
+        // Timestamps are written and read in UTC, whatever zone the database server runs in.
+        config.setConnectionInitSql("SET time_zone = '+00:00'");
+        config.addDataSourceProperty("connectionTimeZone", "UTC");
         config.addDataSourceProperty("cachePrepStmts", "true");
         config.addDataSourceProperty("prepStmtCacheSize", "250");
         config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");

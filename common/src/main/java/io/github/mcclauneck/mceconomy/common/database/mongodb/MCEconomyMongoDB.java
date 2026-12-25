@@ -1,5 +1,7 @@
 package io.github.mcclauneck.mceconomy.common.database.mongodb;
 
+import com.mongodb.ErrorCategory;
+import com.mongodb.MongoWriteException;
 import com.mongodb.client.ClientSession;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
@@ -7,6 +9,8 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.FindOneAndUpdateOptions;
+import com.mongodb.client.model.IndexOptions;
+import com.mongodb.client.model.Indexes;
 import com.mongodb.client.model.ReturnDocument;
 import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.Updates;
@@ -25,6 +29,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * MongoDB implementation of the Economy Database.
@@ -43,8 +50,16 @@ public class MCEconomyMongoDB implements IEconomyDatabase {
     /** The shared collection every account document lives in. */
     static final String ACCOUNTS = "accounts";
 
+    /** How long closing waits for database work that is still queued or running, in seconds. */
+    private static final long CLOSE_SECONDS = 10;
+    private static final int THREADS = 10;
+
     private final MongoClient mongoClient;
     private final MongoDatabase database;
+
+    /** Its own threads, so waiting for the database never holds the ones other plugins share. */
+    private final ExecutorService threads = Executors.newFixedThreadPool(THREADS,
+        Thread.ofPlatform().daemon().name("MCEconomy database ", 1).factory());
 
     /**
      * Constructs the MongoDB connection.
@@ -59,7 +74,7 @@ public class MCEconomyMongoDB implements IEconomyDatabase {
 
     @Override
     public CompletableFuture<Void> initialize() {
-        // MongoDB creates collections lazily, so only the deployment is checked.
+        // MongoDB creates collections lazily.
         return CompletableFuture.runAsync(() -> {
             Document hello = mongoClient.getDatabase("admin").runCommand(new Document("hello", 1));
             if (!hello.containsKey("setName") && !"isdbgrid".equals(hello.getString("msg"))) {
@@ -67,17 +82,28 @@ public class MCEconomyMongoDB implements IEconomyDatabase {
                         + "changes use transactions. One member is enough: start mongod with --replSet and run "
                         + "rs.initiate() once.");
             }
-        });
+            // Two servers that start together must not both create a currency.
+            database.getCollection("economy_currency").createIndex(Indexes.ascending("system_code"),
+                new IndexOptions().unique(true));
+        }, this.threads);
     }
 
     @Override
     public CompletableFuture<Void> close() {
-        return CompletableFuture.runAsync(mongoClient::close);
+        this.threads.shutdown();
+        return CompletableFuture.runAsync(() -> {
+            try {
+                this.threads.awaitTermination(CLOSE_SECONDS, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            mongoClient.close();
+        });
     }
 
     @Override
     public CompletableFuture<Account> createAccount(String accountType, UUID accountUuid) {
-        return CompletableFuture.supplyAsync(() -> readAccount(ensureAccount(accountType, accountUuid)));
+        return CompletableFuture.supplyAsync(() -> readAccount(ensureAccount(accountType, accountUuid)), this.threads);
     }
 
     /**
@@ -118,23 +144,14 @@ public class MCEconomyMongoDB implements IEconomyDatabase {
             String id = accountType + "_" + accountUuid.toString();
             Document doc = accounts.find(Filters.eq("_id", id)).first();
             return Optional.ofNullable(doc).map(MCEconomyMongoDB::readAccount);
-        });
+        }, this.threads);
     }
 
     @Override
     public CompletableFuture<Currency> createCurrency(String systemCode, String displayName, boolean transferable) {
         return CompletableFuture.supplyAsync(() -> {
             MongoCollection<Document> currencies = database.getCollection("economy_currency");
-            Document existing = currencies.findOneAndUpdate(
-                Filters.eq("system_code", systemCode),
-                Updates.combine(
-                    Updates.set("display_name", displayName),
-                    Updates.set("is_transferable", transferable),
-                    Updates.set("updated_at", Instant.now().toString())
-                ),
-                new FindOneAndUpdateOptions().returnDocument(ReturnDocument.AFTER)
-            );
-
+            Document existing = updateCurrency(currencies, systemCode, displayName, transferable);
             if (existing != null) {
                 return readCurrency(existing);
             }
@@ -155,9 +172,30 @@ public class MCEconomyMongoDB implements IEconomyDatabase {
                 .append("created_at", Instant.now().toString())
                 .append("updated_at", Instant.now().toString());
 
-            currencies.insertOne(doc);
-            return readCurrency(doc);
-        });
+            try {
+                currencies.insertOne(doc);
+                return readCurrency(doc);
+            } catch (MongoWriteException e) {
+                if (e.getError().getCategory() != ErrorCategory.DUPLICATE_KEY) {
+                    throw e;
+                }
+                // Another server created it in between.
+                return readCurrency(updateCurrency(currencies, systemCode, displayName, transferable));
+            }
+        }, this.threads);
+    }
+
+    /** Updates a currency, and returns {@code null} when there is none with this code. */
+    private static Document updateCurrency(MongoCollection<Document> currencies, String systemCode, String displayName, boolean transferable) {
+        return currencies.findOneAndUpdate(
+            Filters.eq("system_code", systemCode),
+            Updates.combine(
+                Updates.set("display_name", displayName),
+                Updates.set("is_transferable", transferable),
+                Updates.set("updated_at", Instant.now().toString())
+            ),
+            new FindOneAndUpdateOptions().returnDocument(ReturnDocument.AFTER)
+        );
     }
 
     @Override
@@ -169,7 +207,7 @@ public class MCEconomyMongoDB implements IEconomyDatabase {
                 list.add(readCurrency(doc));
             }
             return list;
-        });
+        }, this.threads);
     }
 
     /**
@@ -190,7 +228,11 @@ public class MCEconomyMongoDB implements IEconomyDatabase {
 
     @Override
     public CompletableFuture<Wallet> getWallet(String accountType, UUID accountUuid, int currencyId) {
-        return CompletableFuture.supplyAsync(() -> readWallet(ensureWallet(accountType, accountUuid, currencyId)));
+        return CompletableFuture.supplyAsync(() -> {
+            Document stored = database.getCollection("economy_wallet")
+                .find(Filters.eq("_id", walletId(accountType, accountUuid, currencyId))).first();
+            return readWallet(stored != null ? stored : ensureWallet(accountType, accountUuid, currencyId));
+        }, this.threads);
     }
 
     private static String walletId(String accountType, UUID accountUuid, int currencyId) {
@@ -242,7 +284,7 @@ public class MCEconomyMongoDB implements IEconomyDatabase {
             try (ClientSession session = mongoClient.startSession()) {
                 return session.withTransaction(() -> applyChanges(session, currencyId, changes, reference));
             }
-        });
+        }, this.threads);
     }
 
     /** Updates the wallets, then writes the receipt and the log documents. */
@@ -285,7 +327,7 @@ public class MCEconomyMongoDB implements IEconomyDatabase {
                 insertLog(session, new BalanceChange(accountType, accountUuid, scope, amount), currencyId,
                     new TransactionReference(transactionUuid, referenceType, referenceId));
             }
-        });
+        }, this.threads);
     }
 
     /** Creates the receipt log documents refer to unless it exists; does nothing without a transaction. */
