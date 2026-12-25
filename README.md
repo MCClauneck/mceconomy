@@ -155,7 +155,7 @@ source of truth for every module.
   not already installed; otherwise install a JDK 25 locally.
 - **Minecraft server:** a SpigotMC, PaperMC, or Folia server on `api-version` `1.20` or newer.
   The single universal jar detects the server automatically, so the same jar runs on all three.
-- **[MCLibs](https://github.com/MCEngine/plugin-libs):** 0.7.0 or newer, required.
+- **[MCLibs](https://github.com/MCEngine/mclibs):** 0.8.0 or newer, required.
 - **MCAgents (optional):** 7.0.0 or newer, for the read-only AI tools and `global` agent settings.
 - **MCMultiverse and MCRealm (optional):** MCEconomy also soft-depends on both
   (`softdepend: [MCAgents, MCMultiverse, MCRealm]`), so it loads after them when they are

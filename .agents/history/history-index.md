@@ -10,6 +10,7 @@ updated: 2026-12-25
 
 ## 2026
 
+- 2026-12-25: [[2026-12-25-mclibs-name|MCLibs Name]]
 - 2026-12-25: [[2026-12-25-security-audit|Security Audit]]
 - 2026-12-24: [[2026-12-24-run-by-default|Run by Default]]
 - 2026-12-24: [[2026-12-24-server-jar-in-bukkit|Server Jar in bukkit]]
