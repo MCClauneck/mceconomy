@@ -4,7 +4,7 @@ description: Adds an economy storage backend behind IEconomyDatabase and makes i
 metadata:
   tags: agents/skill area/storage
   related: "storage-schema"
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Add a Storage Backend
@@ -34,7 +34,7 @@ Outcome: a new `database.type` value that stores wallets, transactions and logs 
 3. Outside SQL, implement `changeBalances` as one transaction with conditional updates.
 4. A driver that MCLibs does not list yet goes into the `plugin.yml` of MCLibs (`MCEngine/mclibs`) first, and MCLibs is released. Then declare it `compileOnly` in `common/build.gradle`, at the version MCLibs lists. Never add a `libraries` block here and never shade a driver.
 5. Add a `case` for the new `database.type` value in `bukkit/.../bukkit/database/EconomyDatabaseFactory.create`, reading its settings under `database.{name}.*` with defaults.
-6. Add the `database.{name}` block to `bukkit/src/main/resources/config.yml`.
+6. Add the `database.{name}` block to `bukkit/src/main/resources/settings.yml`.
 7. Add a test under `common/src/test/java` like `MCEconomySQLiteTest`, and cover the cases of `BalanceLedgerTest`.
 8. Update the backend list in `README.md`, the Storage section of `wiki/system.md`, the external database examples in `wiki/environment.md`, and [[storage-schema]].
 

@@ -35,7 +35,7 @@ public class BalanceCommand implements CommandExecutor {
     private final MCEconomyProvider provider;
 
     /**
-     * Base64 head textures per currency system code, from {@code config.yml}.
+     * Base64 head textures per currency system code, from the settings.
      */
     private final Map<String, String> currencyTextures;
 

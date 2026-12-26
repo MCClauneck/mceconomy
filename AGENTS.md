@@ -27,7 +27,7 @@ updated: 2026-12-24
 |------|---------|
 | `api/` | Pure-Java contracts and models. Published. |
 | `common/` | `MCEconomyProvider` (the one API file, `common/src/main/java/io/github/mcclauneck/mceconomy/common/`), currencies, ledger, storage backends, shared `accounts` DDL. Published. |
-| `bukkit/` | The plugin on every server: entry point, commands, balance GUI, events, config. Published. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| `bukkit/` | The plugin on every server: entry point, commands, balance GUI, events, config. Published. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `tools/` | Pure-Java MCAgents AI tools. Not published. |
 | `skills/` | Public skills for developers of other plugins, published by the website. |
 | `.github/workflows/` | `publish.yml`, `release.yml`. |

@@ -11,7 +11,7 @@ related:
 source-paths:
   - bukkit/src/main/resources/plugin.yml
   - bukkit/src/main/java/io/github/mcclauneck/mceconomy/bukkit/MCEconomyLifecycle.java
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Runtime Integrations
@@ -36,7 +36,7 @@ Other plugins (Market and SlayerRewards are named in [[2026-10-28-plugin-refacto
 
 ## Config Keys Read for Integrations
 
-- `agents.token` and the nine modality keys (`text`, `image`, `video`, `speech`, `decisions`, `embeddings`, `rerank`, `transcription`, `audio`) in `config.yml`, read through the MCLibs `AgentsConfig`. The value `global` uses the MCAgents value.
+- `agents.token` and the nine modality keys (`text`, `image`, `video`, `speech`, `decisions`, `embeddings`, `rerank`, `transcription`, `audio`) in `settings.yml`, read through the MCLibs `AgentsConfig`. The value `global` uses the MCAgents value.
 
 ## Related
 

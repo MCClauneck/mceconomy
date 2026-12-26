@@ -49,7 +49,7 @@ public static final Map<String, CurrencyDefinition> DEFAULT_CURRENCIES = Default
      * @param database the storage, not {@code null}
      * @param managedCurrencies the configured currencies keyed by system code, {@code null} or empty
      *                          for {@link #DEFAULT_CURRENCIES}
-     * @param agents the {@code agents} block of config.yml, not {@code null}
+     * @param agents the {@code agents} block of the settings, not {@code null}
      * @throws NullPointerException when {@code database} or {@code agents} is {@code null}
      */
 public MCEconomyProvider(IEconomyDatabase database, Map<String, CurrencyDefinition> managedCurrencies,
@@ -254,7 +254,7 @@ public CompletableFuture<Void> insertLog(String accountType, UUID accountUuid, L
     }
 
     /**
-     * Gets the {@code agents} block of config.yml as it is written.
+     * Gets the {@code agents} block of the settings as it is written.
      *
      * @return The settings; {@code global} values are not resolved.
      */
@@ -273,7 +273,7 @@ public CompletableFuture<Void> insertLog(String accountType, UUID accountUuid, L
     }
 
     /**
-     * Gets the OpenRouter API key the agent work of this plugin spends: {@code agents.token}, or the
+     * Gets the API key the agent work of this plugin spends: {@code agents.token}, or the
      * one of MCAgents when it is {@code global}. Never log or show it.
      *
      * @return The key, blank when it is global and MCAgents has none.

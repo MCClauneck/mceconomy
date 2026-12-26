@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * The built-in fallback currencies, used only when the configuration supplies
  * none. Server owners are expected to manage the real list through
- * {@code config.yml}; this exists purely as a safety net.
+ * the settings; this exists purely as a safety net.
  */
 public final class DefaultCurrencies {
 

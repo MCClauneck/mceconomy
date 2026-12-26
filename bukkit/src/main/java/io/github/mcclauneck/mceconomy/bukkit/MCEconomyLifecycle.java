@@ -13,10 +13,12 @@ import io.github.mcclauneck.mceconomy.common.MCEconomyProvider;
 import io.github.mcclauneck.mceconomy.tools.EconomyTools;
 import io.github.mcengine.mclibs.api.agent.AgentAccess;
 import io.github.mcengine.mclibs.api.agent.Modality;
+import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
+import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import org.bukkit.plugin.ServicePriority;
@@ -50,7 +52,7 @@ final class MCEconomyLifecycle {
         Logger logger = plugin.getLogger();
 
         // Load default config
-        plugin.saveDefaultConfig();
+        PluginSettings.load(plugin);
 
         AgentAccess agents = AgentsConfig.access(plugin);
         logger.info("AI agent model: " + (agents.settings().globalModel(Modality.TEXT)
@@ -59,8 +61,8 @@ final class MCEconomyLifecycle {
         try {
             openStorage(logger, agents);
         } catch (IllegalArgumentException e) {
-            // A wrong value in config.yml: the message says which one, and a stack trace would hide it.
-            logger.severe("Check config.yml: " + e.getMessage() + " Shutting down MCEconomy...");
+            // A wrong value in the settings: the message says which one, and a stack trace would hide it.
+            logger.severe("Check the settings: " + e.getMessage() + " Shutting down MCEconomy...");
             plugin.getServer().getPluginManager().disablePlugin(plugin);
             return;
         } catch (RuntimeException e) {
@@ -76,6 +78,7 @@ final class MCEconomyLifecycle {
         plugin.getServer().getPluginManager().registerEvents(new BalanceGuiListener(gui), plugin);
         CommandRegistrar.register(plugin, this.provider, CurrencyConfig.parseTextures(plugin.getConfig()), gui, scheduler, logger);
         PluginVersions.enable(plugin, "mceconomy", CommandPermissions.VERSION);
+        AgentCommands.enable(plugin, "mceconomy", "mcclauneck.mceconomy.command");
 
         registerAgentTools();
 

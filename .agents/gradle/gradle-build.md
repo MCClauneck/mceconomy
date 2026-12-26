@@ -14,7 +14,7 @@ source-paths:
   - gradle.properties
   - common/build.gradle
   - tools/build.gradle
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Gradle Build
@@ -36,7 +36,7 @@ The convention plugin supplies almost everything; a module has a `build.gradle` 
 
 ## The Distributed Jar
 
-`bukkit` bundles `api`, `common`, `tools` and itself into `build/libs/MCEconomy-{version}.jar`. It holds `plugin.yml`, where `${name}` and `${version}` are filled in, and `config.yml`. A literal `$` in `plugin.yml` is written `\$`.
+`bukkit` bundles `api`, `common`, `tools` and itself into `build/libs/MCEconomy-{version}.jar`. It holds `plugin.yml`, where `${name}` and `${version}` are filled in, and `settings.yml`. A literal `$` in `plugin.yml` is written `\$`.
 
 ## Configuration Cache
 
