@@ -44,4 +44,4 @@ updated: 2026-12-26
 
 ## Last Change
 
-- [[2026-12-26-settings-command|Settings Command]]
+- [[2026-12-26-sqlite-folder|SQLite Folder]]
