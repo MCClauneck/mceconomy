@@ -13,7 +13,7 @@ source-paths:
   - tools/
   - bukkit/
   - wiki/
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Repository Map
@@ -37,7 +37,7 @@ Where each part of the code lives. Facts a human contributor also needs live in 
 | `api/` | Pure-Java contracts: `database/IEconomyDatabase` and `models/` (`Account`, `BalanceChange`, `Currency`, `CurrencyDefinition`, `LogScope`, `TransactionReference`, `Wallet`). |
 | `common/` | `MCEconomyProvider` (the one API file), `balance/BalanceLedger`, `currency/` (`CurrencyRegistry`, `DefaultCurrencies`), `database/` (SQLite, MySQL, PostgreSQL, MongoDB, and `sql/` with `AbstractSqlEconomyDatabase`), `central/MCEconomyAPI` with `RepeatedChange`. |
 | `tools/` | Pure-Java MCAgents AI tools: `EconomyToolPort`, `EconomyTools`, `PlayerGuard`, `ListCurrenciesTool`, `GetMyBalancesTool`. |
-| `bukkit/` | `MCEconomyLifecycle`, which the plugin class starts on every server. Subpackages: `commands/` (`BalanceCommand`, `PayCommand`, `PayTabCompleter`, `CommandPermissions`, `CommandRegistrar`), `gui/` (`BalanceGui` and its holder, listener, entry), `event/` (`EconomyTransactionEvent`, `EconomyWalletUpdateEvent`), `config/CurrencyConfig`, `database/EconomyDatabaseFactory`, `listener/PlayerAccountListener`, `agents/BukkitEconomyToolPort`. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| `bukkit/` | `MCEconomyLifecycle`, which the plugin class starts on every server. Subpackages: `commands/` (`BalanceCommand`, `PayCommand`, `PayTabCompleter`, `CommandPermissions`, `CommandRegistrar`), `gui/` (`BalanceGui` and its holder, listener, entry), `event/` (`EconomyTransactionEvent`, `EconomyWalletUpdateEvent`), `config/CurrencyConfig`, `database/EconomyDatabaseFactory`, `listener/PlayerAccountListener`, `agents/BukkitEconomyToolPort`. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `skills/` | Public skills for other plugins, one folder per job. |
 | `wiki/` | Human documentation; see [[#Human Documentation]]. |

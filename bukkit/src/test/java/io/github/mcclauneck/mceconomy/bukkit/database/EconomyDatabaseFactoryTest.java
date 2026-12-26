@@ -10,7 +10,7 @@ import java.util.logging.Logger;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Checks that a mistake in {@code config.yml} never opens another economy. */
+/** Checks that a mistake in the settings never opens another economy. */
 class EconomyDatabaseFactoryTest {
 
     @TempDir

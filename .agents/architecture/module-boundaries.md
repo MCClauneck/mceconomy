@@ -14,7 +14,7 @@ source-paths:
   - common/
   - tools/
   - bukkit/
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Module Boundaries
@@ -35,7 +35,7 @@ The chain above is declared by the convention plugin and in `common/build.gradle
 - `api` is pure Java: contracts and immutable models, no platform or database type.
 - `common` holds the provider, currencies, ledger and storage backends. It depends on `api` only.
 - `tools` holds the MCAgents AI tools in pure Java. It depends on `api` only. See [[mcagents-tools]].
-- `bukkit` holds commands, GUI, events, config and the entry point. It compiles against `spigot-api`. It also holds `plugin.yml` and `config.yml`, and builds the server jar.
+- `bukkit` holds commands, GUI, events, config and the entry point. It compiles against `spigot-api`. It also holds `plugin.yml` and `settings.yml`, and builds the server jar.
 - Shared code comes from MCLibs, `compileOnly`, never copied or shaded: [[0006-shared-code-from-mclibs]].
 
 - `MCEconomyProvider` is an API file: each function has at most one guard and one delegation, and `MCEconomyProviderApiFileTest` fails on loops, streams, locks, threads and a static instance. See [[0008-one-api-file]].

@@ -26,7 +26,7 @@ Wallets belong to the player (account type `player`, the player UUID), exactly a
 
 ## MCAgents is optional
 
-MCEconomy runs the same with or without MCAgents. When MCAgents 7.0.0 or newer is installed it
+MCEconomy runs the same with or without MCAgents. When MCAgents 9.0.0 or newer is installed it
 starts first and MCEconomy hands it the tools; otherwise MCEconomy logs one line and carries on.
 
 ## Permissions

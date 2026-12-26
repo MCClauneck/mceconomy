@@ -3,7 +3,7 @@ name: mceconomy-set-balance
 description: Lets another plugin set the balance of a player to an exact value through MCEconomy, with a log of the difference. Use it for an admin reset, an import or a season wipe.
 metadata:
   tags: agents/skill plugin/mceconomy
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Set a Balance with MCEconomy
@@ -53,8 +53,8 @@ dependencies {
     compileOnly 'io.github.mcclauneck:mceconomy-api:3.5.1'
     compileOnly 'io.github.mcclauneck:mceconomy-common:3.5.1'
     compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.5.1'
-    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
-    compileOnly 'io.github.mcengine:mclibs-bukkit:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
+    compileOnly 'io.github.mcengine:mclibs-bukkit:0.9.0'
 }
 ```
 

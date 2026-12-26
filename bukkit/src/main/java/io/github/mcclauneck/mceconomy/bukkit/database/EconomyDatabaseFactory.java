@@ -15,7 +15,7 @@ import java.util.logging.Logger;
 
 /**
  * Builds the storage backend selected by {@code database.type} in
- * {@code config.yml} — SQLite (the default), MySQL, PostgreSQL, MongoDB, or
+ * the settings — SQLite (the default), MySQL, PostgreSQL, MongoDB, or
  * the central server.
  */
 public final class EconomyDatabaseFactory {
@@ -24,7 +24,7 @@ public final class EconomyDatabaseFactory {
     }
 
     /**
-     * @param config     The plugin's {@code config.yml}.
+     * @param config     The settings of the plugin.
      * @param dataFolder The plugin's data folder, where the SQLite file lives.
      * @param logger     The plugin logger used to report the chosen backend.
      * @return The configured database, not yet initialized by the caller.

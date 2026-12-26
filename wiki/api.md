@@ -73,7 +73,7 @@ dependencies {
     compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.5.1'   // Bukkit events
 
     // MCLibs — required by MCEconomy, holds AccountTypes (repository MCEngine/mclibs).
-    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'

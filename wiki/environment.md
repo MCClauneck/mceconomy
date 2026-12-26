@@ -2,7 +2,7 @@
 
 This document describes the environment variables and infrastructure configuration used when
 building, publishing, and running MCEconomy. Runtime plugin behavior is configured through
-`config.yml` (see the [`README.md`](../README.md)); the variables below cover the
+the settings (see the [`README.md`](../README.md)); the variables below cover the
 build and the optional external databases.
 
 ## Build and publish variables
@@ -66,5 +66,5 @@ machine. `central_server.token` takes a key the central server issued (`mcc_...`
 too, but it opens everything.
 
 The matching connection details are set in the `database` section of
-`config.yml`, not through environment variables. For MongoDB, use
+the settings, not through environment variables. For MongoDB, use
 `mongodb://localhost:27017/?replicaSet=rs0` as `database.mongodb.uri`.

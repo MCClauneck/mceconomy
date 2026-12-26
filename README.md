@@ -19,7 +19,7 @@ All modules share the group `io.github.mcclauneck` and one Semantic Version
 | [`api`](api) | `io.github.mcclauneck:mceconomy-api` | Contracts and immutable models. No server or database dependency. |
 | [`common`](common) | `io.github.mcclauneck:mceconomy-common` | The central `MCEconomyProvider` and the SQLite, MySQL, PostgreSQL, MongoDB and central server backends. |
 | [`tools`](tools) | — | Read-only MCAgents AI tools for players' own balances; see [`wiki/agent-tools.md`](wiki/agent-tools.md). |
-| [`bukkit`](bukkit) | `io.github.mcclauneck:mceconomy-bukkit` | The plugin itself: commands, GUI, events, listeners and configuration. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| [`bukkit`](bukkit) | `io.github.mcclauneck:mceconomy-bukkit` | The plugin itself: commands, GUI, events, listeners and configuration. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 
 Dependency direction: `api` ← `common` ← `bukkit`, and `api` ← `tools` ← `bukkit`.
 
@@ -84,6 +84,18 @@ player's own account:
 | `/pay <player> <currency> <amount>` | `mcclauneck.mceconomy.command.pay` | Pays another player's account. The transfer is atomic and fully logged (`send` and `receive` log rows plus a transaction receipt), and non-transferable currencies are rejected. |
 | `/mceconomy version check` | `mcclauneck.mceconomy.command.version` | Checks for a newer version, see [Version check](#version-check). |
 
+### Ask the AI
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/mceconomy ask <text>` | `mcclauneck.mceconomy.command.ask` | Asks the AI one question or gives it one task. |
+| `/mceconomy chat [text]` | `mcclauneck.mceconomy.command.chat` | Starts a conversation. Write in the chat, and type `exit` to end it. |
+
+These need MCAgents and MCAgentsChat. The AI gets only the tools of this plugin that you may use yourself, so an answer
+costs few tokens. It asks before it changes something, as your `/agents mode` says. Wait for an answer before you send
+the next message. Everyone has both permissions.
+Changing settings also needs `mcclauneck.mceconomy.command.settings`, which operators have.
+
 ### Permissions
 
 Every node is declared in `plugin.yml`. MCEconomy has no administrative
@@ -105,8 +117,24 @@ repeat it. The command needs `mcclauneck.mceconomy.command.version`, which opera
 
 ## Configuration
 
-The first start writes `plugins/MCEconomy/config.yml`. MCEconomy uses SQLite
-until `database.type` names another storage. Currencies are configured as a section keyed by system code:
+MCEconomy has no `config.yml`. MCLibs keeps the settings of every plugin in one database, and all servers that
+share this database have the same settings. Without any setup, MCEconomy runs on the defaults below.
+
+There are two ways to change a setting:
+
+* **Ask the AI:** `/mceconomy chat` or `/mceconomy ask <text>`, such as "add a currency named gems". This needs MCAgents and
+  MCAgentsChat, and the node `mcclauneck.mceconomy.command.settings`, which operators have. The AI never gets a password, token or key:
+  you type it in the chat when you are asked, and it goes straight into the database, encrypted.
+* **By hand:** write only the keys you want to change into a new `plugins/MCEconomy/config.yml` and restart. The plugin
+  moves them into the database and renames the file to `config.yml.moved`. An old `config.yml` moves the same way.
+
+A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
+explains how servers share settings, the key file, and settings of one server only.
+
+When MCLibs uses a shared database that MCEconomy supports, MCEconomy keeps its data there too. Set `database.type` only when MCEconomy should use
+another one.
+
+Currencies are configured as a section keyed by system code:
 
 ```yaml
 currencies:
@@ -116,7 +144,7 @@ currencies:
     texture: <base64>        # head texture shown in the /balance GUI (optional)
 ```
 
-The default config ships the four base coins (`coin`, `copper`, `silver`, `gold`), the top-up
+The defaults have the four base coins (`coin`, `copper`, `silver`, `gold`), the top-up
 currency `credit`, and two example custom currencies (`point`, `token`). What each is for, why
 100 coin is not 1 copper, and what to think about before adding a currency of your own are in [`wiki/currencies.md`](wiki/currencies.md).
 
@@ -136,9 +164,10 @@ agents:
   audio: global
 ```
 
-`token` is an OpenRouter API key and the other nine keys each name an OpenRouter model. `global`,
+`token` is an API key, and the other nine keys each name a model of OpenRouter, or `{provider}:{model}` for another provider
+of MCAgents. `global`,
 the value of every key by default, means "whatever MCAgents is configured with" and needs MCAgents
-7.0.0 or newer. Any other value is used as written. The resolved pair is exposed as
+9.0.0 or newer. Any other value is used as written. The resolved pair is exposed as
 `getAgentsModel()` and `getAgentsToken()` on `MCEconomyProvider`; the key is never logged. The AI
 tools run inside MCAgents, so this block does not affect them.
 
@@ -155,8 +184,8 @@ source of truth for every module.
   not already installed; otherwise install a JDK 25 locally.
 - **Minecraft server:** a SpigotMC, PaperMC, or Folia server on `api-version` `1.20` or newer.
   The single universal jar detects the server automatically, so the same jar runs on all three.
-- **[MCLibs](https://github.com/MCEngine/mclibs):** 0.8.0 or newer, required.
-- **MCAgents (optional):** 7.0.0 or newer, for the read-only AI tools and `global` agent settings.
+- **[MCLibs](https://github.com/MCEngine/mclibs):** 0.9.0 or newer, required.
+- **MCAgents (optional):** 9.0.0 or newer, for the read-only AI tools and `global` agent settings.
 - **MCMultiverse and MCRealm (optional):** MCEconomy also soft-depends on both
   (`softdepend: [MCAgents, MCMultiverse, MCRealm]`), so it loads after them when they are
   installed and finds the shared `accounts` table they created. It calls no API of either and

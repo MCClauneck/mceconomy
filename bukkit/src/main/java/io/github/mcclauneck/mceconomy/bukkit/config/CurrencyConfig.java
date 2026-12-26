@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Parses the {@code currencies} section of {@code config.yml}.
+ * Parses the {@code currencies} section of the settings.
  * <p>
  * It is a section keyed by system code:
  * <pre>{@code
