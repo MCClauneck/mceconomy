@@ -3,7 +3,7 @@ name: mceconomy-transfer-money
 description: Lets another plugin move money from one player to another through MCEconomy in one step, and keep working without it. Use it for trades, auctions, player shops and bounties.
 metadata:
   tags: agents/skill plugin/mceconomy
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Transfer Money with MCEconomy
@@ -53,8 +53,8 @@ dependencies {
     compileOnly 'io.github.mcclauneck:mceconomy-api:3.5.1'
     compileOnly 'io.github.mcclauneck:mceconomy-common:3.5.1'
     compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.5.1'
-    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
-    compileOnly 'io.github.mcengine:mclibs-bukkit:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
+    compileOnly 'io.github.mcengine:mclibs-bukkit:0.9.0'
 }
 ```
 

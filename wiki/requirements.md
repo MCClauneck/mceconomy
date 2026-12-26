@@ -8,9 +8,9 @@ plugin extension for the Bukkit family of Minecraft servers, not a standalone ap
 - A **Java 25** runtime on the server that runs the plugin.
 - A **SpigotMC**, **PaperMC**, or **Folia** server on `api-version` `1.20` or newer. The
   same jar runs on all three.
-- The **MCLibs** plugin, 0.8.0 or newer. It also brings HikariCP and the SQLite, MySQL, PostgreSQL
+- The **MCLibs** plugin, 0.9.0 or newer. It also brings HikariCP and the SQLite, MySQL, PostgreSQL
   and MongoDB drivers, which the server downloads on the first start.
-- **MCAgents** 7.0.0 or newer, only for the AI tools and `global` agent settings.
+- **MCAgents** 9.0.0 or newer, only for the AI tools and `global` agent settings.
 - A database backend. **SQLite** is the default and needs no external service. **MySQL**,
   **PostgreSQL**, **MongoDB**, and the **central** backend are used only when selected.
   MongoDB must run as a replica set; one member is enough.
@@ -36,7 +36,7 @@ plugin extension for the Bukkit family of Minecraft servers, not a standalone ap
   behind `mcclauneck.mceconomy.command.pay` (default `true`). The transfer is atomic
   and fully logged (`send` and `receive` rows plus a transaction receipt). Non transferable
   currencies are rejected.
-- **Currency model.** Currencies are configured in `config.yml`, keyed by system code,
+- **Currency model.** Currencies are configured in the settings, keyed by system code,
   each with a display name, a transferable flag, and an optional head texture. In the shipped
   configuration point, credit, and token are non transferable.
 - **Balance operations.** The provider adds, removes, and sets balances, rejecting negative

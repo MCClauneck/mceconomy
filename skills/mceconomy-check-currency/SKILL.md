@@ -3,7 +3,7 @@ name: mceconomy-check-currency
 description: Lets another plugin find and list the currencies of MCEconomy, to validate a configured currency code or offer a choice. Use it before any call that needs a Currency.
 metadata:
   tags: agents/skill plugin/mceconomy
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Check a Currency of MCEconomy
@@ -15,7 +15,7 @@ Looks up the currencies the server has. Every money function takes one of these.
 - Your config names a currency and you want to check it.
 - You list currencies in a menu or a tab completion.
 
-Not for creating currencies: the server owner does that in `config.yml` of MCEconomy.
+Not for creating currencies: the server owner does that in the settings of MCEconomy.
 
 ## Prerequisites
 
@@ -54,8 +54,8 @@ dependencies {
     compileOnly 'io.github.mcclauneck:mceconomy-api:3.5.1'
     compileOnly 'io.github.mcclauneck:mceconomy-common:3.5.1'
     compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.5.1'
-    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
-    compileOnly 'io.github.mcengine:mclibs-bukkit:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
+    compileOnly 'io.github.mcengine:mclibs-bukkit:0.9.0'
 }
 ```
 

@@ -3,7 +3,7 @@ name: mceconomy-listen-transactions
 description: Lets another plugin block a money change of MCEconomy before it happens and react after it, through its two Bukkit events. Use it for limits, frozen accounts, quests or live displays.
 metadata:
   tags: agents/skill plugin/mceconomy
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Listen to Transactions of MCEconomy
@@ -53,8 +53,8 @@ dependencies {
     compileOnly 'io.github.mcclauneck:mceconomy-api:3.5.1'
     compileOnly 'io.github.mcclauneck:mceconomy-common:3.5.1'
     compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.5.1'
-    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
-    compileOnly 'io.github.mcengine:mclibs-bukkit:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
+    compileOnly 'io.github.mcengine:mclibs-bukkit:0.9.0'
 }
 ```
 

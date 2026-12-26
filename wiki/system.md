@@ -9,7 +9,7 @@ build and shipped as one universal jar.
 | --- | --- | --- |
 | `api` | `io.github.mcclauneck:mceconomy-api` | Contracts and immutable models. No server or database dependency. |
 | `common` | `io.github.mcclauneck:mceconomy-common` | The central `MCEconomyProvider` and the SQLite, MySQL, PostgreSQL, MongoDB, and central server backends. |
-| `bukkit` | `io.github.mcclauneck:mceconomy-bukkit` | The plugin bootstrap, the `/balance` and `/pay` commands and GUI, the events, and the player account listener. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| `bukkit` | `io.github.mcclauneck:mceconomy-bukkit` | The plugin bootstrap, the `/balance` and `/pay` commands and GUI, the events, and the player account listener. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `tools` | No | Pure Java, read-only MCAgents AI tools; see [MCAgents AI Tools](agent-tools.md). |
 
 Dependency direction: `api` ← `common` ← `bukkit`, and `api` ← `tools` ← `bukkit`.
@@ -61,7 +61,7 @@ change in `common/balance/BalanceLedger`. Amounts are validated (no negatives,
 no overdrafts) and every change writes log rows. A transfer debits the sender with a `SEND`
 entry and credits the receiver with a `RECEIVE` entry, plus a transaction receipt, and is
 rejected when the currency is not transferable. Currencies are configured in
-`config.yml`, keyed by system code, each with a display name, a transferable flag, and an
+the settings, keyed by system code, each with a display name, a transferable flag, and an
 optional head texture.
 
 ## Concurrent balance changes

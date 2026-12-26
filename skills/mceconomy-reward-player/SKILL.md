@@ -3,7 +3,7 @@ name: mceconomy-reward-player
 description: Lets another plugin give money to a player through MCEconomy and keep working without MCEconomy. Use it for job pay, quest rewards, mob drops or a daily gift.
 metadata:
   tags: agents/skill plugin/mceconomy
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Reward a Player with MCEconomy
@@ -53,8 +53,8 @@ dependencies {
     compileOnly 'io.github.mcclauneck:mceconomy-api:3.5.1'
     compileOnly 'io.github.mcclauneck:mceconomy-common:3.5.1'
     compileOnly 'io.github.mcclauneck:mceconomy-bukkit:3.5.1'
-    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
-    compileOnly 'io.github.mcengine:mclibs-bukkit:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
+    compileOnly 'io.github.mcengine:mclibs-bukkit:0.9.0'
 }
 ```
 
