@@ -30,7 +30,7 @@ public class MCEconomySQLite extends AbstractSqlEconomyDatabase {
     /**
      * Constructs the SQLite database connection.
      *
-     * @param databaseFile The file to store the SQLite database.
+     * @param databaseFile The file to store the SQLite database; it and its folder are created when missing.
      */
     public MCEconomySQLite(File databaseFile) {
         this(createDataSource(databaseFile), SharedAccounts.SQLITE);
@@ -42,6 +42,8 @@ public class MCEconomySQLite extends AbstractSqlEconomyDatabase {
     }
 
     private static HikariDataSource createDataSource(File databaseFile) {
+        // SQLite creates the file, but not the folder it is in.
+        databaseFile.getAbsoluteFile().getParentFile().mkdirs();
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl("jdbc:sqlite:" + databaseFile.getAbsolutePath());
         config.setDriverClassName("org.sqlite.JDBC");

@@ -56,6 +56,15 @@ class MCEconomySQLiteTest {
     }
 
     @Test
+    void createsTheFolderOfTheFile() {
+        File file = this.folder.resolve("plugins/MCEconomy/economy.db").toFile();
+        MCEconomySQLite fresh = new MCEconomySQLite(file);
+        fresh.initialize().join();
+        fresh.close().join();
+        assertTrue(file.isFile());
+    }
+
+    @Test
     void upsertsCurrencyAndReadsItBack() {
         Currency created = this.database.createCurrency("gold", "Gold", true).join();
         assertEquals("gold", created.systemCode());
