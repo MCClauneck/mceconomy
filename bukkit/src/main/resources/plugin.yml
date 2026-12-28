@@ -24,7 +24,8 @@ commands:
     permission: mcclauneck.mceconomy.command.pay
   mceconomy:
     description: Check for a newer version of MCEconomy.
-    usage: /mceconomy <ask|chat|version check>
+    # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
+    usage: /mceconomy help
     permission: mcclauneck.mceconomy.command.version;mcclauneck.mceconomy.command.ask;mcclauneck.mceconomy.command.chat
 
 permissions:
