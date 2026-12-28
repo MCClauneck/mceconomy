@@ -9,6 +9,7 @@ import io.github.mcclauneck.mceconomy.bukkit.database.EconomyDatabaseFactory;
 import io.github.mcclauneck.mceconomy.bukkit.gui.BalanceGui;
 import io.github.mcclauneck.mceconomy.bukkit.gui.BalanceGuiListener;
 import io.github.mcclauneck.mceconomy.bukkit.listener.PlayerAccountListener;
+import io.github.mcclauneck.mceconomy.common.EconomyLogEntries;
 import io.github.mcclauneck.mceconomy.common.MCEconomyProvider;
 import io.github.mcclauneck.mceconomy.tools.EconomyTools;
 import io.github.mcengine.mclibs.api.agent.AgentAccess;
@@ -16,6 +17,7 @@ import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
+import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
@@ -79,6 +81,7 @@ final class MCEconomyLifecycle {
         CommandRegistrar.register(plugin, this.provider, CurrencyConfig.parseTextures(plugin.getConfig()), gui, scheduler, logger);
         PluginVersions.enable(plugin, "mceconomy", CommandPermissions.VERSION);
         AgentCommands.enable(plugin, "mceconomy", "mcclauneck.mceconomy.command");
+        PluginLogs.enable(plugin, "mceconomy", "mcclauneck.mceconomy.command");
 
         registerAgentTools();
 
@@ -93,7 +96,8 @@ final class MCEconomyLifecycle {
      * connection when a later step fails.
      */
     private void openStorage(Logger logger, AgentAccess agents) {
-        IEconomyDatabase database = EconomyDatabaseFactory.create(plugin.getConfig(), plugin.getDataFolder(), logger);
+        IEconomyDatabase database = PluginLogs.of(plugin).observe(IEconomyDatabase.class,
+                EconomyDatabaseFactory.create(plugin.getConfig(), plugin.getDataFolder(), logger), new EconomyLogEntries()::describe);
         this.provider = new MCEconomyProvider(database, CurrencyConfig.parseDefinitions(plugin.getConfig()), agents);
         database.initialize().join();
 

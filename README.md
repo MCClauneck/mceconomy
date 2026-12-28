@@ -96,6 +96,23 @@ costs few tokens. It asks before it changes something, as your `/agents mode` sa
 the next message. Everyone has both permissions.
 Changing settings also needs `mcclauneck.mceconomy.command.settings`, which operators have.
 
+### Event and audit log
+
+MCEconomy writes what happens to the log of MCLibs. `/mceconomy log events` shows it, and `/mceconomy log audit` shows who changed what.
+Both need `mcclauneck.mceconomy.command.log`, which operators have. Whoever has it can also ask the AI, with `/mceconomy ask`.
+
+| Entry | Log | What it says |
+| --- | --- | --- |
+| `balance.changed` | audit | A balance went up or down: the scope, the currency, the amount, the new balance and what it was for. A transfer writes one entry for each of the two players. |
+| `transaction.noted` | audit | A plugin noted a transaction without moving money. |
+| `currency.saved` | audit | A currency was created or changed. |
+| `account.created` | event | A player got a wallet. |
+
+Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
+database calls, warnings, the start and the stop are written too. The log never holds chat, passwords, tokens, keys,
+addresses, coordinates or items. [The log of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/logs.md)
+explains the filters and how long entries are kept.
+
 ### Permissions
 
 Every node is declared in `plugin.yml`. MCEconomy has no administrative
@@ -127,7 +144,7 @@ There are two ways to change a setting:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
 * **By command:** `/mclibs settings set MCEconomy <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
   MCEconomy` shows every setting. A password, token or key is set with `/mclibs settings secret MCEconomy <setting>`: you type it
-  after the command, when you are asked. This needs MCLibs 0.10.0 or newer, which ignores a `config.yml` in the folder of a plugin.
+  after the command, when you are asked. This needs MCLibs 0.14.0 or newer, which ignores a `config.yml` in the folder of a plugin.
 
 A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
 explains how servers share settings, the key file, and settings of one server only.
@@ -185,7 +202,7 @@ source of truth for every module.
   not already installed; otherwise install a JDK 25 locally.
 - **Minecraft server:** a SpigotMC, PaperMC, or Folia server on `api-version` `1.20` or newer.
   The single universal jar detects the server automatically, so the same jar runs on all three.
-- **[MCLibs](https://github.com/MCEngine/mclibs):** 0.9.0 or newer, required.
+- **[MCLibs](https://github.com/MCEngine/mclibs):** 0.14.0 or newer, required.
 - **MCAgents (optional):** 9.0.0 or newer, for the read-only AI tools and `global` agent settings.
 - **MCMultiverse and MCRealm (optional):** MCEconomy also soft-depends on both
   (`softdepend: [MCAgents, MCMultiverse, MCRealm]`), so it loads after them when they are

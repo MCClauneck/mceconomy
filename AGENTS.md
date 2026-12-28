@@ -41,6 +41,7 @@ updated: 2026-12-24
 - `api`, `common` and `bukkit` are a published contract for other plugins: [Gradle Build](.agents/gradle/gradle-build.md).
 - The shared `accounts` table comes only from the canonical schema files: [Storage Schema](.agents/storage/storage-schema.md).
 - Shared code comes from MCLibs and is never copied or shaded; MCAgents is never compiled against: [Module Boundaries](.agents/architecture/module-boundaries.md).
+- Every change is written to the log of MCLibs: `EconomyLogEntries` says what a call of `IEconomyDatabase` changed. Give a new storage function that changes something a case there, with a test, and never log a secret, chat text, a place or an item.
 
 ## External Integrations
 
