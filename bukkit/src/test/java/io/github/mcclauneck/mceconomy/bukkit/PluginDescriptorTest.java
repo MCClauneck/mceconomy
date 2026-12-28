@@ -45,7 +45,7 @@ class PluginDescriptorTest {
         assertNode(CommandPermissions.BALANCE, "mcclauneck.mceconomy.*");
         assertNode(CommandPermissions.PAY, "mcclauneck.mceconomy.*");
         // Any one of the nodes is enough for the command itself.
-        assertEquals(CommandPermissions.VERSION + ";mcclauneck.mceconomy.command.ask;mcclauneck.mceconomy.command.chat",
+        assertEquals(CommandPermissions.VERSION + ";mcclauneck.mceconomy.command.ask;mcclauneck.mceconomy.command.chat;mcclauneck.mceconomy.command.log",
                 this.descriptor.getString("commands.mceconomy.permission"));
         assertNode("mcclauneck.mceconomy.command.ask", "mcclauneck.mceconomy.*");
         assertNode("mcclauneck.mceconomy.command.chat", "mcclauneck.mceconomy.*");
