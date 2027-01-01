@@ -3,13 +3,13 @@ name: Project Status
 description: Current state of the mceconomy repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 # Project Status
 
 > [!abstract] Snapshot
-> MCEconomy is at `project-version=3.7.0`: a multi-currency economy plugin shipped as one universal jar for SpigotMC, PaperMC and Folia, plus the published `api`, `common` and `bukkit` libraries. Every wallet belongs to the player, balance changes are atomic on every backend, and shared code comes from the MCLibs plugin.
+> MCEconomy is at `project-version=3.8.0`: a multi-currency economy plugin shipped as one universal jar for SpigotMC, PaperMC and Folia, plus the published `api`, `common` and `bukkit` libraries. Every wallet belongs to the player, balance changes are atomic on every backend, and shared code comes from the MCLibs plugin.
 
 ## Implemented Capabilities
 
@@ -35,12 +35,12 @@ updated: 2026-12-28
 
 ## Versions and Environment
 
-- Project version `3.7.0`: `gradle.properties` (`project-version`).
+- Project version `3.8.0`: `gradle.properties` (`project-version`).
 - Convention plugin `io.github.mcengine.build-logic` `0.5.1`: `build.gradle`. It sets the Java 25 toolchain.
 - Gradle toolchain resolver `org.gradle.toolchains.foojay-resolver-convention` `1.0.0`: `settings.gradle`.
 - Server API, set by the convention plugin: `spigot-api` `26.4-R0.1-SNAPSHOT` for `bukkit`.
-- Runtime libraries (HikariCP and the database drivers) come from MCLibs `0.14.0`; Gson `2.15.0` is `compileOnly` in `common/build.gradle`.
-- MCLibs `mclibs-*` `0.14.0`, `compileOnly`: the module build files.
+- Runtime libraries (HikariCP and the database drivers) come from MCLibs `0.15.0`; Gson `2.15.0` is `compileOnly` in `common/build.gradle`.
+- MCLibs `mclibs-*` `0.15.0`, `compileOnly`: the module build files.
 - JUnit Jupiter `6.1.3`, set by the convention plugin.
 
 ## Last Change

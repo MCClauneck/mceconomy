@@ -54,7 +54,7 @@ final class MCEconomyLifecycle {
         Logger logger = plugin.getLogger();
 
         // Load default config
-        PluginSettings.load(plugin);
+        PluginSettings.load(plugin, DefaultSettings.YAML);
 
         AgentAccess agents = AgentsConfig.access(plugin);
         logger.info("AI agent model: " + (agents.settings().globalModel(Modality.TEXT)

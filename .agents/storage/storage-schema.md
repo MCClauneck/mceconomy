@@ -21,7 +21,7 @@ Every backend implements `api/.../api/database/IEconomyDatabase`; the SQL ones s
 
 ## Backend Selection
 
-`bukkit/.../bukkit/database/EconomyDatabaseFactory` reads `database.type` from `settings.yml` (default `sqlite`). Values: `sqlite`, `mysql`, `postgresql`, `mongodb`, and `central` (the remote server under `central_server.url`, `central_server.token`, `central_server.timeout_seconds`). `postgres` and `mongo` are aliases, and any other value stops the plugin. `ssl` in the `mysql` and `postgresql` blocks makes the driver check the certificate; the addresses come from `MCLibsProvider.mysqlUrl` and `postgresqlUrl`. MCLibs provides every driver. Each backend lives in `common/.../database/{sqlite,mysql,postgresql,mongodb}`; `central` is `common/.../central/MCEconomyAPI` over the MCLibs `CentralHttpClient`. The plugin calls `initialize()` once; constructors only open the connection.
+`bukkit/.../bukkit/database/EconomyDatabaseFactory` reads `database.type` from the settings, whose defaults are in `DefaultSettings` (default `sqlite`). Values: `sqlite`, `mysql`, `postgresql`, `mongodb`, and `central` (the remote server under `central_server.url`, `central_server.token`, `central_server.timeout_seconds`). `postgres` and `mongo` are aliases, and any other value stops the plugin. `ssl` in the `mysql` and `postgresql` blocks makes the driver check the certificate; the addresses come from `MCLibsProvider.mysqlUrl` and `postgresqlUrl`. MCLibs provides every driver. Each backend lives in `common/.../database/{sqlite,mysql,postgresql,mongodb}`; `central` is `common/.../central/MCEconomyAPI` over the MCLibs `CentralHttpClient`. The plugin calls `initialize()` once; constructors only open the connection.
 
 ## Tables
 
