@@ -19,7 +19,7 @@ All modules share the group `io.github.mcclauneck` and one Semantic Version
 | [`api`](api) | `io.github.mcclauneck:mceconomy-api` | Contracts and immutable models. No server or database dependency. |
 | [`common`](common) | `io.github.mcclauneck:mceconomy-common` | The central `MCEconomyProvider` and the SQLite, MySQL, PostgreSQL, MongoDB and central server backends. |
 | [`tools`](tools) | — | Read-only MCAgents AI tools for players' own balances; see [`wiki/agent-tools.md`](wiki/agent-tools.md). |
-| [`bukkit`](bukkit) | `io.github.mcclauneck:mceconomy-bukkit` | The plugin itself: commands, GUI, events, listeners and configuration. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
+| [`bukkit`](bukkit) | `io.github.mcclauneck:mceconomy-bukkit` | The plugin itself: commands, GUI, events, listeners and configuration. Holds `plugin.yml`, and builds the server jar. |
 
 Dependency direction: `api` ← `common` ← `bukkit`, and `api` ← `tools` ← `bukkit`.
 
@@ -144,7 +144,7 @@ There are two ways to change a setting:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
 * **By command:** `/mclibs settings set MCEconomy <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
   MCEconomy` shows every setting. A password, token or key is set with `/mclibs settings secret MCEconomy <setting>`: you type it
-  after the command, when you are asked. This needs MCLibs 0.14.0 or newer, which ignores a `config.yml` in the folder of a plugin.
+  after the command, when you are asked. This needs MCLibs 0.15.0 or newer, which ignores a `config.yml` in the folder of a plugin.
 
 A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
 explains how servers share settings, the key file, and settings of one server only.
@@ -168,26 +168,10 @@ currency `credit`, and two example custom currencies (`point`, `token`). What ea
 
 ### AI agent model and key
 
-```yaml
-agents:
-  token: global
-  text: global
-  image: global
-  video: global
-  speech: global
-  decisions: global
-  embeddings: global
-  rerank: global
-  transcription: global
-  audio: global
-```
+The AI key and the model for each of the nine kinds of AI work are settings of MCLibs, set once for every
+plugin, such as `/mclibs settings set MCLibs agents.text <model>`. A value left at `global`, the default, means what
+MCAgents uses. A change counts after a restart.
 
-`token` is an API key, and the other nine keys each name a model of OpenRouter, or `{provider}:{model}` for another provider
-of MCAgents. `global`,
-the value of every key by default, means "whatever MCAgents is configured with" and needs MCAgents
-9.0.0 or newer. Any other value is used as written. The resolved pair is exposed as
-`getAgentsModel()` and `getAgentsToken()` on `MCEconomyProvider`; the key is never logged. The AI
-tools run inside MCAgents, so this block does not affect them.
 
 ## Versioning
 
@@ -202,7 +186,7 @@ source of truth for every module.
   not already installed; otherwise install a JDK 25 locally.
 - **Minecraft server:** a SpigotMC, PaperMC, or Folia server on `api-version` `1.20` or newer.
   The single universal jar detects the server automatically, so the same jar runs on all three.
-- **[MCLibs](https://github.com/MCEngine/mclibs):** 0.14.0 or newer, required.
+- **[MCLibs](https://github.com/MCEngine/mclibs):** 0.15.0 or newer, required.
 - **MCAgents (optional):** 9.0.0 or newer, for the read-only AI tools and `global` agent settings.
 - **MCMultiverse and MCRealm (optional):** MCEconomy also soft-depends on both
   (`softdepend: [MCAgents, MCMultiverse, MCRealm]`), so it loads after them when they are

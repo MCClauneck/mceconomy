@@ -5,7 +5,7 @@
 The default settings of MCEconomy give a server four **base coins**, which are the server's
 money, and **credit**, the top-up currency. Every other currency is a **custom currency**: the
 default config also ships two of those, `point` and `token`, as ready-made examples. The
-defaults live in `bukkit/src/main/resources/settings.yml`.
+defaults live in `DefaultSettings` in `bukkit`.
 
 **Contents**
 

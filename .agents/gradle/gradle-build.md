@@ -36,7 +36,7 @@ The convention plugin supplies almost everything; a module has a `build.gradle` 
 
 ## The Distributed Jar
 
-`bukkit` bundles `api`, `common`, `tools` and itself into `build/libs/MCEconomy-{version}.jar`. It holds `plugin.yml`, where `${name}` and `${version}` are filled in, and `settings.yml`. A literal `$` in `plugin.yml` is written `\$`.
+`bukkit` bundles `api`, `common`, `tools` and itself into `build/libs/MCEconomy-{version}.jar`. It holds `plugin.yml`, where `${name}` and `${version}` are filled in. A literal `$` in `plugin.yml` is written `\$`.
 
 ## Configuration Cache
 
