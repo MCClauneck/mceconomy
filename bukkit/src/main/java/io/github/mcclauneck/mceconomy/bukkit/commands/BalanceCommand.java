@@ -4,6 +4,7 @@ import io.github.mcclauneck.mceconomy.api.models.Currency;
 import io.github.mcclauneck.mceconomy.bukkit.gui.BalanceGui;
 import io.github.mcclauneck.mceconomy.bukkit.gui.CurrencyBalanceEntry;
 import io.github.mcclauneck.mceconomy.common.MCEconomyProvider;
+import io.github.mcclauneck.mceconomy.tools.MoneyOrderPort;
 import io.github.mcengine.mclibs.api.account.AccountTypes;
 
 import org.bukkit.ChatColor;
@@ -41,6 +42,8 @@ public class BalanceCommand implements CommandExecutor {
 
     private final BalanceGui gui;
 
+    private final MoneyOrderPort orders;
+
     /**
      * Logger used to report failures while assembling the GUI data.
      */
@@ -54,13 +57,15 @@ public class BalanceCommand implements CommandExecutor {
      * @param provider The central economy provider.
      * @param currencyTextures Base64 head textures keyed by currency system code.
      * @param gui The balance GUI.
+     * @param orders Reads the balances of another player.
      * @param logger The plugin logger for error reporting.
      */
     public BalanceCommand(MCEconomyProvider provider, Map<String, String> currencyTextures,
-                          BalanceGui gui, Logger logger) {
+                          BalanceGui gui, MoneyOrderPort orders, Logger logger) {
         this.provider = provider;
         this.currencyTextures = currencyTextures;
         this.gui = gui;
+        this.orders = orders;
         this.logger = logger;
     }
 
@@ -68,6 +73,10 @@ public class BalanceCommand implements CommandExecutor {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission(CommandPermissions.BALANCE)) {
             sender.sendMessage(ChatColor.RED + "You do not have permission to use this command.");
+            return true;
+        }
+        if (args.length > 0 && sender.hasPermission(CommandPermissions.BALANCE_OTHERS)) {
+            CommandAnswers.send(sender, this.logger, () -> this.orders.balances(args[0]));
             return true;
         }
         if (!(sender instanceof Player player)) {

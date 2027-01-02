@@ -107,6 +107,33 @@ class MCEconomyToolsTest {
         }
     }
 
+    @Test
+    @DisplayName("giving money is a confirmed reward that refuses a wrong amount")
+    void giveIsAReward() {
+        List<String> given = new java.util.ArrayList<>();
+        MoneyOrderPort port = new MoneyOrderPort() {
+            public CompletableFuture<String> give(String player, String currency, long amount) {
+                given.add(player + " " + currency + " " + amount);
+                return CompletableFuture.completedFuture("ok");
+            }
+            public CompletableFuture<String> take(String player, String currency, long amount) { return null; }
+            public CompletableFuture<String> set(String player, String currency, long amount) { return null; }
+            public CompletableFuture<String> balances(String player) { return null; }
+            public CompletableFuture<String> pay(UUID from, String player, String currency, long amount) { return null; }
+        };
+        AgentTool give = EconomyTools.orders(port).getFirst();
+        assertTrue(give.needsConfirmation());
+        assertEquals(List.of("economy", "reward"), give.getCategories());
+        assertEquals("ok", give.execute(Map.of("player", "Steve", "currency", "coin", "amount", 5.0), ToolCaller.SERVER).join());
+        assertTrue(give.execute(Map.of("player", "Steve", "currency", "coin", "amount", "1.5"), ToolCaller.SERVER).join()
+                .startsWith("Error:"));
+        assertEquals(List.of("Steve coin 5"), given);
+        for (AgentTool tool : EconomyTools.orders(port)) {
+            assertTrue(new JsonChecker(tool.getParametersJsonSchema()).valid(), tool.getName());
+            assertEquals("mcclauneck.mceconomy.tool." + tool.getName(), tool.getPermission());
+        }
+    }
+
     /** Minimal strict JSON syntax checker, so the test needs no JSON library. */
     private static final class JsonChecker {
         private final String s;

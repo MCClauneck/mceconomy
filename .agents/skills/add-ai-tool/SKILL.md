@@ -11,7 +11,7 @@ metadata:
 
 Outcome: a new read-only tool registered with MCAgents and filtered by its own permission node.
 
-Rules: a tool reports only the calling player's own data and changes nothing. It never touches a player entity. Database reads stay asynchronous. Every tool has its own permission node in `plugin.yml`. `tools/` is pure Java and depends on `api` and MCLibs only.
+Rules: a read-only tool reports only the calling player's own data and changes nothing; a tool that moves money goes in `EconomyTools.orders` and needs confirmation. It never touches a player entity. Database reads stay asynchronous. Every tool has its own permission node in `plugin.yml`. `tools/` is pure Java and depends on `api` and MCLibs only.
 
 ## When to Use
 

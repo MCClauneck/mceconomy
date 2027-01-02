@@ -26,7 +26,7 @@ commands:
     description: Check for a newer version of MCEconomy.
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /mceconomy help
-    permission: mcclauneck.mceconomy.command.version;mcclauneck.mceconomy.command.ask;mcclauneck.mceconomy.command.chat;mcclauneck.mceconomy.command.log
+    permission: mcclauneck.mceconomy.command.give;mcclauneck.mceconomy.command.take;mcclauneck.mceconomy.command.set;mcclauneck.mceconomy.command.version;mcclauneck.mceconomy.command.ask;mcclauneck.mceconomy.command.chat;mcclauneck.mceconomy.command.log
 
 permissions:
   mcclauneck.mceconomy.tool.*:
@@ -35,17 +35,41 @@ permissions:
     children:
       mcclauneck.mceconomy.tool.economy_list_currencies: true
       mcclauneck.mceconomy.tool.economy_get_my_balances: true
+      mcclauneck.mceconomy.tool.economy_pay: true
   mcclauneck.mceconomy.tool.economy_list_currencies:
     description: Let the AI list the currencies.
     default: true
   mcclauneck.mceconomy.tool.economy_get_my_balances:
     description: Let the AI read your balances.
     default: true
+  mcclauneck.mceconomy.tool.economy_pay:
+    description: Let the AI pay another player from your money.
+    default: true
+  mcclauneck.mceconomy.tool.economy_give_money:
+    description: Let the AI give money to a player.
+    default: op
+  mcclauneck.mceconomy.tool.economy_take_money:
+    description: Let the AI take money from a player.
+    default: op
+  mcclauneck.mceconomy.tool.economy_set_money:
+    description: Let the AI set the balance of a player.
+    default: op
+  mcclauneck.mceconomy.tool.economy_get_player_balances:
+    description: Let the AI read the balances of another player.
+    default: op
   mcclauneck.mceconomy.*:
     description: Grants every MCEconomy command.
     default: op
     children:
       mcclauneck.mceconomy.tool.*: true
+      mcclauneck.mceconomy.tool.economy_give_money: true
+      mcclauneck.mceconomy.tool.economy_take_money: true
+      mcclauneck.mceconomy.tool.economy_set_money: true
+      mcclauneck.mceconomy.tool.economy_get_player_balances: true
+      mcclauneck.mceconomy.command.balance.others: true
+      mcclauneck.mceconomy.command.give: true
+      mcclauneck.mceconomy.command.take: true
+      mcclauneck.mceconomy.command.set: true
       mcclauneck.mceconomy.command.balance: true
       mcclauneck.mceconomy.command.pay: true
       mcclauneck.mceconomy.command.version: true
@@ -57,6 +81,22 @@ permissions:
   mcclauneck.mceconomy.command.balance:
     description: Open your own balance GUI with /balance.
     default: true
+
+  mcclauneck.mceconomy.command.balance.others:
+    description: Read another player's balances with /balance <player>.
+    default: op
+
+  mcclauneck.mceconomy.command.give:
+    description: Give money to a player with /mceconomy give.
+    default: op
+
+  mcclauneck.mceconomy.command.take:
+    description: Take money from a player with /mceconomy take.
+    default: op
+
+  mcclauneck.mceconomy.command.set:
+    description: Set the balance of a player with /mceconomy set.
+    default: op
 
   mcclauneck.mceconomy.command.pay:
     description: Pay another player from your own account with /pay.

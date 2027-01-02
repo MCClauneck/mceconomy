@@ -78,12 +78,13 @@ final class MCEconomyLifecycle {
         PlatformScheduler scheduler = PlatformSchedulers.create(plugin);
         BalanceGui gui = new BalanceGui(scheduler);
         plugin.getServer().getPluginManager().registerEvents(new BalanceGuiListener(gui), plugin);
-        CommandRegistrar.register(plugin, this.provider, CurrencyConfig.parseTextures(plugin.getConfig()), gui, scheduler, logger);
+        MoneyOrders orders = new MoneyOrders(this.provider, scheduler);
+        CommandRegistrar.register(plugin, this.provider, CurrencyConfig.parseTextures(plugin.getConfig()), gui, orders, logger);
         PluginVersions.enable(plugin, "mceconomy", CommandPermissions.VERSION);
         AgentCommands.enable(plugin, "mceconomy", "mcclauneck.mceconomy.command");
         PluginLogs.enable(plugin, "mceconomy", "mcclauneck.mceconomy.command");
 
-        registerAgentTools();
+        registerAgentTools(orders);
 
         plugin.getServer().getServicesManager().register(MCEconomyProvider.class, this.provider, plugin, ServicePriority.Normal);
 
@@ -110,12 +111,13 @@ final class MCEconomyLifecycle {
     }
 
     /**
-     * Hands the read-only balance tools to MCAgents, when it is running.
+     * Hands the AI tools to MCAgents, when it is running.
      */
-    private void registerAgentTools() {
+    private void registerAgentTools(MoneyOrders orders) {
         AgentServices.find(plugin).ifPresent(service ->
                 service.registerCategory(EconomyTools.CATEGORY, EconomyTools.CATEGORY_DESCRIPTION));
         AgentServices.register(plugin, EconomyTools.create(new BukkitEconomyToolPort(plugin, this.provider)));
+        AgentServices.register(plugin, EconomyTools.orders(orders));
     }
 
     /** Stops the plugin, also after a refused or failed start. */
