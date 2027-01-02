@@ -9,6 +9,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -25,7 +26,7 @@ public class CurrencyRegistry {
      * The currencies kept present in the economy, keyed by their unique system
      * codes. Sourced from the configuration so server owners can add, remove,
      * rename, or (un)lock currencies without code changes. Insertion order is
-     * preserved.
+     * preserved. Nobody can use a stored currency that is not among them.
      */
     private final Map<String, CurrencyDefinition> managedCurrencies;
 
@@ -40,23 +41,49 @@ public class CurrencyRegistry {
     public CurrencyRegistry(IEconomyDatabase database, Map<String, CurrencyDefinition> managedCurrencies) {
         this.database = database;
         if (managedCurrencies == null || managedCurrencies.isEmpty()) {
-            this.managedCurrencies = DefaultCurrencies.DEFINITIONS;
+            this.managedCurrencies = Collections.synchronizedMap(new LinkedHashMap<>(DefaultCurrencies.DEFINITIONS));
         } else {
-            this.managedCurrencies = Collections.unmodifiableMap(new LinkedHashMap<>(managedCurrencies));
+            this.managedCurrencies = Collections.synchronizedMap(new LinkedHashMap<>(managedCurrencies));
         }
     }
 
     /**
-     * Caches all currencies from the database into memory.
+     * Caches the managed currencies from the database into memory.
      * @return A CompletableFuture.
      */
     public CompletableFuture<Void> load() {
         return this.database.getAllCurrencies().thenAccept(currencies -> {
             currencyCache.clear();
             for (Currency c : currencies) {
-                currencyCache.put(c.systemCode().toLowerCase(), c);
+                if (this.managedCurrencies.containsKey(c.systemCode().toLowerCase())) {
+                    currencyCache.put(c.systemCode().toLowerCase(), c);
+                }
             }
         });
+    }
+
+    /**
+     * Adds a currency or changes its name and whether it can be transferred.
+     *
+     * @param definition What the currency is.
+     * @return Completes when it is stored and can be used.
+     */
+    public CompletableFuture<Void> save(CurrencyDefinition definition) {
+        return this.database.createCurrency(definition.systemCode(), definition.displayName(), definition.transferable())
+                .thenAccept(currency -> {
+                    this.managedCurrencies.put(definition.systemCode().toLowerCase(), definition);
+                    this.currencyCache.put(definition.systemCode().toLowerCase(), currency);
+                });
+    }
+
+    /**
+     * Stops the use of a currency. The balances stay stored and come back with {@link #save}.
+     *
+     * @param systemCode The currency system code, in any case.
+     */
+    public void remove(String systemCode) {
+        this.managedCurrencies.remove(systemCode.toLowerCase());
+        this.currencyCache.remove(systemCode.toLowerCase());
     }
 
     /**
@@ -75,27 +102,12 @@ public class CurrencyRegistry {
     }
 
     /**
-     * Returns the cached currencies in a stable display order: the managed
-     * currencies first, in configuration order, then any remaining database
-     * currencies sorted by system code.
+     * Returns the cached currencies in configuration order.
      *
      * @return The currencies in display order.
      */
     public List<Currency> displayOrder() {
-        Map<String, Currency> remaining = new LinkedHashMap<>();
-        all().stream()
-                .sorted((a, b) -> a.systemCode().compareToIgnoreCase(b.systemCode()))
-                .forEach(currency -> remaining.put(currency.systemCode().toLowerCase(), currency));
-
-        List<Currency> ordered = new ArrayList<>(remaining.size());
-        for (String code : this.managedCurrencies.keySet()) {
-            Currency currency = remaining.remove(code.toLowerCase());
-            if (currency != null) {
-                ordered.add(currency);
-            }
-        }
-        ordered.addAll(remaining.values());
-        return ordered;
+        return List.copyOf(this.managedCurrencies.keySet()).stream().map(this::get).filter(Objects::nonNull).toList();
     }
 
     /**
@@ -112,7 +124,7 @@ public class CurrencyRegistry {
      */
     public CompletableFuture<Void> ensureManaged() {
         List<CompletableFuture<Currency>> writes = new ArrayList<>();
-        for (CurrencyDefinition definition : this.managedCurrencies.values()) {
+        for (CurrencyDefinition definition : List.copyOf(this.managedCurrencies.values())) {
             Currency existing = get(definition.systemCode());
             boolean upToDate = existing != null
                     && existing.displayName().equals(definition.displayName())

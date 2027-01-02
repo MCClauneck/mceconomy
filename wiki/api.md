@@ -234,7 +234,7 @@ economy().transferBalance(
 <details>
 <summary><code>getCurrenciesInDisplayOrder()</code></summary>
 
-- **Description**: Returns the cached currencies in the order `/balance` shows them: the configured currencies first, in configuration order, then any other database currency by system code.
+- **Description**: Returns the cached currencies in the order `/balance` shows them: the configured currencies first, in configuration order. A currency that is not configured is not in it.
 - **Return Type**: `List<Currency>`
 </details>
 
@@ -243,6 +243,20 @@ economy().transferBalance(
 
 - **Description**: Creates an economy account if it does not already exist (idempotent).
 - **Return Type**: `CompletableFuture<Account>`
+</details>
+
+<details>
+<summary><code>saveCurrency(CurrencyDefinition definition)</code></summary>
+
+- **Description**: Adds a currency, or changes its display name and whether it can be transferred. It counts until the next restart unless it is in the settings.
+
+</details>
+
+<details>
+<summary><code>removeCurrency(String systemCode)</code></summary>
+
+- **Description**: Stops the use of a currency at once. The balances stay stored.
+
 </details>
 
 <details>

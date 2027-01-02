@@ -33,8 +33,8 @@ defaults live in `DefaultSettings` in `bukkit`.
 *Transferable* means the currency can move between accounts, for example with `/pay`. A
 currency that is not transferable stays with the account that received it.
 
-Remove `point` or `token` if your server has no use for them. Currencies already stored in the
-database are never deleted.
+Remove `point` or `token` if your server has no use for them. A currency that is not
+in the settings cannot be used. Its balances stay in the database and come back when you add it again.
 
 ---
 

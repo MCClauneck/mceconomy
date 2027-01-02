@@ -58,10 +58,22 @@ permissions:
   mcclauneck.mceconomy.tool.economy_get_player_balances:
     description: Let the AI read the balances of another player.
     default: op
+  mcclauneck.mceconomy.tool.economy_create_currency:
+    description: Let the AI create a currency.
+    default: op
+  mcclauneck.mceconomy.tool.economy_edit_currency:
+    description: Let the AI change a currency.
+    default: op
+  mcclauneck.mceconomy.tool.economy_delete_currency:
+    description: Let the AI delete a currency. The balances stay stored.
+    default: op
   mcclauneck.mceconomy.*:
     description: Grants every MCEconomy command.
     default: op
     children:
+      mcclauneck.mceconomy.tool.economy_create_currency: true
+      mcclauneck.mceconomy.tool.economy_edit_currency: true
+      mcclauneck.mceconomy.tool.economy_delete_currency: true
       mcclauneck.mceconomy.tool.*: true
       mcclauneck.mceconomy.tool.economy_give_money: true
       mcclauneck.mceconomy.tool.economy_take_money: true

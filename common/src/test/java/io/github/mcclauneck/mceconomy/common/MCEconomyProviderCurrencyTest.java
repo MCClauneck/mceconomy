@@ -28,6 +28,7 @@ import java.util.concurrent.CompletionException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -170,9 +171,19 @@ class MCEconomyProviderCurrencyTest {
                 new CurrencyDefinition("gold", "Gold", true), new CurrencyDefinition("coin", "Coin", true)), NO_AGENTS);
         provider.loadCurrencies().join();
 
-        assertEquals(Arrays.asList("gold", "coin", "amber", "zinc"),
-                provider.getCurrenciesInDisplayOrder().stream().map(Currency::systemCode).toList(),
-                "configured currencies first in configuration order, then the rest by code");
+        assertEquals(List.of("gold", "coin"), codes(provider), "only configured currencies, in configuration order");
+
+        provider.saveCurrency(new CurrencyDefinition("zinc", "Zinc Bar", false)).join();
+        provider.removeCurrency("Gold");
+        assertEquals(List.of("coin", "zinc"), codes(provider));
+        assertEquals("Zinc Bar", provider.getCurrency("zinc").displayName());
+        assertNull(provider.getCurrency("gold"));
+        provider.loadCurrencies().join();
+        assertEquals(List.of("coin", "zinc"), codes(provider), "a deleted currency does not come back from the storage");
+    }
+
+    private static List<String> codes(MCEconomyProvider provider) {
+        return provider.getCurrenciesInDisplayOrder().stream().map(Currency::systemCode).toList();
     }
 
     @Test

@@ -23,6 +23,9 @@ All tools are filed under the MCAgents category `economy`.
 | `economy_take_money` | `player`, `currency`, `amount` | Takes money; refused when they hold less. |
 | `economy_set_money` | `player`, `currency`, `amount` | Sets the balance. |
 | `economy_get_player_balances` | `player` | Every balance of that player. |
+| `economy_create_currency` | `id`, `display_name`, `transferable`, `texture` | Creates a currency. It counts at once. |
+| `economy_edit_currency` | the same | Changes the given values of a currency. |
+| `economy_delete_currency` | `id` | Deletes a currency. Nobody can use it any more; the balances stay stored and come back when it is created again. |
 
 Wallets belong to the player (account type `player`, the player UUID), exactly as for
 `/balance`. An unknown currency code is answered with the list of known codes.
@@ -48,6 +51,9 @@ restricted.
 | `economy_take_money` | `mcclauneck.mceconomy.tool.economy_take_money` | `op` |
 | `economy_set_money` | `mcclauneck.mceconomy.tool.economy_set_money` | `op` |
 | `economy_get_player_balances` | `mcclauneck.mceconomy.tool.economy_get_player_balances` | `op` |
+| `economy_create_currency` | `mcclauneck.mceconomy.tool.economy_create_currency` | `op` |
+| `economy_edit_currency` | `mcclauneck.mceconomy.tool.economy_edit_currency` | `op` |
+| `economy_delete_currency` | `mcclauneck.mceconomy.tool.economy_delete_currency` | `op` |
 
 `mcclauneck.mceconomy.tool.*` grants every tool with a `true` default; deny one node to hide that tool from a player.
 

@@ -5,6 +5,7 @@ import io.github.mcclauneck.mceconomy.bukkit.agents.BukkitEconomyToolPort;
 import io.github.mcclauneck.mceconomy.bukkit.commands.CommandPermissions;
 import io.github.mcclauneck.mceconomy.bukkit.commands.CommandRegistrar;
 import io.github.mcclauneck.mceconomy.bukkit.config.CurrencyConfig;
+import io.github.mcclauneck.mceconomy.bukkit.config.CurrencyEntries;
 import io.github.mcclauneck.mceconomy.bukkit.database.EconomyDatabaseFactory;
 import io.github.mcclauneck.mceconomy.bukkit.gui.BalanceGui;
 import io.github.mcclauneck.mceconomy.bukkit.gui.BalanceGuiListener;
@@ -79,7 +80,7 @@ final class MCEconomyLifecycle {
         BalanceGui gui = new BalanceGui(scheduler);
         plugin.getServer().getPluginManager().registerEvents(new BalanceGuiListener(gui), plugin);
         MoneyOrders orders = new MoneyOrders(this.provider, scheduler);
-        CommandRegistrar.register(plugin, this.provider, CurrencyConfig.parseTextures(plugin.getConfig()), gui, orders, logger);
+        CommandRegistrar.register(plugin, this.provider, () -> CurrencyConfig.parseTextures(plugin.getConfig()), gui, orders, logger);
         PluginVersions.enable(plugin, "mceconomy", CommandPermissions.VERSION);
         AgentCommands.enable(plugin, "mceconomy", "mcclauneck.mceconomy.command");
         PluginLogs.enable(plugin, "mceconomy", "mcclauneck.mceconomy.command");
@@ -118,6 +119,7 @@ final class MCEconomyLifecycle {
                 service.registerCategory(EconomyTools.CATEGORY, EconomyTools.CATEGORY_DESCRIPTION));
         AgentServices.register(plugin, EconomyTools.create(new BukkitEconomyToolPort(plugin, this.provider)));
         AgentServices.register(plugin, EconomyTools.orders(orders));
+        AgentServices.register(plugin, CurrencyEntries.tools(plugin.getConfig(), this.provider));
     }
 
     /** Stops the plugin, also after a refused or failed start. */
