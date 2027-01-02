@@ -146,7 +146,7 @@ There are two ways to change a setting:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
 * **By command:** `/mclibs settings set MCEconomy <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
   MCEconomy` shows every setting. A password, token or key is set with `/mclibs settings secret MCEconomy <setting>`: you type it
-  after the command, when you are asked. This needs MCLibs 0.15.0 or newer, which ignores a `config.yml` in the folder of a plugin.
+  after the command, when you are asked. This needs MCLibs 0.18.0 or newer, which ignores a `config.yml` in the folder of a plugin.
 
 A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
 explains how servers share settings, the key file, and settings of one server only.
@@ -188,7 +188,7 @@ source of truth for every module.
   not already installed; otherwise install a JDK 25 locally.
 - **Minecraft server:** a SpigotMC, PaperMC, or Folia server on `api-version` `1.20` or newer.
   The single universal jar detects the server automatically, so the same jar runs on all three.
-- **[MCLibs](https://github.com/MCEngine/mclibs):** 0.15.0 or newer, required.
+- **[MCLibs](https://github.com/MCEngine/mclibs):** 0.18.0 or newer, required.
 - **MCAgents (optional):** 9.0.0 or newer, for the read-only AI tools and `global` agent settings.
 - **MCMultiverse and MCRealm (optional):** MCEconomy also soft-depends on both
   (`softdepend: [MCAgents, MCMultiverse, MCRealm]`), so it loads after them when they are

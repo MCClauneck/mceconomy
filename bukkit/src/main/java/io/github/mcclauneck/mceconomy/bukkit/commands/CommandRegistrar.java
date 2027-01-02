@@ -8,6 +8,7 @@ import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 /**
@@ -28,7 +29,7 @@ public final class CommandRegistrar {
      * @param logger           The plugin logger for error reporting.
      */
     public static void register(JavaPlugin plugin, MCEconomyProvider provider,
-                                Map<String, String> currencyTextures, BalanceGui gui,
+                                Supplier<Map<String, String>> currencyTextures, BalanceGui gui,
                                 MoneyOrderPort orders, Logger logger) {
         PluginCommand balance = plugin.getCommand("balance");
         if (balance != null) {

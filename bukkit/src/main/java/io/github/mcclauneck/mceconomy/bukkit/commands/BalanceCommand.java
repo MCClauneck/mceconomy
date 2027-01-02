@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -38,7 +39,7 @@ public class BalanceCommand implements CommandExecutor {
     /**
      * Base64 head textures per currency system code, from the settings.
      */
-    private final Map<String, String> currencyTextures;
+    private final Supplier<Map<String, String>> currencyTextures;
 
     private final BalanceGui gui;
 
@@ -60,7 +61,7 @@ public class BalanceCommand implements CommandExecutor {
      * @param orders Reads the balances of another player.
      * @param logger The plugin logger for error reporting.
      */
-    public BalanceCommand(MCEconomyProvider provider, Map<String, String> currencyTextures,
+    public BalanceCommand(MCEconomyProvider provider, Supplier<Map<String, String>> currencyTextures,
                           BalanceGui gui, MoneyOrderPort orders, Logger logger) {
         this.provider = provider;
         this.currencyTextures = currencyTextures;
@@ -97,6 +98,7 @@ public class BalanceCommand implements CommandExecutor {
             return;
         }
         List<Currency> currencies = this.provider.getCurrenciesInDisplayOrder();
+        Map<String, String> textures = this.currencyTextures.get();
         List<CompletableFuture<CurrencyBalanceEntry>> rows = new ArrayList<>(currencies.size());
         for (Currency currency : currencies) {
             rows.add(provider.getBalance(AccountTypes.PLAYER, playerUuid, currency)
@@ -104,7 +106,7 @@ public class BalanceCommand implements CommandExecutor {
                             currency.systemCode(),
                             currency.displayName(),
                             currency.transferable(),
-                            currencyTextures.get(currency.systemCode().toLowerCase()),
+                            textures.get(currency.systemCode().toLowerCase()),
                             balance)));
         }
 

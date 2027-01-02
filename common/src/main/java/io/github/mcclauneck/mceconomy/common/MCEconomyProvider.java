@@ -124,6 +124,27 @@ public CompletableFuture<Void> ensureDefaultCurrencies() {
     }
 
     /**
+     * Adds a currency, or changes the display name and whether it can be transferred. MCEconomy calls it
+     * when the settings change; a currency that is not in the settings is gone after a restart.
+     *
+     * @param definition what the currency is, not {@code null}
+     * @return completes when the currency is stored and can be used, or fails when the storage does
+     */
+    public CompletableFuture<Void> saveCurrency(CurrencyDefinition definition) {
+        return this.currencies.save(definition);
+    }
+
+    /**
+     * Stops the use of a currency at once. The balances stay stored and come back when the currency is
+     * saved again.
+     *
+     * @param systemCode the code of the currency, in any case
+     */
+    public void removeCurrency(String systemCode) {
+        this.currencies.remove(systemCode);
+    }
+
+    /**
      * Creates an account, or returns it when it exists. No other function needs this first. Safe on
      * a game thread.
      *
