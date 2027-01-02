@@ -45,13 +45,22 @@ class PluginDescriptorTest {
         assertNode(CommandPermissions.BALANCE, "mcclauneck.mceconomy.*");
         assertNode(CommandPermissions.PAY, "mcclauneck.mceconomy.*");
         // Any one of the nodes is enough for the command itself.
-        assertEquals(CommandPermissions.VERSION + ";mcclauneck.mceconomy.command.ask;mcclauneck.mceconomy.command.chat;mcclauneck.mceconomy.command.log",
+        assertEquals(CommandPermissions.GIVE + ";" + CommandPermissions.TAKE + ";" + CommandPermissions.SET + ";"
+                        + CommandPermissions.VERSION + ";mcclauneck.mceconomy.command.ask;mcclauneck.mceconomy.command.chat;mcclauneck.mceconomy.command.log",
                 this.descriptor.getString("commands.mceconomy.permission"));
         assertNode("mcclauneck.mceconomy.command.ask", "mcclauneck.mceconomy.*");
         assertNode("mcclauneck.mceconomy.command.chat", "mcclauneck.mceconomy.*");
         assertNode("mcclauneck.mceconomy.tool.economy_list_currencies", "mcclauneck.mceconomy.tool.*");
         assertNode("mcclauneck.mceconomy.tool.economy_get_my_balances", "mcclauneck.mceconomy.tool.*");
+        assertNode("mcclauneck.mceconomy.tool.economy_pay", "mcclauneck.mceconomy.tool.*");
         assertNode("mcclauneck.mceconomy.tool.*", "mcclauneck.mceconomy.*");
+        var permissions = this.descriptor.getConfigurationSection("permissions");
+        for (String node : List.of(CommandPermissions.GIVE, CommandPermissions.TAKE, CommandPermissions.SET,
+                CommandPermissions.BALANCE_OTHERS, "mcclauneck.mceconomy.tool.economy_give_money",
+                "mcclauneck.mceconomy.tool.economy_take_money", "mcclauneck.mceconomy.tool.economy_set_money",
+                "mcclauneck.mceconomy.tool.economy_get_player_balances")) {
+            assertEquals("op", permissions.getString(node + ".default"), node);
+        }
     }
 
     private void assertNode(String node, String parent) {

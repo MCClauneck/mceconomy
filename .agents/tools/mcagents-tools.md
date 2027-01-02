@@ -16,7 +16,7 @@ updated: 2026-12-24
 
 # MCAgents Tools
 
-The `tools` module holds read-only AI tools for MCAgents. It is pure Java, depends on `api` and MCLibs, is not published, and is bundled into the server jar.
+The `tools` module holds AI tools for MCAgents: read-only ones in `EconomyTools.create`, and the ones that move money or read another player in `EconomyTools.orders`, which `bukkit/.../MoneyOrders` serves through `MoneyOrderPort`. It is pure Java, depends on `api` and MCLibs, is not published, and is bundled into the server jar.
 
 ## Structure
 
@@ -31,7 +31,7 @@ The `tools` module holds read-only AI tools for MCAgents. It is pure Java, depen
 
 ## Rules and Invariants
 
-- Tools report only the caller's own data and change nothing.
+- Tools of `create` report only the caller's own data and change nothing; a tool that changes money needs confirmation. A node of an operator tool is `default: op` and not a child of `tool.*`.
 - Never touch a player entity from a tool; keep database reads asynchronous through the port.
 - Declare every tool's permission node in `bukkit/src/main/resources/plugin.yml`.
 

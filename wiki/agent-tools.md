@@ -1,16 +1,14 @@
 # MCAgents AI Tools
 
-MCEconomy ships two read-only AI tools for the **MCAgents** plugin. When MCAgents is installed,
+MCEconomy ships AI tools for the **MCAgents** plugin. When MCAgents is installed,
 a player can ask the in-game AI about their own money ("how many coins do I have?") and the AI
 answers by calling these tools.
 
 ## Who can use them
 
-Any normal player — no permission node and no OP is needed, because the tools are read-only and
-only ever report the calling player's own data. They fail closed: when the caller is not an online,
-in-game player (for example the console or a server-side call), the tool answers
-`Error: ... only available to an in-game player.` and reads nothing. No tool takes a player name,
-so a player can never read another player's wallet, and no tool changes any balance.
+Every player may read their own balances, list the currencies and pay another player. Giving, taking
+and setting money and reading another player's balances are for operators. A person confirms every
+call that moves money. A player named in a call has to be online.
 
 ## The tools
 
@@ -20,6 +18,11 @@ All tools are filed under the MCAgents category `economy`.
 | --- | --- | --- |
 | `economy_get_my_balances` | `currency` (optional): a currency code such as `coin` | The balances held by the player's own account, one line per currency (`Coin (coin): 1,234`), or only the requested currency. Same wallets and order as `/balance`. |
 | `economy_list_currencies` | none | Every currency on the server: its code, display name, and whether it can be sent with `/pay`. |
+| `economy_pay` | `player`, `currency`, `amount` | Sends the caller's money to another player, as `/pay` does. |
+| `economy_give_money` | `player`, `currency`, `amount` | Adds money. Also a reward: a plugin such as MCAchievement can run it for a player. |
+| `economy_take_money` | `player`, `currency`, `amount` | Takes money; refused when they hold less. |
+| `economy_set_money` | `player`, `currency`, `amount` | Sets the balance. |
+| `economy_get_player_balances` | `player` | Every balance of that player. |
 
 Wallets belong to the player (account type `player`, the player UUID), exactly as for
 `/balance`. An unknown currency code is answered with the list of known codes.
@@ -40,5 +43,19 @@ restricted.
 |---|---|---|
 | `economy_list_currencies` | `mcclauneck.mceconomy.tool.economy_list_currencies` | `true` |
 | `economy_get_my_balances` | `mcclauneck.mceconomy.tool.economy_get_my_balances` | `true` |
+| `economy_pay` | `mcclauneck.mceconomy.tool.economy_pay` | `true` |
+| `economy_give_money` | `mcclauneck.mceconomy.tool.economy_give_money` | `op` |
+| `economy_take_money` | `mcclauneck.mceconomy.tool.economy_take_money` | `op` |
+| `economy_set_money` | `mcclauneck.mceconomy.tool.economy_set_money` | `op` |
+| `economy_get_player_balances` | `mcclauneck.mceconomy.tool.economy_get_player_balances` | `op` |
 
 `mcclauneck.mceconomy.tool.*` grants every tool with a `true` default; deny one node to hide that tool from a player.
+
+## Commands for operators
+
+| Command | Node | Does |
+|---|---|---|
+| `/mceconomy give <player> <currency> <amount>` | `mcclauneck.mceconomy.command.give` | Adds money. |
+| `/mceconomy take <player> <currency> <amount>` | `mcclauneck.mceconomy.command.take` | Takes money. |
+| `/mceconomy set <player> <currency> <amount>` | `mcclauneck.mceconomy.command.set` | Sets the balance. |
+| `/balance <player>` | `mcclauneck.mceconomy.command.balance.others` | Lists every balance of the player. |
