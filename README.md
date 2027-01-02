@@ -78,6 +78,8 @@ Bukkit events (including how to cancel giving money to a player).
 `/balance` and `/pay` are available to every player by default, and both operate on the
 player's own account:
 
+`/economy` is a short name of `/mceconomy`.
+
 | Command | Permission | Description |
 | --- | --- | --- |
 | `/balance` | `mcclauneck.mceconomy.command.balance` | Opens a paged GUI showing the account's balance for every currency, one custom head per currency (texture configurable per currency). The window sizes itself to the currencies on the page, growing one row for every nine currencies and padding leftover slots with a black glass pane. |

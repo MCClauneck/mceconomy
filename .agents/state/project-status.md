@@ -9,7 +9,7 @@ updated: 2027-01-01
 # Project Status
 
 > [!abstract] Snapshot
-> MCEconomy is at `project-version=3.9.0`: a multi-currency economy plugin shipped as one universal jar for SpigotMC, PaperMC and Folia, plus the published `api`, `common` and `bukkit` libraries. Every wallet belongs to the player, balance changes are atomic on every backend, and shared code comes from the MCLibs plugin.
+> MCEconomy is at `project-version=3.10.0`: a multi-currency economy plugin shipped as one universal jar for SpigotMC, PaperMC and Folia, plus the published `api`, `common` and `bukkit` libraries. Every wallet belongs to the player, balance changes are atomic on every backend, and shared code comes from the MCLibs plugin.
 
 ## Implemented Capabilities
 
@@ -35,7 +35,7 @@ updated: 2027-01-01
 
 ## Versions and Environment
 
-- Project version `3.9.0`: `gradle.properties` (`project-version`).
+- Project version `3.10.0`: `gradle.properties` (`project-version`).
 - Convention plugin `io.github.mcengine.build-logic` `0.5.1`: `build.gradle`. It sets the Java 25 toolchain.
 - Gradle toolchain resolver `org.gradle.toolchains.foojay-resolver-convention` `1.0.0`: `settings.gradle`.
 - Server API, set by the convention plugin: `spigot-api` `26.4-R0.1-SNAPSHOT` for `bukkit`.
@@ -45,4 +45,5 @@ updated: 2027-01-01
 
 ## Last Change
 
+- [[2027-01-02-short-command|Short Command]]
 - [[2026-12-28-event-and-audit-log|Event and Audit Log]]
